@@ -1,0 +1,30 @@
+import React from 'react';
+import { NavigationContainer, DarkTheme } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useAuth } from '../context/AuthContext';
+import TabNavigator from './TabNavigator';
+import LoginScreen from '../screens/Auth/LoginScreen';
+import AddTransactionScreen from '../screens/AddTransaction/AddTransactionScreen';
+import { colors } from '../theme';
+
+const Stack = createNativeStackNavigator();
+const navTheme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: colors.bg } };
+
+export default function RootNavigator() {
+  const { token, ready } = useAuth();
+  if (!ready) return null;
+  return (
+    <NavigationContainer theme={navTheme}>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        {token ? (
+          <>
+            <Stack.Screen name="Tabs" component={TabNavigator} />
+            <Stack.Screen name="AddTransaction" component={AddTransactionScreen} options={{ presentation: 'modal' }} />
+          </>
+        ) : (
+          <Stack.Screen name="Login" component={LoginScreen} />
+        )}
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
