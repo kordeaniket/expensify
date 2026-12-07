@@ -1,3 +1,23 @@
-{ "expo": { "name": "Expensify", "slug": "expensify", "version": "1.0.0", "orientation": "portrait",
-  "userInterfaceStyle": "dark", "splash": { "backgroundColor": "#0F0F1E" },
-  "ios": { "supportsTablet": false }, "android": { "adaptiveIcon": { "backgroundColor": "#0F0F1E" } } } }
+{
+  "expo": {
+    "name": "Expensify",
+    "slug": "expensify",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#0F0F1E"
+    },
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0F0F1E"
+      }
+    },
+    "plugins": [
+      "expo-status-bar"
+    ]
+  }
+}
