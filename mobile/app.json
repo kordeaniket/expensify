@@ -18,10 +18,16 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0F0F1E"
-      }
+      },
+      "package": "com.aniketkorde13.expensify"
     },
     "plugins": [
       "expo-status-bar"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "622696ab-956b-41b6-95ea-f32c1bb22281"
+      }
+    }
   }
 }
