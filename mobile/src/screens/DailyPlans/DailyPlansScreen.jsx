@@ -229,7 +229,7 @@ export default function DailyPlansScreen({ navigation }) {
     <ScreenContainer>
       <Header
         title="Daily Plans"
-        onLeft={() => navigation.goBack()}
+        onLeft={navigation.canGoBack() ? () => navigation.goBack() : undefined}
         rightIcon="add-circle-outline"
         onRight={openCreate}
       />

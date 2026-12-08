@@ -2,18 +2,18 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import WelcomeScreen from '../screens/Welcome/WelcomeScreen';
-import WalletScreen from '../screens/Wallet/WalletScreen';
+import IncomeTrackerScreen from '../screens/IncomeTracker/IncomeTrackerScreen';
 import ExpenseTrackerScreen from '../screens/ExpenseTracker/ExpenseTrackerScreen';
-import ProfileScreen from '../screens/Profile/ProfileScreen';
+import DailyPlansScreen from '../screens/DailyPlans/DailyPlansScreen';
 import { colors } from '../theme';
 import MoreScreen from '../screens/More/MoreScreen';
 
 const Tab = createBottomTabNavigator();
 const icons = {
   Dashboard: 'grid-outline',
+  Income: 'arrow-down-circle-outline',
   Expenses: 'trending-up-outline',
-  Wallet: 'wallet-outline',
-  Profile: 'person-outline',
+  Plans: 'checkbox-outline',
   More: 'apps-outline',
 };
 
@@ -32,9 +32,9 @@ export default function TabNavigator() {
       })}
     >
       <Tab.Screen name="Dashboard" component={WelcomeScreen} />
+      <Tab.Screen name="Income" component={IncomeTrackerScreen} />
       <Tab.Screen name="Expenses" component={ExpenseTrackerScreen} />
-      <Tab.Screen name="Wallet" component={WalletScreen} />
-      <Tab.Screen name="Profile" component={ProfileScreen} />
+      <Tab.Screen name="Plans" component={DailyPlansScreen} />
       <Tab.Screen name="More" component={MoreScreen} />
     </Tab.Navigator>
   );

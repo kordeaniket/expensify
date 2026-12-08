@@ -25,8 +25,8 @@ export default function WelcomeScreen({ navigation }) {
         title="Welcome"
         leftIcon="menu"
         onLeft={() => navigation.navigate('More')}
-        rightIcon="bar-chart-outline"
-        onRight={() => navigation.navigate('Insight')}
+        rightIcon="person-circle-outline"
+        onRight={() => navigation.navigate('Profile')}
       />
       <View style={{ alignItems: 'center', marginVertical: 12 }}>
         <AppText variant="caption" style={{ color: colors.primary }}>Available Balance</AppText>

@@ -18,6 +18,7 @@ import DailyPlansScreen from '../screens/DailyPlans/DailyPlansScreen';
 import VisitedPlacesScreen from '../screens/VisitedPlaces/VisitedPlacesScreen';
 import BooksLibraryScreen from '../screens/BooksLibrary/BooksLibraryScreen';
 import InsightScreen from '../screens/Insight/InsightScreen';
+import ProfileScreen from '../screens/Profile/ProfileScreen';
 import { colors } from '../theme';
 
 const Stack = createNativeStackNavigator();
@@ -64,6 +65,7 @@ export default function RootNavigator() {
             <Stack.Screen name="VisitedPlaces" component={VisitedPlacesScreen} />
             <Stack.Screen name="BooksLibrary" component={BooksLibraryScreen} />
             <Stack.Screen name="Insight" component={InsightScreen} />
+            <Stack.Screen name="Profile" component={ProfileScreen} />
           </>
         ) : (
           <Stack.Screen name="Login" component={LoginScreen} />

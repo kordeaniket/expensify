@@ -199,7 +199,7 @@ export default function IncomeTrackerScreen({ navigation }) {
     <ScreenContainer>
       <Header
         title="Income Tracker"
-        onLeft={() => navigation.goBack()}
+        onLeft={navigation.canGoBack() ? () => navigation.goBack() : undefined}
         rightIcon="add-circle-outline"
         onRight={openCreate}
       />
