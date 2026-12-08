@@ -7,6 +7,8 @@ const transactionSchema = new mongoose.Schema(
     amount: { type: Number, required: true },
     type: { type: String, enum: ['income', 'expense'], default: 'expense' },
     category: { type: String, default: 'General' },
+    subcategory: { type: String, default: '' },
+    paymentMode: { type: String, default: 'Cash' },
     receivedIn: { type: String, default: 'Card' },
     date: { type: Date, default: Date.now },
     note: String,

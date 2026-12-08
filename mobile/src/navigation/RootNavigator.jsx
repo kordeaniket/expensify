@@ -8,6 +8,7 @@ import AddTransactionScreen from '../screens/AddTransaction/AddTransactionScreen
 import CategoriesScreen from '../screens/Categories/CategoriesScreen';
 import PaymentModesScreen from '../screens/PaymentModes/PaymentModesScreen';
 import IncomeTrackerScreen from '../screens/IncomeTracker/IncomeTrackerScreen';
+import ExpenseTrackerScreen from '../screens/ExpenseTracker/ExpenseTrackerScreen';
 import { colors } from '../theme';
 
 const Stack = createNativeStackNavigator();
@@ -26,6 +27,7 @@ export default function RootNavigator() {
             <Stack.Screen name="Categories" component={CategoriesScreen} />
             <Stack.Screen name="PaymentModes" component={PaymentModesScreen} />
             <Stack.Screen name="IncomeTracker" component={IncomeTrackerScreen} />
+            <Stack.Screen name="ExpenseTracker" component={ExpenseTrackerScreen} />
           </>
         ) : (
           <Stack.Screen name="Login" component={LoginScreen} />

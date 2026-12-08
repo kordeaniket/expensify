@@ -3,7 +3,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import WelcomeScreen from '../screens/Welcome/WelcomeScreen';
 import WalletScreen from '../screens/Wallet/WalletScreen';
-import InsightScreen from '../screens/Insight/InsightScreen';
+import ExpenseTrackerScreen from '../screens/ExpenseTracker/ExpenseTrackerScreen';
 import ProfileScreen from '../screens/Profile/ProfileScreen';
 import { colors } from '../theme';
 import MoreScreen from '../screens/More/MoreScreen';
@@ -32,7 +32,7 @@ export default function TabNavigator() {
       })}
     >
       <Tab.Screen name="Dashboard" component={WelcomeScreen} />
-      <Tab.Screen name="Expenses" component={InsightScreen} />
+      <Tab.Screen name="Expenses" component={ExpenseTrackerScreen} />
       <Tab.Screen name="Wallet" component={WalletScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
       <Tab.Screen name="More" component={MoreScreen} />

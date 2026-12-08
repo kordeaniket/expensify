@@ -1,0 +1,647 @@
+import React, { useState, useMemo } from 'react';
+import {
+  View,
+  FlatList,
+  Modal,
+  Pressable,
+  ScrollView,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import ScreenContainer from '../../components/layout/ScreenContainer';
+import {
+  Header,
+  AppText,
+  Input,
+  Button,
+  Dropdown,
+  DatePicker,
+  AlertDialog,
+  Loader,
+} from '../../components/common';
+import useFetch from '../../hooks/useFetch';
+import {
+  getTransactions,
+  getExpenseSummary,
+  addTransaction,
+  updateTransaction,
+  deleteTransaction,
+} from '../../services/transactionService';
+import { getCategories } from '../../services/categoryService';
+import { getPaymentModes } from '../../services/paymentModeService';
+import { formatCurrencyExact, formatDate } from '../../utils/format';
+import { colors, radius } from '../../theme';
+
+const DEFAULT_CATEGORIES = [
+  'Food & Dining',
+  'Transport',
+  'Shopping',
+  'Bills & Utilities',
+  'Health',
+  'Entertainment',
+  'General',
+];
+const DEFAULT_MODES = ['Cash', 'UPI', 'Credit Card', 'Debit Card'];
+
+export default function ExpenseTrackerScreen({ navigation }) {
+  const [search, setSearch] = useState('');
+  const [filterCat, setFilterCat] = useState('All');
+
+  const txns = useFetch(
+    () => getTransactions({ type: 'expense', limit: 100, category: filterCat, search }),
+    [filterCat, search]
+  );
+  const summary = useFetch(getExpenseSummary);
+  const cats = useFetch(() => getCategories({ type: 'expense' }));
+  const modes = useFetch(getPaymentModes);
+
+  const categoryObjects = cats.data || [];
+
+  const categoryOptions = useMemo(() => {
+    const custom = categoryObjects.map((c) => c.name);
+    return Array.from(new Set([...custom, ...DEFAULT_CATEGORIES]));
+  }, [categoryObjects]);
+
+  const paymentModeOptions = useMemo(() => {
+    const custom = (modes.data || []).map((m) => m.name);
+    return Array.from(new Set([...custom, ...DEFAULT_MODES]));
+  }, [modes.data]);
+
+  const [modalVisible, setModalVisible] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [title, setTitle] = useState('');
+  const [amount, setAmount] = useState('');
+  const [category, setCategory] = useState('Food & Dining');
+  const [subcategory, setSubcategory] = useState('');
+  const [paymentMode, setPaymentMode] = useState('Cash');
+  const [expenseDate, setExpenseDate] = useState(new Date());
+  const [note, setNote] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [alertState, setAlertState] = useState({ visible: false });
+
+  const subcategoryOptions = useMemo(() => {
+    const found = categoryObjects.find((c) => c.name === category);
+    return found?.subcategories || [];
+  }, [categoryObjects, category]);
+
+  const refreshAll = () => {
+    txns.reload();
+    summary.reload();
+  };
+
+  const openCreate = () => {
+    setEditingId(null);
+    setTitle('');
+    setAmount('');
+    const firstCat = categoryOptions[0] || 'Food & Dining';
+    setCategory(firstCat);
+    setSubcategory('');
+    setPaymentMode(paymentModeOptions[0] || 'Cash');
+    setExpenseDate(new Date());
+    setNote('');
+    setModalVisible(true);
+  };
+
+  const openEdit = (item) => {
+    setEditingId(item._id);
+    setTitle(item.title || '');
+    setAmount(String(item.amount));
+    setCategory(item.category || 'Food & Dining');
+    setSubcategory(item.subcategory || '');
+    setPaymentMode(item.paymentMode || 'Cash');
+    setExpenseDate(item.date ? new Date(item.date) : new Date());
+    setNote(item.note || '');
+    setModalVisible(true);
+  };
+
+  const handleCategoryChange = (val) => {
+    setCategory(val);
+    setSubcategory('');
+  };
+
+  const handleSave = async () => {
+    const num = Number(amount);
+    if (!num || num <= 0) {
+      setAlertState({
+        visible: true,
+        type: 'warning',
+        title: 'Valid Amount Required',
+        message: 'Please enter an expense amount greater than 0.',
+        confirmText: 'OK',
+        onConfirm: () => setAlertState({ visible: false }),
+      });
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const payload = {
+        type: 'expense',
+        title: title.trim() || subcategory || category,
+        amount: num,
+        category,
+        subcategory,
+        paymentMode,
+        date: (expenseDate instanceof Date ? expenseDate : new Date(expenseDate)).toISOString(),
+        note: note.trim(),
+      };
+      if (editingId) {
+        await updateTransaction(editingId, payload);
+      } else {
+        await addTransaction(payload);
+      }
+      setModalVisible(false);
+      refreshAll();
+    } catch (e) {
+      setAlertState({
+        visible: true,
+        type: 'danger',
+        title: 'Save Failed',
+        message: e.response?.data?.message || 'Could not save expense entry.',
+        confirmText: 'OK',
+        onConfirm: () => setAlertState({ visible: false }),
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = (item) => {
+    setAlertState({
+      visible: true,
+      type: 'danger',
+      title: 'Delete Expense',
+      message: `Delete "${item.title || item.category}" (${formatCurrencyExact(item.amount)})?`,
+      cancelText: 'Cancel',
+      confirmText: 'Delete',
+      onCancel: () => setAlertState({ visible: false }),
+      onConfirm: async () => {
+        setAlertState({ visible: false });
+        await deleteTransaction(item._id);
+        refreshAll();
+      },
+    });
+  };
+
+  const records = txns.data || [];
+  const stats = summary.data || {
+    totalExpense: 0,
+    thisMonthExpense: 0,
+    todayExpense: 0,
+    count: 0,
+    topCategory: null,
+  };
+
+  const listHeader = (
+    <View>
+      <View style={styles.heroBox}>
+        <AppText variant="caption" style={styles.subtitle}>
+          Track daily spending, categorize expenses, and monitor payment modes.
+        </AppText>
+        <Button title="Add Expense" icon="add-circle-outline" onPress={openCreate} style={{ marginTop: 12 }} />
+      </View>
+
+      <View style={styles.totalCard}>
+        <View style={styles.statTopRow}>
+          <AppText variant="caption" style={styles.statLabel}>Total Expenses</AppText>
+          {stats.topCategory ? (
+            <View style={styles.topCatBadge}>
+              <AppText variant="caption" style={styles.topCatText}>
+                Top: {stats.topCategory.name}
+              </AppText>
+            </View>
+          ) : null}
+        </View>
+        <AppText variant="h1" style={styles.totalValue}>
+          {formatCurrencyExact(stats.totalExpense)}
+        </AppText>
+      </View>
+
+      <View style={styles.statRow}>
+        <View style={styles.statCard}>
+          <AppText variant="caption" style={styles.statLabel}>This Month</AppText>
+          <AppText style={styles.statValue}>{formatCurrencyExact(stats.thisMonthExpense)}</AppText>
+        </View>
+        <View style={styles.statCard}>
+          <AppText variant="caption" style={styles.statLabel}>Today's Spend</AppText>
+          <AppText style={styles.statValue}>{formatCurrencyExact(stats.todayExpense)}</AppText>
+        </View>
+      </View>
+
+      <Input
+        value={search}
+        onChangeText={setSearch}
+        placeholder="Search expenses, categories, notes..."
+        leftIcon="search-outline"
+        rightIcon={search ? 'close-circle' : undefined}
+        onRightPress={() => setSearch('')}
+      />
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll}>
+        {['All', ...categoryOptions].map((cat) => {
+          const active = filterCat === cat;
+          return (
+            <Pressable
+              key={cat}
+              onPress={() => setFilterCat(cat)}
+              style={[styles.filterChip, active && styles.filterChipActive]}
+            >
+              <AppText variant="caption" style={[styles.filterText, active && styles.filterTextActive]}>
+                {cat}
+              </AppText>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+
+      <View style={styles.logHeader}>
+        <AppText variant="h2">Expense Log</AppText>
+        <View style={styles.countBadge}>
+          <AppText variant="caption" style={styles.countText}>
+            {records.length} records
+          </AppText>
+        </View>
+      </View>
+    </View>
+  );
+
+  return (
+    <ScreenContainer>
+      <Header
+        title="Expense Tracker"
+        onLeft={navigation.canGoBack() ? () => navigation.goBack() : undefined}
+        rightIcon="add-circle-outline"
+        onRight={openCreate}
+      />
+
+      <FlatList
+        data={records}
+        keyExtractor={(item) => item._id}
+        ListHeaderComponent={listHeader}
+        refreshing={txns.loading}
+        onRefresh={refreshAll}
+        contentContainerStyle={styles.listContent}
+        ListEmptyComponent={
+          txns.loading ? (
+            <Loader text="Loading expenses..." />
+          ) : (
+            <View style={styles.emptyBox}>
+              <Ionicons name="receipt-outline" size={42} color={colors.textMuted} />
+              <AppText style={styles.emptyTitle}>No expenses found</AppText>
+              <AppText variant="caption">Tap Add Expense above to log a new expense</AppText>
+            </View>
+          )
+        }
+        renderItem={({ item, index }) => (
+          <View style={styles.logCard}>
+            <View style={styles.logTop}>
+              <View style={styles.snWrap}>
+                <View style={styles.snBadge}>
+                  <AppText variant="caption" style={styles.snText}>#{index + 1}</AppText>
+                </View>
+                <AppText style={styles.itemTitle} numberOfLines={1}>
+                  {item.title || item.category}
+                </AppText>
+              </View>
+              <AppText style={styles.amountText}>-{formatCurrencyExact(item.amount)}</AppText>
+            </View>
+
+            <View style={styles.metaRow}>
+              <View style={styles.pill}>
+                <Ionicons name="pricetag-outline" size={12} color={colors.primary} />
+                <AppText variant="caption" style={styles.pillText}>
+                  {item.category}
+                  {item.subcategory ? ` • ${item.subcategory}` : ''}
+                </AppText>
+              </View>
+              <View style={styles.pill}>
+                <Ionicons name="card-outline" size={12} color={colors.accentTeal} />
+                <AppText variant="caption" style={styles.pillText}>{item.paymentMode || 'Cash'}</AppText>
+              </View>
+              <View style={styles.pill}>
+                <Ionicons name="calendar-outline" size={12} color={colors.textMuted} />
+                <AppText variant="caption" style={styles.pillText}>{formatDate(item.date)}</AppText>
+              </View>
+            </View>
+
+            <View style={styles.logBottom}>
+              <AppText variant="caption" style={styles.noteText} numberOfLines={2}>
+                {item.note || 'No notes added'}
+              </AppText>
+              <View style={styles.actions}>
+                <Pressable onPress={() => openEdit(item)} style={styles.actionBtn}>
+                  <Ionicons name="create-outline" size={18} color={colors.textMuted} />
+                </Pressable>
+                <Pressable onPress={() => handleDelete(item)} style={styles.actionBtn}>
+                  <Ionicons name="trash-outline" size={18} color={colors.danger} />
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        )}
+      />
+
+      <Modal visible={modalVisible} animationType="slide" transparent onRequestClose={() => setModalVisible(false)}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={styles.modalBackdrop}
+        >
+          <View style={styles.modalSheet}>
+            <View style={styles.modalHeader}>
+              <AppText variant="h2">{editingId ? 'Edit Expense' : 'Add Expense'}</AppText>
+              <Pressable onPress={() => setModalVisible(false)}>
+                <Ionicons name="close" size={24} color={colors.textMuted} />
+              </Pressable>
+            </View>
+
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+              <Input
+                label="Title"
+                value={title}
+                onChangeText={setTitle}
+                placeholder="E.g. Groceries, Uber Ride, Electricity Bill"
+              />
+
+              <Input
+                label="Amount (INR)"
+                value={amount}
+                onChangeText={setAmount}
+                placeholder="0.00"
+                keyboardType="decimal-pad"
+              />
+
+              <Dropdown
+                label="Category"
+                value={category}
+                options={categoryOptions}
+                onChange={handleCategoryChange}
+                searchable
+              />
+
+              {subcategoryOptions.length > 0 ? (
+                <Dropdown
+                  label="Subcategory"
+                  value={subcategory}
+                  options={subcategoryOptions}
+                  onChange={setSubcategory}
+                  placeholder="Select subcategory (optional)"
+                />
+              ) : null}
+
+              <Dropdown
+                label="Payment Mode"
+                value={paymentMode}
+                options={paymentModeOptions}
+                onChange={setPaymentMode}
+              />
+
+              <DatePicker
+                label="Expense Date"
+                value={expenseDate}
+                onChange={setExpenseDate}
+              />
+
+              <Input
+                label="Notes / Comments"
+                value={note}
+                onChangeText={setNote}
+                placeholder="Add any extra details..."
+                multiline
+                numberOfLines={3}
+                style={{ minHeight: 78, textAlignVertical: 'top' }}
+              />
+
+              <View style={styles.modalActions}>
+                <Button title="Cancel" variant="secondary" onPress={() => setModalVisible(false)} />
+                <Button
+                  title={editingId ? 'Save Changes' : 'Add Expense'}
+                  onPress={handleSave}
+                  loading={saving}
+                  style={{ flex: 1 }}
+                />
+              </View>
+            </ScrollView>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+
+      <AlertDialog {...alertState} />
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  listContent: {
+    paddingHorizontal: 16,
+    paddingBottom: 32,
+  },
+  heroBox: {
+    marginBottom: 14,
+  },
+  subtitle: {
+    lineHeight: 19,
+  },
+  totalCard: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    padding: 16,
+    marginBottom: 10,
+  },
+  statTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  statLabel: {
+    color: colors.textMuted,
+    fontWeight: '600',
+  },
+  topCatBadge: {
+    backgroundColor: 'rgba(255, 92, 92, 0.16)',
+    borderRadius: radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+  },
+  topCatText: {
+    color: colors.danger,
+    fontWeight: '600',
+  },
+  totalValue: {
+    color: colors.danger,
+    fontSize: 28,
+  },
+  statRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 14,
+  },
+  statCard: {
+    flex: 1,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    padding: 14,
+  },
+  statValue: {
+    fontSize: 16,
+    fontWeight: '700',
+    marginTop: 6,
+  },
+  filterScroll: {
+    marginBottom: 14,
+  },
+  filterChip: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    marginRight: 8,
+  },
+  filterChipActive: {
+    backgroundColor: colors.surfaceAlt,
+    borderColor: colors.primary,
+  },
+  filterText: {
+    color: colors.textMuted,
+  },
+  filterTextActive: {
+    color: colors.primary,
+    fontWeight: '700',
+  },
+  logHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  countBadge: {
+    backgroundColor: colors.surfaceAlt,
+    borderRadius: radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  countText: {
+    color: colors.primary,
+    fontWeight: '600',
+  },
+  emptyBox: {
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
+  emptyTitle: {
+    marginTop: 10,
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  logCard: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    padding: 14,
+    marginBottom: 10,
+  },
+  logTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  snWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flex: 1,
+    marginRight: 8,
+  },
+  snBadge: {
+    backgroundColor: colors.surfaceAlt,
+    borderRadius: 6,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
+  snText: {
+    color: colors.primary,
+    fontWeight: '700',
+  },
+  itemTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    flex: 1,
+  },
+  amountText: {
+    color: colors.danger,
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  metaRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 8,
+  },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: colors.surfaceAlt,
+    borderRadius: radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  pillText: {
+    color: colors.text,
+    fontSize: 12,
+  },
+  logBottom: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  noteText: {
+    flex: 1,
+    marginRight: 8,
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  actionBtn: {
+    padding: 4,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.65)',
+    justifyContent: 'flex-end',
+  },
+  modalSheet: {
+    backgroundColor: colors.bg,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderTopWidth: 1,
+    borderColor: colors.border,
+    padding: 20,
+    maxHeight: '90%',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  modalActions: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 4,
+    marginBottom: 12,
+  },
+});
