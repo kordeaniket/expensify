@@ -13,7 +13,7 @@ const MENU_SECTIONS = [
       { key: 'income-tracker', label: 'Income Tracker', icon: 'piggy-bank-outline', family: 'mci', color: colors.success, route: 'IncomeTracker' },
       { key: 'asset-portfolio', label: 'Asset Portfolio', icon: 'briefcase-outline', color: colors.accentTeal, route: 'AssetPortfolio' },
       { key: 'savings-goals', label: 'Savings Goals', icon: 'disc-outline', color: colors.primary, route: 'SavingsGoals' },
-      { key: 'daily-plans', label: 'Daily Plans', icon: 'checkbox-outline', color: colors.accentPurple },
+      { key: 'daily-plans', label: 'Daily Plans', icon: 'checkbox-outline', color: colors.accentPurple, route: 'DailyPlans' },
       { key: 'visited-places', label: 'Visited Places', icon: 'location-outline', color: colors.accentOrange },
       { key: 'books-library', label: 'Books Library', icon: 'book-outline', color: '#EC4899' },
     ],

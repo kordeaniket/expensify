@@ -12,6 +12,7 @@ import ExpenseTrackerScreen from '../screens/ExpenseTracker/ExpenseTrackerScreen
 import AssetPortfolioScreen from '../screens/AssetPortfolio/AssetPortfolioScreen';
 import AssetClassesScreen from '../screens/AssetClasses/AssetClassesScreen';
 import SavingsGoalsScreen from '../screens/SavingsGoals/SavingsGoalsScreen';
+import DailyPlansScreen from '../screens/DailyPlans/DailyPlansScreen';
 import { colors } from '../theme';
 
 const Stack = createNativeStackNavigator();
@@ -34,6 +35,7 @@ export default function RootNavigator() {
             <Stack.Screen name="AssetPortfolio" component={AssetPortfolioScreen} />
             <Stack.Screen name="AssetClasses" component={AssetClassesScreen} />
             <Stack.Screen name="SavingsGoals" component={SavingsGoalsScreen} />
+            <Stack.Screen name="DailyPlans" component={DailyPlansScreen} />
           </>
         ) : (
           <Stack.Screen name="Login" component={LoginScreen} />
