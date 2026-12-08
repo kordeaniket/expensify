@@ -10,9 +10,8 @@ const MENU_SECTIONS = [
   {
     title: 'GENERAL',
     items: [
-      { key: 'income-tracker', label: 'Income Tracker', icon: 'piggy-bank-outline', family: 'mci', color: colors.success },
+      { key: 'income-tracker', label: 'Income Tracker', icon: 'piggy-bank-outline', family: 'mci', color: colors.success, route: 'IncomeTracker' },
       { key: 'savings-goals', label: 'Savings Goals', icon: 'disc-outline', color: colors.primary },
-      { key: 'bills-subs', label: 'Bills & Subs', icon: 'calendar-outline', color: colors.accentTeal },
       { key: 'daily-plans', label: 'Daily Plans', icon: 'checkbox-outline', color: colors.accentPurple },
       { key: 'visited-places', label: 'Visited Places', icon: 'location-outline', color: colors.accentOrange },
       { key: 'books-library', label: 'Books Library', icon: 'book-outline', color: '#EC4899' },

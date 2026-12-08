@@ -4,6 +4,7 @@ import auth from '../middleware/auth.js';
 
 const r = Router();
 r.use(auth);
+r.get('/income-summary', c.incomeSummary);
 r.route('/').get(c.list).post(c.create);
 r.route('/:id').put(c.update).delete(c.remove);
 export default r;
