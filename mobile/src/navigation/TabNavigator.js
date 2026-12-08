@@ -6,6 +6,7 @@ import WalletScreen from '../screens/Wallet/WalletScreen';
 import InsightScreen from '../screens/Insight/InsightScreen';
 import ProfileScreen from '../screens/Profile/ProfileScreen';
 import { colors } from '../theme';
+import MoreScreen from '../screens/More/MoreScreen';
 
 const Tab = createBottomTabNavigator();
 const icons = { Home: 'home-outline', Wallet: 'wallet-outline', Insight: 'bar-chart-outline', Profile: 'person-outline' };
@@ -27,6 +28,7 @@ export default function TabNavigator() {
       <Tab.Screen name="Wallet" component={WalletScreen} />
       <Tab.Screen name="Insight" component={InsightScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
+      <Tab.Screen name="More" component={MoreScreen} />
     </Tab.Navigator>
   );
 }
