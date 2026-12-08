@@ -6,7 +6,6 @@ import { useAuth } from '../context/AuthContext';
 import AlertDialog from '../components/common/AlertDialog';
 import TabNavigator from './TabNavigator';
 import LoginScreen from '../screens/Auth/LoginScreen';
-import AddTransactionScreen from '../screens/AddTransaction/AddTransactionScreen';
 import CategoriesScreen from '../screens/Categories/CategoriesScreen';
 import PaymentModesScreen from '../screens/PaymentModes/PaymentModesScreen';
 import IncomeTrackerScreen from '../screens/IncomeTracker/IncomeTrackerScreen';
@@ -53,7 +52,6 @@ export default function RootNavigator() {
         {token ? (
           <>
             <Stack.Screen name="Tabs" component={TabNavigator} />
-            <Stack.Screen name="AddTransaction" component={AddTransactionScreen} options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
             <Stack.Screen name="Categories" component={CategoriesScreen} />
             <Stack.Screen name="PaymentModes" component={PaymentModesScreen} />
             <Stack.Screen name="IncomeTracker" component={IncomeTrackerScreen} />

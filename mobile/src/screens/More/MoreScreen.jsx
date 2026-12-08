@@ -3,7 +3,6 @@ import { ScrollView, View, Pressable, StyleSheet } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import ScreenContainer from '../../components/layout/ScreenContainer';
 import { Header, AppText, AlertDialog } from '../../components/common';
-import { useAuth } from '../../context/AuthContext';
 import { colors } from '../../theme';
 
 const MENU_SECTIONS = [
@@ -28,38 +27,12 @@ const MENU_SECTIONS = [
       { key: 'asset-classes', label: 'Asset Classes', icon: 'layers-outline', color: colors.accentPurple, route: 'AssetClasses' },
     ],
   },
-  {
-    title: 'TOOLS & OTHER',
-    items: [
-      { key: 'tools', label: 'Tools', icon: 'construct-outline', color: colors.accentPurple },
-      { key: 'settings', label: 'Settings', icon: 'settings-outline', color: colors.textMuted, route: 'Profile' },
-      { key: 'logout', label: 'Logout', icon: 'log-out-outline', color: colors.danger, danger: true, action: 'logout' },
-    ],
-  },
 ];
 
 export default function MoreScreen({ navigation }) {
-  const { logout } = useAuth();
   const [alertState, setAlertState] = useState({ visible: false });
 
   const handlePress = (item) => {
-    if (item.action === 'logout') {
-      setAlertState({
-        visible: true,
-        type: 'danger',
-        icon: 'log-out-outline',
-        title: 'Confirm Logout',
-        message: 'Are you sure you want to log out of your account?',
-        cancelText: 'Stay',
-        confirmText: 'Logout',
-        onCancel: () => setAlertState({ visible: false }),
-        onConfirm: async () => {
-          setAlertState({ visible: false });
-          await logout();
-        },
-      });
-      return;
-    }
     if (item.route) {
       navigation.navigate(item.route);
       return;

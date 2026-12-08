@@ -3,7 +3,7 @@ import { View, ScrollView, Pressable, RefreshControl, Dimensions, StyleSheet } f
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import ScreenContainer from '../../components/layout/ScreenContainer';
-import { Header, AppText, FAB, SegmentPills, Loader } from '../../components/common';
+import { Header, AppText, SegmentPills, Loader } from '../../components/common';
 import RingStat from '../../components/charts/RingStat';
 import AreaChart from '../../components/charts/AreaChart';
 import BarComparisonChart from '../../components/charts/BarComparisonChart';
@@ -223,8 +223,6 @@ export default function WelcomeScreen({ navigation }) {
           </View>
         )}
       </ScrollView>
-
-      <FAB onPress={() => navigation.navigate('AddTransaction')} />
     </ScreenContainer>
   );
 }
@@ -232,7 +230,7 @@ export default function WelcomeScreen({ navigation }) {
 const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 16,
-    paddingBottom: 100,
+    paddingBottom: 32,
   },
   heroCard: {
     borderRadius: radius.lg,

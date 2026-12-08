@@ -154,6 +154,58 @@ export default function ProfileScreen({ navigation }) {
           )}
         </View>
 
+        <View style={styles.sectionCard}>
+          <AppText variant="h2" style={{ marginBottom: 12 }}>Account & Preferences</AppText>
+
+          <Pressable
+            onPress={() =>
+              setAlertState({
+                visible: true,
+                type: 'info',
+                icon: 'construct-outline',
+                title: 'Tools',
+                message: 'Quick financial calculators and export tools are coming soon.',
+                confirmText: 'OK',
+                onConfirm: () => setAlertState({ visible: false }),
+              })
+            }
+            style={styles.menuRow}
+          >
+            <View style={[styles.menuIcon, { backgroundColor: 'rgba(139, 92, 246, 0.16)' }]}>
+              <Ionicons name="construct-outline" size={18} color={colors.accentPurple} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppText style={styles.menuTitle}>Tools</AppText>
+              <AppText variant="caption">Utilities & calculators</AppText>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </Pressable>
+
+          <Pressable
+            onPress={() =>
+              setAlertState({
+                visible: true,
+                type: 'info',
+                icon: 'settings-outline',
+                title: 'Settings',
+                message: `Currency: ${user?.currency || 'INR'}\nTheme: Dark Mode`,
+                confirmText: 'OK',
+                onConfirm: () => setAlertState({ visible: false }),
+              })
+            }
+            style={[styles.menuRow, { borderBottomWidth: 0, paddingBottom: 4 }]}
+          >
+            <View style={[styles.menuIcon, { backgroundColor: 'rgba(22, 197, 216, 0.16)' }]}>
+              <Ionicons name="settings-outline" size={18} color={colors.accentTeal} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppText style={styles.menuTitle}>Settings</AppText>
+              <AppText variant="caption">Currency ({user?.currency || 'INR'}), preferences</AppText>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </Pressable>
+        </View>
+
         <Button title="Logout" variant="danger" icon="log-out-outline" onPress={handleLogout} />
       </ScrollView>
 
@@ -249,6 +301,25 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   memberName: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  menuRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  menuIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  menuTitle: {
     fontSize: 14,
     fontWeight: '600',
   },
