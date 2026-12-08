@@ -13,6 +13,8 @@ import cardRoutes from './routes/card.routes.js';
 import insightRoutes from './routes/insight.routes.js';
 import categoryRoutes from './routes/category.routes.js';
 import paymentModeRoutes from './routes/paymentMode.routes.js';
+import assetClassRoutes from './routes/assetClass.routes.js';
+import assetRoutes from './routes/asset.routes.js';
 
 const app = express();
 app.use(helmet());
@@ -29,6 +31,8 @@ app.use('/api/cards', cardRoutes);
 app.use('/api/insights', insightRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/payment-modes', paymentModeRoutes);
+app.use('/api/asset-classes', assetClassRoutes);
+app.use('/api/assets', assetRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
