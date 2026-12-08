@@ -7,7 +7,6 @@ import { Header, AppText, FAB, SegmentPills, Loader } from '../../components/com
 import RingStat from '../../components/charts/RingStat';
 import AreaChart from '../../components/charts/AreaChart';
 import BarComparisonChart from '../../components/charts/BarComparisonChart';
-import QuickNavGrid from '../../components/dashboard/QuickNavGrid';
 import TransactionItem from '../../components/transactions/TransactionItem';
 import useFetch from '../../hooks/useFetch';
 import { getDashboard } from '../../services/insightService';
@@ -98,10 +97,6 @@ export default function WelcomeScreen({ navigation }) {
             </View>
           </View>
         </LinearGradient>
-
-        {/* Quick Navigation Grid */}
-        <AppText variant="caption" style={styles.sectionLabel}>QUICK ACCESS</AppText>
-        <QuickNavGrid onNavigate={(route) => navigation.navigate(route)} />
 
         {/* Cashflow Trend Area Chart */}
         <View style={styles.card}>

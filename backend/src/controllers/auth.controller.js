@@ -4,7 +4,7 @@ import asyncHandler from '../utils/asyncHandler.js';
 
 const sign = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN });
 
-const normalizeMobile = (m = '') => m.replace(/\s+/g, '').trim();
+const normalizeMobile = (m = '') => m.replace(/[\s-]+/g, '').trim();
 
 export const register = asyncHandler(async (req, res) => {
   const name = req.body.name?.trim();

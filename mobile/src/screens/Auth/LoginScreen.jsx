@@ -21,6 +21,7 @@ const AUTH_MODES = [
 export default function LoginScreen() {
   const { login, register } = useAuth();
   const [mode, setMode] = useState('login');
+  const [loginWith, setLoginWith] = useState('mobile'); // 'mobile' | 'email'
   const [showPass, setShowPass] = useState(false);
 
   const [identifier, setIdentifier] = useState('');
@@ -139,9 +140,10 @@ export default function LoginScreen() {
           {isLogin ? (
             <>
               <Input
-                label="Email or Mobile Number"
-                leftIcon="person-outline"
-                placeholder="Enter email or mobile number"
+                label={loginWith === 'mobile' ? 'Mobile Number' : 'Email Address'}
+                leftIcon={loginWith === 'mobile' ? 'call-outline' : 'mail-outline'}
+                placeholder={loginWith === 'mobile' ? 'Enter registered mobile number' : 'Enter your email'}
+                keyboardType={loginWith === 'mobile' ? 'phone-pad' : 'email-address'}
                 autoCapitalize="none"
                 value={identifier}
                 onChangeText={setIdentifier}
@@ -156,8 +158,19 @@ export default function LoginScreen() {
                 value={password}
                 onChangeText={setPassword}
               />
+              <Pressable
+                onPress={() => {
+                  setLoginWith(loginWith === 'mobile' ? 'email' : 'mobile');
+                  setIdentifier('');
+                }}
+                style={styles.switchLoginMode}
+              >
+                <AppText variant="caption" style={styles.switchLoginText}>
+                  {loginWith === 'mobile' ? 'Sign in with Email instead' : 'Sign in with Mobile Number instead'}
+                </AppText>
+              </Pressable>
               <AppText variant="caption" style={styles.hintText}>
-                Tip: Family members added to an account can log in directly using their mobile number and the account password.
+                Tip: Both account owners and added family members can sign in using their mobile number.
               </AppText>
             </>
           ) : (
@@ -290,6 +303,14 @@ const styles = StyleSheet.create({
   hintText: {
     marginBottom: 14,
     lineHeight: 18,
+  },
+  switchLoginMode: {
+    alignSelf: 'flex-end',
+    marginBottom: 10,
+  },
+  switchLoginText: {
+    color: colors.primary,
+    fontWeight: '600',
   },
   familyCard: {
     backgroundColor: colors.surface,
