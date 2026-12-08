@@ -15,6 +15,7 @@ import categoryRoutes from './routes/category.routes.js';
 import paymentModeRoutes from './routes/paymentMode.routes.js';
 import assetClassRoutes from './routes/assetClass.routes.js';
 import assetRoutes from './routes/asset.routes.js';
+import savingsGoalRoutes from './routes/savingsGoal.routes.js';
 
 const app = express();
 app.use(helmet());
@@ -33,6 +34,7 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/payment-modes', paymentModeRoutes);
 app.use('/api/asset-classes', assetClassRoutes);
 app.use('/api/assets', assetRoutes);
+app.use('/api/savings-goals', savingsGoalRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
