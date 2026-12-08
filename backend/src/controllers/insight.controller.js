@@ -27,7 +27,7 @@ export const categories = asyncHandler(async (req, res) => {
 
 // GET /api/insights/trend?range=daily|monthly|yearly&type=income|expense
 export const trend = asyncHandler(async (req, res) => {
-  const { range = 'daily', type = 'expense' } = req.query;
+  const { range = 'daily', type = 'expense' } = req.quvery;
   const fmt = { daily: '%Y-%m-%d', monthly: '%Y-%m', yearly: '%Y' }[range] || '%Y-%m-%d';
   const rows = await Transaction.aggregate([
     { $match: { user: uid(req), type } },

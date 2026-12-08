@@ -5,6 +5,8 @@ import { useAuth } from '../context/AuthContext';
 import TabNavigator from './TabNavigator';
 import LoginScreen from '../screens/Auth/LoginScreen';
 import AddTransactionScreen from '../screens/AddTransaction/AddTransactionScreen';
+import CategoriesScreen from '../screens/Categories/CategoriesScreen';
+import PaymentModesScreen from '../screens/PaymentModes/PaymentModesScreen';
 import { colors } from '../theme';
 
 const Stack = createNativeStackNavigator();
@@ -20,6 +22,8 @@ export default function RootNavigator() {
           <>
             <Stack.Screen name="Tabs" component={TabNavigator} />
             <Stack.Screen name="AddTransaction" component={AddTransactionScreen} options={{ presentation: 'modal' }} />
+            <Stack.Screen name="Categories" component={CategoriesScreen} />
+            <Stack.Screen name="PaymentModes" component={PaymentModesScreen} />
           </>
         ) : (
           <Stack.Screen name="Login" component={LoginScreen} />

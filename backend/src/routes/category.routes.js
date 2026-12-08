@@ -1,0 +1,9 @@
+import { Router } from 'express';
+import * as c from '../controllers/category.controller.js';
+import auth from '../middleware/auth.js';
+
+const r = Router();
+r.use(auth);
+r.route('/').get(c.list).post(c.create);
+r.route('/:id').put(c.update).delete(c.remove);
+export default r;

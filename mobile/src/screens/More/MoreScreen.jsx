@@ -1,13 +1,135 @@
-import { View } from "react-native"
-import Header from "../../components/common/Header"
-import ScreenContainer from "../../components/layout/ScreenContainer"
+import React from 'react';
+import { ScrollView, View, Pressable, StyleSheet } from 'react-native';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import ScreenContainer from '../../components/layout/ScreenContainer';
+import Header from '../../components/common/Header';
+import AppText from '../../components/common/AppText';
+import { colors } from '../../theme';
 
-function MoreScreen() {
+const MENU_SECTIONS = [
+  {
+    title: 'GENERAL',
+    items: [
+      { key: 'income-tracker', label: 'Income Tracker', icon: 'piggy-bank-outline', family: 'mci', color: colors.success },
+      { key: 'savings-goals', label: 'Savings Goals', icon: 'disc-outline', color: colors.primary },
+      { key: 'bills-subs', label: 'Bills & Subs', icon: 'calendar-outline', color: colors.accentTeal },
+      { key: 'daily-plans', label: 'Daily Plans', icon: 'checkbox-outline', color: colors.accentPurple },
+      { key: 'visited-places', label: 'Visited Places', icon: 'location-outline', color: colors.accentOrange },
+      { key: 'books-library', label: 'Books Library', icon: 'book-outline', color: '#EC4899' },
+    ],
+  },
+  {
+    title: 'MASTER MENU',
+    items: [
+      { key: 'categories', label: 'Categories', icon: 'pricetag-outline', color: colors.primary, route: 'Categories' },
+      { key: 'payment-modes', label: 'Payment Modes', icon: 'card-outline', color: colors.accentTeal, route: 'PaymentModes' },
+    ],
+  },
+  {
+    title: 'TOOLS & OTHER',
+    items: [
+      { key: 'tools', label: 'Tools', icon: 'construct-outline', color: colors.accentPurple },
+      { key: 'settings', label: 'Settings', icon: 'settings-outline', color: colors.textMuted },
+      { key: 'logout', label: 'Logout', icon: 'log-out-outline', color: colors.danger, danger: true },
+    ],
+  },
+];
+
+export default function MoreScreen({ navigation }) {
+  return (
     <ScreenContainer>
-        <Header title="More" />
-        <View style={{ padding: 16 }}>
-            Menu
-        </View>
+      <Header title="More" />
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {MENU_SECTIONS.map((section) => (
+          <View key={section.title} style={styles.section}>
+            <AppText variant="caption" style={styles.sectionTitle}>
+              {section.title}
+            </AppText>
+            <View style={styles.grid}>
+              {section.items.map((item) => {
+                const IconComponent = item.family === 'mci' ? MaterialCommunityIcons : Ionicons;
+
+                return (
+                  <Pressable
+                    key={item.key}
+                    onPress={() => item.route && navigation.navigate(item.route)}
+                    style={({ pressed }) => [
+                      styles.card,
+                      item.danger && styles.cardDanger,
+                      pressed && styles.cardPressed,
+                    ]}
+                  >
+                    <View style={[styles.iconBadge, { backgroundColor: `${item.color}20` }]}>
+                      <IconComponent name={item.icon} size={20} color={item.color} />
+                    </View>
+                    <AppText style={[styles.label, item.danger && styles.labelDanger]} numberOfLines={2}>
+                      {item.label}
+                    </AppText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ))}
+      </ScrollView>
     </ScreenContainer>
+  );
 }
-export default MoreScreen
+
+const styles = StyleSheet.create({
+  content: {
+    paddingHorizontal: 16,
+    paddingBottom: 28,
+  },
+  section: {
+    marginBottom: 20,
+  },
+  sectionTitle: {
+    color: colors.textMuted,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    marginBottom: 10,
+    paddingHorizontal: 4,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: 8,
+    rowGap: 10,
+  },
+  card: {
+    width: '23.2%',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 6,
+    alignItems: 'center',
+  },
+  cardDanger: {
+    borderColor: 'rgba(255, 92, 92, 0.35)',
+  },
+  cardPressed: {
+    backgroundColor: colors.surfaceAlt,
+  },
+  iconBadge: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  label: {
+    color: colors.text,
+    fontSize: 11.5,
+    lineHeight: 15,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  labelDanger: {
+    color: colors.danger,
+  },
+});

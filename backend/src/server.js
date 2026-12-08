@@ -11,6 +11,8 @@ import authRoutes from './routes/auth.routes.js';
 import transactionRoutes from './routes/transaction.routes.js';
 import cardRoutes from './routes/card.routes.js';
 import insightRoutes from './routes/insight.routes.js';
+import categoryRoutes from './routes/category.routes.js';
+import paymentModeRoutes from './routes/paymentMode.routes.js';
 
 const app = express();
 app.use(helmet());
@@ -25,6 +27,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/transactions', transactionRoutes);
 app.use('/api/cards', cardRoutes);
 app.use('/api/insights', insightRoutes);
+app.use('/api/categories', categoryRoutes);
+app.use('/api/payment-modes', paymentModeRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
