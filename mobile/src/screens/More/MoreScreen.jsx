@@ -47,9 +47,10 @@ export default function MoreScreen({ navigation }) {
       setAlertState({
         visible: true,
         type: 'danger',
-        title: 'Logout',
-        message: 'Are you sure you want to sign out of your account?',
-        cancelText: 'Cancel',
+        icon: 'log-out-outline',
+        title: 'Confirm Logout',
+        message: 'Are you sure you want to log out of your account?',
+        cancelText: 'Stay',
         confirmText: 'Logout',
         onCancel: () => setAlertState({ visible: false }),
         onConfirm: async () => {

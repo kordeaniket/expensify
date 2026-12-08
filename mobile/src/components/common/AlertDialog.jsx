@@ -17,6 +17,7 @@ export default function AlertDialog({
   title,
   message,
   type = 'info',
+  icon,
   confirmText = 'OK',
   cancelText,
   onConfirm,
@@ -45,7 +46,7 @@ export default function AlertDialog({
       <Animated.View style={[styles.backdrop, { opacity }]}>
         <Animated.View style={[styles.card, { transform: [{ scale }] }]}>
           <View style={[styles.iconBadge, { backgroundColor: `${variant.color}20` }]}>
-            <Ionicons name={variant.icon} size={28} color={variant.color} />
+            <Ionicons name={icon || variant.icon} size={28} color={variant.color} />
           </View>
 
           {title ? <AppText variant="h2" style={styles.title}>{title}</AppText> : null}
