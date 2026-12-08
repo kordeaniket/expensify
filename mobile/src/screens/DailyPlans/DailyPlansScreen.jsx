@@ -1,17 +1,18 @@
 import React, { useState, useMemo } from 'react';
-import { View, FlatList, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { View, FlatList, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import ScreenContainer from '../../components/layout/ScreenContainer';
 import {
   Header,
   AppText,
   Input,
-  Button,
   DatePicker,
   SegmentPills,
   AlertDialog,
   Loader,
   FadeSlideIn,
+  ScalePressable,
 } from '../../components/common';
 import PlanCard from '../../components/plans/PlanCard';
 import PlanFormModal from '../../components/plans/PlanFormModal';
@@ -152,33 +153,67 @@ export default function DailyPlansScreen({ navigation }) {
     highPriorityPending: 0,
   };
 
+  const today = new Date();
+  const isTodaySelected = sameDay(selectedDate, today);
+
+  const shiftWeek = (days) => {
+    const next = new Date(selectedDate);
+    next.setDate(selectedDate.getDate() + days);
+    setSelectedDate(next);
+  };
+
   const listHeader = (
     <View>
-      <View style={styles.topActions}>
-        <View style={{ flex: 1 }}>
-          <DatePicker value={selectedDate} onChange={setSelectedDate} containerStyle={{ marginBottom: 0 }} />
+      <View style={styles.calendarCard}>
+        <View style={styles.calendarTop}>
+          <View style={{ flex: 1, marginRight: 8 }}>
+            <DatePicker value={selectedDate} onChange={setSelectedDate} containerStyle={{ marginBottom: 0 }} />
+          </View>
+          {!isTodaySelected ? (
+            <Pressable onPress={() => setSelectedDate(new Date())} style={styles.todayBtn}>
+              <AppText variant="caption" style={styles.todayText}>Today</AppText>
+            </Pressable>
+          ) : null}
+          <Pressable onPress={() => shiftWeek(-7)} style={styles.weekArrow}>
+            <Ionicons name="chevron-back" size={18} color={colors.text} />
+          </Pressable>
+          <Pressable onPress={() => shiftWeek(7)} style={styles.weekArrow}>
+            <Ionicons name="chevron-forward" size={18} color={colors.text} />
+          </Pressable>
+        </View>
+
+        <View style={styles.weekRow}>
+          {weekDays.map((d) => {
+            const active = sameDay(d, selectedDate);
+            const isToday = sameDay(d, today);
+
+            return (
+              <ScalePressable
+                key={d.toISOString()}
+                onPress={() => setSelectedDate(d)}
+                scaleTo={0.92}
+                style={styles.dayCol}
+              >
+                <AppText variant="caption" style={[styles.dayWeek, active && styles.dayWeekActive]}>
+                  {WEEKDAYS[d.getDay()]}
+                </AppText>
+                {active ? (
+                  <LinearGradient colors={colors.fabGradient} style={styles.dayCircleActive}>
+                    <AppText style={styles.dayNumActive}>{d.getDate()}</AppText>
+                  </LinearGradient>
+                ) : (
+                  <View style={[styles.dayCircle, isToday && styles.dayCircleToday]}>
+                    <AppText style={[styles.dayNum, isToday && { color: colors.primary }]}>
+                      {d.getDate()}
+                    </AppText>
+                  </View>
+                )}
+                <View style={[styles.todayDot, isToday && { opacity: 1 }]} />
+              </ScalePressable>
+            );
+          })}
         </View>
       </View>
-
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.weekStrip}>
-        {weekDays.map((d) => {
-          const active = sameDay(d, selectedDate);
-          return (
-            <Pressable
-              key={d.toISOString()}
-              onPress={() => setSelectedDate(d)}
-              style={[styles.dayPill, active && styles.dayPillActive]}
-            >
-              <AppText variant="caption" style={[styles.dayWeek, active && styles.dayTextActive]}>
-                {WEEKDAYS[d.getDay()]}
-              </AppText>
-              <AppText style={[styles.dayNum, active && styles.dayTextActive]}>
-                {d.getDate()}
-              </AppText>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
 
       <View style={styles.progressCard}>
         <View style={styles.progressTop}>
@@ -284,40 +319,90 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 32,
   },
-  topActions: {
-    flexDirection: 'row',
-    gap: 10,
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  weekStrip: {
-    marginBottom: 14,
-  },
-  dayPill: {
-    width: 48,
-    paddingVertical: 10,
-    borderRadius: radius.md,
+  calendarCard: {
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    alignItems: 'center',
-    marginRight: 8,
+    borderRadius: radius.md,
+    padding: 14,
+    marginBottom: 14,
   },
-  dayPillActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
+  calendarTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 14,
+  },
+  todayBtn: {
+    backgroundColor: 'rgba(242, 185, 59, 0.16)',
+    borderRadius: radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+  },
+  todayText: {
+    color: colors.primary,
+    fontWeight: '700',
+  },
+  weekArrow: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: colors.surfaceAlt,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  weekRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  dayCol: {
+    flex: 1,
+    alignItems: 'center',
   },
   dayWeek: {
     fontSize: 11,
-    marginBottom: 2,
+    color: colors.textMuted,
+    marginBottom: 6,
+    fontWeight: '600',
+  },
+  dayWeekActive: {
+    color: colors.primary,
+    fontWeight: '700',
+  },
+  dayCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dayCircleToday: {
+    borderWidth: 1,
+    borderColor: colors.primary,
+  },
+  dayCircleActive: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   dayNum: {
-    fontSize: 16,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  dayNumActive: {
+    color: '#FFFFFF',
+    fontSize: 14,
     fontWeight: '700',
   },
-  dayTextActive: {
-    color: colors.bg,
-    fontWeight: '700',
+  todayDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: colors.primary,
+    marginTop: 4,
+    opacity: 0,
   },
   progressCard: {
     backgroundColor: colors.surface,

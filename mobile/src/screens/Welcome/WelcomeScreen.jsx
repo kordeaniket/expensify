@@ -3,7 +3,7 @@ import { View, ScrollView, Pressable, RefreshControl, Dimensions, StyleSheet } f
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import ScreenContainer from '../../components/layout/ScreenContainer';
-import { Header, AppText, Loader, FadeSlideIn } from '../../components/common';
+import { Header, AppText, Loader, FadeSlideIn, ScalePressable } from '../../components/common';
 import RingStat from '../../components/charts/RingStat';
 import BarComparisonChart from '../../components/charts/BarComparisonChart';
 import TransactionItem from '../../components/transactions/TransactionItem';
@@ -13,12 +13,12 @@ import { formatCurrencyExact } from '../../utils/format';
 import { colors, radius } from '../../theme';
 
 const PERIODS = [
-  { key: 'all', label: 'All Time' },
-  { key: 'today', label: 'Today' },
-  { key: 'yesterday', label: 'Yesterday' },
-  { key: 'week', label: 'This Week' },
-  { key: 'month', label: 'This Month' },
-  { key: 'year', label: 'This Year' },
+  { key: 'all', label: 'All Time', icon: 'infinite-outline' },
+  { key: 'today', label: 'Today', icon: 'today-outline' },
+  { key: 'yesterday', label: 'Yesterday', icon: 'time-outline' },
+  { key: 'week', label: 'This Week', icon: 'calendar-outline' },
+  { key: 'month', label: 'This Month', icon: 'calendar-number-outline' },
+  { key: 'year', label: 'This Year', icon: 'sparkles-outline' },
 ];
 
 const RING_COLORS = [colors.accentPurple, colors.accentTeal, colors.accentOrange, colors.primary];
@@ -53,23 +53,38 @@ export default function WelcomeScreen({ navigation }) {
       >
         {loading && !data ? <Loader text="Loading dashboard..." /> : null}
 
-        {/* Dynamic Period Filter Chips */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.periodScroll}>
-          {PERIODS.map((p) => {
-            const active = period === p.key;
-            return (
-              <Pressable
-                key={p.key}
-                onPress={() => setPeriod(p.key)}
-                style={[styles.periodChip, active && styles.periodChipActive]}
-              >
-                <AppText variant="caption" style={[styles.periodText, active && styles.periodTextActive]}>
-                  {p.label}
-                </AppText>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+        {/* Dynamic Period Filter Bar */}
+        <View style={styles.periodDock}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.periodScroll}>
+            {PERIODS.map((p) => {
+              const active = period === p.key;
+              return (
+                <ScalePressable key={p.key} onPress={() => setPeriod(p.key)} scaleTo={0.94}>
+                  {active ? (
+                    <LinearGradient
+                      colors={colors.fabGradient}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={styles.periodChipActive}
+                    >
+                      <Ionicons name={p.icon} size={14} color="#FFFFFF" />
+                      <AppText variant="caption" style={styles.periodTextActive}>
+                        {p.label}
+                      </AppText>
+                    </LinearGradient>
+                  ) : (
+                    <View style={styles.periodChip}>
+                      <Ionicons name={p.icon} size={14} color={colors.textMuted} />
+                      <AppText variant="caption" style={styles.periodText}>
+                        {p.label}
+                      </AppText>
+                    </View>
+                  )}
+                </ScalePressable>
+              );
+            })}
+          </ScrollView>
+        </View>
 
         {/* Net Worth & Cashflow Hero Card */}
         <FadeSlideIn delay={40}>
@@ -224,28 +239,41 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 32,
   },
-  periodScroll: {
-    marginBottom: 14,
-  },
-  periodChip: {
+  periodDock: {
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.pill,
-    paddingHorizontal: 14,
+    padding: 5,
+    marginBottom: 16,
+  },
+  periodScroll: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  periodChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderRadius: radius.pill,
+    paddingHorizontal: 13,
     paddingVertical: 8,
-    marginRight: 8,
   },
   periodChipActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderRadius: radius.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
   },
   periodText: {
     color: colors.textMuted,
     fontWeight: '600',
   },
   periodTextActive: {
-    color: colors.bg,
+    color: '#FFFFFF',
     fontWeight: '700',
   },
   heroCard: {
