@@ -11,13 +11,17 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ScreenContainer from '../../components/layout/ScreenContainer';
-import Header from '../../components/common/Header';
-import AppText from '../../components/common/AppText';
-import Input from '../../components/common/Input';
-import Button from '../../components/common/Button';
-import ColorPicker, { THEME_COLORS } from '../../components/common/ColorPicker';
-import AlertDialog from '../../components/common/AlertDialog';
-import Loader from '../../components/common/Loader';
+import {
+  Header,
+  AppText,
+  Input,
+  Button,
+  Dropdown,
+  ColorPicker,
+  THEME_COLORS,
+  AlertDialog,
+  Loader,
+} from '../../components/common';
 import useFetch from '../../hooks/useFetch';
 import {
   getPaymentModes,
@@ -186,43 +190,25 @@ export default function PaymentModesScreen({ navigation }) {
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-              <AppText variant="caption" style={styles.fieldLabel}>Payment Mode Name</AppText>
               <Input
+                label="Payment Mode Name"
                 value={name}
                 onChangeText={setName}
                 placeholder="Enter name (e.g. HDFC Credit Card, Paytm UPI, Cash Wallet)"
               />
 
-              <AppText variant="caption" style={styles.fieldLabel}>Mode Type</AppText>
-              <View style={styles.typeGrid}>
-                {MODE_TYPES.map((m) => {
-                  const selected = modeType === m.label;
-                  return (
-                    <Pressable
-                      key={m.label}
-                      onPress={() => setModeType(m.label)}
-                      style={[styles.typeChip, selected && styles.typeChipActive]}
-                    >
-                      <Ionicons
-                        name={m.icon}
-                        size={16}
-                        color={selected ? colors.text : colors.textMuted}
-                      />
-                      <AppText style={[styles.typeText, selected && styles.typeTextActive]}>
-                        {m.label}
-                      </AppText>
-                    </Pressable>
-                  );
-                })}
-              </View>
+              <Dropdown
+                label="Mode Type"
+                value={modeType}
+                options={MODE_TYPES.map((m) => ({ label: m.label, value: m.label, icon: m.icon }))}
+                onChange={setModeType}
+              />
 
               <AppText variant="caption" style={styles.fieldLabel}>Theme Color</AppText>
               <ColorPicker value={color} onChange={setColor} />
 
               <View style={styles.modalActions}>
-                <Pressable onPress={() => setModalVisible(false)} style={styles.cancelBtn}>
-                  <AppText style={styles.cancelText}>Cancel</AppText>
-                </Pressable>
+                <Button title="Cancel" variant="secondary" onPress={() => setModalVisible(false)} />
                 <Button
                   title={editingId ? 'Save Changes' : 'Create Payment Mode'}
                   onPress={handleSave}

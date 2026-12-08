@@ -11,12 +11,16 @@ import {
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import ScreenContainer from '../../components/layout/ScreenContainer';
-import Header from '../../components/common/Header';
-import AppText from '../../components/common/AppText';
-import Input from '../../components/common/Input';
-import Button from '../../components/common/Button';
-import AlertDialog from '../../components/common/AlertDialog';
-import Loader from '../../components/common/Loader';
+import {
+  Header,
+  AppText,
+  Input,
+  Button,
+  Dropdown,
+  DatePicker,
+  AlertDialog,
+  Loader,
+} from '../../components/common';
 import useFetch from '../../hooks/useFetch';
 import {
   getTransactions,
@@ -32,24 +36,6 @@ import { colors, radius } from '../../theme';
 
 const DEFAULT_CATEGORIES = ['Salary', 'Freelance', 'Bonus', 'Investment', 'Other'];
 const DEFAULT_ACCOUNTS = ['Card', 'UPI', 'Bank Transfer', 'Cash'];
-
-const toInputDate = (d = new Date()) => {
-  const dt = new Date(d);
-  const mm = String(dt.getMonth() + 1).padStart(2, '0');
-  const dd = String(dt.getDate()).padStart(2, '0');
-  return `${mm}/${dd}/${dt.getFullYear()}`;
-};
-
-const parseInputDate = (str) => {
-  const parts = str.trim().split('/');
-  if (parts.length === 3) {
-    const [mm, dd, yyyy] = parts.map(Number);
-    const parsed = new Date(yyyy, mm - 1, dd);
-    if (!Number.isNaN(parsed.getTime())) return parsed;
-  }
-  const fallback = new Date(str);
-  return Number.isNaN(fallback.getTime()) ? new Date() : fallback;
-};
 
 export default function IncomeTrackerScreen({ navigation }) {
   const txns = useFetch(() => getTransactions({ type: 'income', limit: 100 }));
@@ -72,7 +58,7 @@ export default function IncomeTrackerScreen({ navigation }) {
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('Salary');
   const [receivedIn, setReceivedIn] = useState('Card');
-  const [creditedDate, setCreditedDate] = useState(toInputDate());
+  const [creditedDate, setCreditedDate] = useState(new Date());
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [alertState, setAlertState] = useState({ visible: false });
@@ -87,7 +73,7 @@ export default function IncomeTrackerScreen({ navigation }) {
     setAmount('');
     setCategory(categoryOptions[0] || 'Salary');
     setReceivedIn(accountOptions[0] || 'Card');
-    setCreditedDate(toInputDate());
+    setCreditedDate(new Date());
     setNote('');
     setModalVisible(true);
   };
@@ -97,7 +83,7 @@ export default function IncomeTrackerScreen({ navigation }) {
     setAmount(String(item.amount));
     setCategory(item.category || 'Salary');
     setReceivedIn(item.receivedIn || 'Card');
-    setCreditedDate(toInputDate(item.date));
+    setCreditedDate(item.date ? new Date(item.date) : new Date());
     setNote(item.note || '');
     setModalVisible(true);
   };
@@ -124,7 +110,7 @@ export default function IncomeTrackerScreen({ navigation }) {
         amount: num,
         category,
         receivedIn,
-        date: parseInputDate(creditedDate).toISOString(),
+        date: (creditedDate instanceof Date ? creditedDate : new Date(creditedDate)).toISOString(),
         note: note.trim(),
       };
       if (editingId) {
@@ -290,55 +276,36 @@ export default function IncomeTrackerScreen({ navigation }) {
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-              <AppText variant="caption" style={styles.fieldLabel}>Amount (INR)</AppText>
               <Input
+                label="Amount (INR)"
                 value={amount}
                 onChangeText={setAmount}
                 placeholder="0.00"
                 keyboardType="decimal-pad"
               />
 
-              <AppText variant="caption" style={styles.fieldLabel}>Category</AppText>
-              <View style={styles.chipRow}>
-                {categoryOptions.map((cat) => {
-                  const active = category === cat;
-                  return (
-                    <Pressable
-                      key={cat}
-                      onPress={() => setCategory(cat)}
-                      style={[styles.chip, active && styles.chipActive]}
-                    >
-                      <AppText style={[styles.chipText, active && styles.chipTextActive]}>{cat}</AppText>
-                    </Pressable>
-                  );
-                })}
-              </View>
-
-              <AppText variant="caption" style={styles.fieldLabel}>Received In (Account)</AppText>
-              <View style={styles.chipRow}>
-                {accountOptions.map((acc) => {
-                  const active = receivedIn === acc;
-                  return (
-                    <Pressable
-                      key={acc}
-                      onPress={() => setReceivedIn(acc)}
-                      style={[styles.chip, active && styles.chipActive]}
-                    >
-                      <AppText style={[styles.chipText, active && styles.chipTextActive]}>{acc}</AppText>
-                    </Pressable>
-                  );
-                })}
-              </View>
-
-              <AppText variant="caption" style={styles.fieldLabel}>Credited Date</AppText>
-              <Input
-                value={creditedDate}
-                onChangeText={setCreditedDate}
-                placeholder="MM/DD/YYYY"
+              <Dropdown
+                label="Category"
+                value={category}
+                options={categoryOptions}
+                onChange={setCategory}
               />
 
-              <AppText variant="caption" style={styles.fieldLabel}>Notes / Comments</AppText>
+              <Dropdown
+                label="Received In (Account)"
+                value={receivedIn}
+                options={accountOptions}
+                onChange={setReceivedIn}
+              />
+
+              <DatePicker
+                label="Credited Date"
+                value={creditedDate}
+                onChange={setCreditedDate}
+              />
+
               <Input
+                label="Notes / Comments"
                 value={note}
                 onChangeText={setNote}
                 placeholder="E.g. June month salary slip..."
@@ -348,9 +315,7 @@ export default function IncomeTrackerScreen({ navigation }) {
               />
 
               <View style={styles.modalActions}>
-                <Pressable onPress={() => setModalVisible(false)} style={styles.cancelBtn}>
-                  <AppText style={styles.cancelText}>Cancel</AppText>
-                </Pressable>
+                <Button title="Cancel" variant="secondary" onPress={() => setModalVisible(false)} />
                 <Button
                   title={editingId ? 'Save Changes' : 'Add Income'}
                   onPress={handleSave}

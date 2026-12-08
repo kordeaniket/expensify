@@ -12,14 +12,17 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ScreenContainer from '../../components/layout/ScreenContainer';
-import Header from '../../components/common/Header';
-import AppText from '../../components/common/AppText';
-import Input from '../../components/common/Input';
-import Button from '../../components/common/Button';
-import SegmentPills from '../../components/common/SegmentPills';
-import ColorPicker, { THEME_COLORS } from '../../components/common/ColorPicker';
-import AlertDialog from '../../components/common/AlertDialog';
-import Loader from '../../components/common/Loader';
+import {
+  Header,
+  AppText,
+  Input,
+  Button,
+  SegmentPills,
+  ColorPicker,
+  THEME_COLORS,
+  AlertDialog,
+  Loader,
+} from '../../components/common';
 import useFetch from '../../hooks/useFetch';
 import {
   getCategories,
@@ -246,8 +249,8 @@ export default function CategoriesScreen({ navigation }) {
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-              <AppText variant="caption" style={styles.fieldLabel}>Category Name</AppText>
               <Input
+                label="Category Name"
                 value={name}
                 onChangeText={setName}
                 placeholder="Enter category name (e.g. Health, Gift)"
@@ -326,9 +329,7 @@ export default function CategoriesScreen({ navigation }) {
               </AppText>
 
               <View style={styles.modalActions}>
-                <Pressable onPress={() => setModalVisible(false)} style={styles.cancelBtn}>
-                  <AppText style={styles.cancelText}>Cancel</AppText>
-                </Pressable>
+                <Button title="Cancel" variant="secondary" onPress={() => setModalVisible(false)} />
                 <Button
                   title={editingId ? 'Save Changes' : 'Create Category'}
                   onPress={handleSave}
