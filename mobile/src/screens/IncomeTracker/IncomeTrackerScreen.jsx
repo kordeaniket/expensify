@@ -148,9 +148,6 @@ export default function IncomeTrackerScreen({ navigation }) {
 
   const listHeader = (
     <View>
-      <AppText variant="caption" style={styles.subtitle}>
-        Log and manage your salaries, freelancing payments, and earnings.
-      </AppText>
 
       <View style={styles.totalCard}>
         <View style={styles.statTopRow}>

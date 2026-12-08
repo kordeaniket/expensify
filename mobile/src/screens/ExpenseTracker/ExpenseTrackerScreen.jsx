@@ -179,9 +179,6 @@ export default function ExpenseTrackerScreen({ navigation }) {
 
   const listHeader = (
     <View>
-      <AppText variant="caption" style={styles.subtitle}>
-        Track daily spending, categorize expenses, and monitor payment modes.
-      </AppText>
 
       <View style={styles.totalCard}>
         <View style={styles.statTopRow}>
