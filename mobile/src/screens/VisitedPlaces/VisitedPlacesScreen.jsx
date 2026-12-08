@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, FlatList, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ScreenContainer from '../../components/layout/ScreenContainer';
-import { Header, AppText, Input, Button, AlertDialog, Loader } from '../../components/common';
+import { Header, AppText, Input, Button, AlertDialog, Loader, FadeSlideIn } from '../../components/common';
 import PlaceCard from '../../components/places/PlaceCard';
 import PlaceFormModal from '../../components/places/PlaceFormModal';
 import useFetch from '../../hooks/useFetch';
@@ -193,13 +193,15 @@ export default function VisitedPlacesScreen({ navigation }) {
             </View>
           )
         }
-        renderItem={({ item }) => (
-          <PlaceCard
-            place={item}
-            onToggleFavorite={handleToggleFavorite}
-            onEdit={openEdit}
-            onDelete={handleDelete}
-          />
+        renderItem={({ item, index }) => (
+          <FadeSlideIn delay={Math.min(index, 8) * 40}>
+            <PlaceCard
+              place={item}
+              onToggleFavorite={handleToggleFavorite}
+              onEdit={openEdit}
+              onDelete={handleDelete}
+            />
+          </FadeSlideIn>
         )}
       />
 

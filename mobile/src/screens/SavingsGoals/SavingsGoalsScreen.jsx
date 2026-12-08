@@ -9,6 +9,7 @@ import {
   SegmentPills,
   AlertDialog,
   Loader,
+  FadeSlideIn,
 } from '../../components/common';
 import GoalCard from '../../components/goals/GoalCard';
 import GoalFormModal from '../../components/goals/GoalFormModal';
@@ -221,13 +222,15 @@ export default function SavingsGoalsScreen({ navigation }) {
             </View>
           )
         }
-        renderItem={({ item }) => (
-          <GoalCard
-            goal={item}
-            onContribute={setContributeGoal}
-            onEdit={openEdit}
-            onDelete={handleDelete}
-          />
+        renderItem={({ item, index }) => (
+          <FadeSlideIn delay={Math.min(index, 8) * 40}>
+            <GoalCard
+              goal={item}
+              onContribute={setContributeGoal}
+              onEdit={openEdit}
+              onDelete={handleDelete}
+            />
+          </FadeSlideIn>
         )}
       />
 

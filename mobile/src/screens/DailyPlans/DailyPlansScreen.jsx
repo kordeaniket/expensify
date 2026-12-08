@@ -11,6 +11,7 @@ import {
   SegmentPills,
   AlertDialog,
   Loader,
+  FadeSlideIn,
 } from '../../components/common';
 import PlanCard from '../../components/plans/PlanCard';
 import PlanFormModal from '../../components/plans/PlanFormModal';
@@ -251,14 +252,16 @@ export default function DailyPlansScreen({ navigation }) {
             </View>
           )
         }
-        renderItem={({ item }) => (
-          <PlanCard
-            plan={item}
-            onToggle={handleToggle}
-            onToggleSubtask={handleToggleSubtask}
-            onEdit={openEdit}
-            onDelete={handleDelete}
-          />
+        renderItem={({ item, index }) => (
+          <FadeSlideIn delay={Math.min(index, 8) * 40}>
+            <PlanCard
+              plan={item}
+              onToggle={handleToggle}
+              onToggleSubtask={handleToggleSubtask}
+              onEdit={openEdit}
+              onDelete={handleDelete}
+            />
+          </FadeSlideIn>
         )}
       />
 

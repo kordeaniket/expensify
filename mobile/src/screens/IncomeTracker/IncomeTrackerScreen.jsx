@@ -20,6 +20,7 @@ import {
   DatePicker,
   AlertDialog,
   Loader,
+  FadeSlideIn,
 } from '../../components/common';
 import useFetch from '../../hooks/useFetch';
 import {
@@ -209,7 +210,8 @@ export default function IncomeTrackerScreen({ navigation }) {
           )
         }
         renderItem={({ item, index }) => (
-          <View style={styles.logCard}>
+          <FadeSlideIn delay={Math.min(index, 8) * 40}>
+            <View style={styles.logCard}>
             <View style={styles.logTop}>
               <View style={styles.snWrap}>
                 <View style={styles.snBadge}>
@@ -244,7 +246,8 @@ export default function IncomeTrackerScreen({ navigation }) {
                 </Pressable>
               </View>
             </View>
-          </View>
+            </View>
+          </FadeSlideIn>
         )}
       />
 

@@ -1,5 +1,5 @@
-import React from 'react';
-import { Pressable, View, StyleSheet } from 'react-native';
+import React, { useRef } from 'react';
+import { Pressable, View, Animated, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import AppText from './AppText';
@@ -17,10 +17,15 @@ export default function Button({
   style,
   textStyle,
 }) {
+  const scale = useRef(new Animated.Value(1)).current;
   const isDisabled = disabled || loading;
   const padV = size === 'sm' ? 10 : 14;
   const padH = size === 'sm' ? 14 : 20;
   const labelText = loading ? 'Please wait…' : title;
+
+  const animateTo = (val) => {
+    Animated.spring(scale, { toValue: val, friction: 7, tension: 140, useNativeDriver: true }).start();
+  };
 
   const inner = (
     <View style={styles.inner}>
@@ -48,15 +53,23 @@ export default function Button({
 
   if (variant === 'primary') {
     return (
-      <Pressable onPress={onPress} disabled={isDisabled} style={[isDisabled && styles.disabled, style]}>
-        <LinearGradient
-          colors={colors.fabGradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.btn, { paddingVertical: padV, paddingHorizontal: padH }]}
-        >
-          {inner}
-        </LinearGradient>
+      <Pressable
+        onPress={onPress}
+        disabled={isDisabled}
+        onPressIn={() => animateTo(0.97)}
+        onPressOut={() => animateTo(1)}
+        style={[isDisabled && styles.disabled, style]}
+      >
+        <Animated.View style={{ transform: [{ scale }] }}>
+          <LinearGradient
+            colors={colors.fabGradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.btn, { paddingVertical: padV, paddingHorizontal: padH }]}
+          >
+            {inner}
+          </LinearGradient>
+        </Animated.View>
       </Pressable>
     );
   }
@@ -65,17 +78,21 @@ export default function Button({
     <Pressable
       onPress={onPress}
       disabled={isDisabled}
-      style={[
-        styles.btn,
-        { paddingVertical: padV, paddingHorizontal: padH },
-        variant === 'secondary' && styles.secondary,
-        variant === 'danger' && styles.danger,
-        variant === 'ghost' && styles.ghost,
-        isDisabled && styles.disabled,
-        style,
-      ]}
+      onPressIn={() => animateTo(0.97)}
+      onPressOut={() => animateTo(1)}
+      style={[isDisabled && styles.disabled, style]}
     >
-      {inner}
+      <Animated.View
+        style={[
+          styles.btn,
+          { paddingVertical: padV, paddingHorizontal: padH, transform: [{ scale }] },
+          variant === 'secondary' && styles.secondary,
+          variant === 'danger' && styles.danger,
+          variant === 'ghost' && styles.ghost,
+        ]}
+      >
+        {inner}
+      </Animated.View>
     </Pressable>
   );
 }

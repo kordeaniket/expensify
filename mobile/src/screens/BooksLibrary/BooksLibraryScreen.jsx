@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, FlatList, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ScreenContainer from '../../components/layout/ScreenContainer';
-import { Header, AppText, Input, Button, SegmentPills, AlertDialog, Loader } from '../../components/common';
+import { Header, AppText, Input, Button, SegmentPills, AlertDialog, Loader, FadeSlideIn } from '../../components/common';
 import BookCard from '../../components/books/BookCard';
 import BookFormModal from '../../components/books/BookFormModal';
 import useFetch from '../../hooks/useFetch';
@@ -183,14 +183,16 @@ export default function BooksLibraryScreen({ navigation }) {
             </View>
           )
         }
-        renderItem={({ item }) => (
-          <BookCard
-            book={item}
-            onBumpPage={handleBumpPage}
-            onToggleFavorite={handleToggleFavorite}
-            onEdit={openEdit}
-            onDelete={handleDelete}
-          />
+        renderItem={({ item, index }) => (
+          <FadeSlideIn delay={Math.min(index, 8) * 40}>
+            <BookCard
+              book={item}
+              onBumpPage={handleBumpPage}
+              onToggleFavorite={handleToggleFavorite}
+              onEdit={openEdit}
+              onDelete={handleDelete}
+            />
+          </FadeSlideIn>
         )}
       />
 

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { ScrollView, View, Pressable, StyleSheet } from 'react-native';
+import { ScrollView, View, StyleSheet } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import ScreenContainer from '../../components/layout/ScreenContainer';
-import { Header, AppText, AlertDialog } from '../../components/common';
+import { Header, AppText, AlertDialog, FadeSlideIn, ScalePressable } from '../../components/common';
 import { colors } from '../../theme';
 
 const MENU_SECTIONS = [
@@ -51,36 +51,38 @@ export default function MoreScreen({ navigation }) {
     <ScreenContainer>
       <Header title="More" />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {MENU_SECTIONS.map((section) => (
-          <View key={section.title} style={styles.section}>
+        {MENU_SECTIONS.map((section, sIdx) => (
+          <FadeSlideIn key={section.title} delay={sIdx * 60} style={styles.section}>
             <AppText variant="caption" style={styles.sectionTitle}>
               {section.title}
             </AppText>
             <View style={styles.grid}>
-              {section.items.map((item) => {
+              {section.items.map((item, idx) => {
                 const IconComponent = item.family === 'mci' ? MaterialCommunityIcons : Ionicons;
 
                 return (
-                  <Pressable
+                  <FadeSlideIn
                     key={item.key}
-                    onPress={() => handlePress(item)}
-                    style={({ pressed }) => [
-                      styles.card,
-                      item.danger && styles.cardDanger,
-                      pressed && styles.cardPressed,
-                    ]}
+                    delay={sIdx * 60 + idx * 35}
+                    distance={10}
+                    style={{ width: '23.2%' }}
                   >
-                    <View style={[styles.iconBadge, { backgroundColor: `${item.color}20` }]}>
-                      <IconComponent name={item.icon} size={20} color={item.color} />
-                    </View>
-                    <AppText style={[styles.label, item.danger && styles.labelDanger]} numberOfLines={2}>
-                      {item.label}
-                    </AppText>
-                  </Pressable>
+                    <ScalePressable
+                      onPress={() => handlePress(item)}
+                      style={[styles.card, item.danger && styles.cardDanger]}
+                    >
+                      <View style={[styles.iconBadge, { backgroundColor: `${item.color}20` }]}>
+                        <IconComponent name={item.icon} size={20} color={item.color} />
+                      </View>
+                      <AppText style={[styles.label, item.danger && styles.labelDanger]} numberOfLines={2}>
+                        {item.label}
+                      </AppText>
+                    </ScalePressable>
+                  </FadeSlideIn>
                 );
               })}
             </View>
-          </View>
+          </FadeSlideIn>
         ))}
       </ScrollView>
       <AlertDialog {...alertState} />
@@ -111,7 +113,7 @@ const styles = StyleSheet.create({
     rowGap: 10,
   },
   card: {
-    width: '23.2%',
+    width: '100%',
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,

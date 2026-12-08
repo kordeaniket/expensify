@@ -19,6 +19,7 @@ import {
   Dropdown,
   AlertDialog,
   Loader,
+  FadeSlideIn,
 } from '../../components/common';
 import useFetch from '../../hooks/useFetch';
 import {
@@ -249,7 +250,8 @@ export default function AssetPortfolioScreen({ navigation }) {
           )
         }
         renderItem={({ item, index }) => (
-          <View style={styles.assetCard}>
+          <FadeSlideIn delay={Math.min(index, 8) * 40}>
+            <View style={styles.assetCard}>
             <View style={styles.assetTop}>
               <View style={styles.snWrap}>
                 <View style={styles.snBadge}>
@@ -280,7 +282,8 @@ export default function AssetPortfolioScreen({ navigation }) {
                 </Pressable>
               </View>
             </View>
-          </View>
+            </View>
+          </FadeSlideIn>
         )}
       />
 

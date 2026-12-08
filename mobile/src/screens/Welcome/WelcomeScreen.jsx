@@ -3,7 +3,7 @@ import { View, ScrollView, Pressable, RefreshControl, Dimensions, StyleSheet } f
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import ScreenContainer from '../../components/layout/ScreenContainer';
-import { Header, AppText, Loader } from '../../components/common';
+import { Header, AppText, Loader, FadeSlideIn } from '../../components/common';
 import RingStat from '../../components/charts/RingStat';
 import BarComparisonChart from '../../components/charts/BarComparisonChart';
 import TransactionItem from '../../components/transactions/TransactionItem';
@@ -72,7 +72,8 @@ export default function WelcomeScreen({ navigation }) {
         </ScrollView>
 
         {/* Net Worth & Cashflow Hero Card */}
-        <LinearGradient colors={['#272042', '#1A1A2E']} style={styles.heroCard}>
+        <FadeSlideIn delay={40}>
+          <LinearGradient colors={['#272042', '#1A1A2E']} style={styles.heroCard}>
           <View style={styles.heroTop}>
             <View>
               <AppText variant="caption" style={{ color: colors.primary, fontWeight: '700' }}>
@@ -109,16 +110,19 @@ export default function WelcomeScreen({ navigation }) {
               <AppText style={styles.cashAmt}>{formatCurrencyExact(cashflow.balance)}</AppText>
             </View>
           </View>
-        </LinearGradient>
+          </LinearGradient>
+        </FadeSlideIn>
 
         {/* Income vs Expense Monthly Bar Comparison */}
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <AppText variant="h2">Income vs Expense</AppText>
-            <AppText variant="caption">Last 6 months</AppText>
+        <FadeSlideIn delay={100}>
+          <View style={styles.card}>
+            <View style={styles.cardHeader}>
+              <AppText variant="h2">Income vs Expense</AppText>
+              <AppText variant="caption">Last 6 months</AppText>
+            </View>
+            <BarComparisonChart data={data?.monthlyComparison || []} width={CHART_WIDTH} height={145} />
           </View>
-          <BarComparisonChart data={data?.monthlyComparison || []} width={CHART_WIDTH} height={145} />
-        </View>
+        </FadeSlideIn>
 
         {/* Expense Category Rings */}
         <Pressable style={styles.card} onPress={() => navigation.navigate('ExpenseTracker')}>
