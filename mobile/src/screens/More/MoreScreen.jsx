@@ -3,7 +3,7 @@ import { ScrollView, View, StyleSheet } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import ScreenContainer from '../../components/layout/ScreenContainer';
 import { Header, AppText, AlertDialog, FadeSlideIn, ScalePressable } from '../../components/common';
-import { colors } from '../../theme';
+import { colors, radius } from '../../theme';
 
 const MENU_SECTIONS = [
   {
@@ -53,9 +53,17 @@ export default function MoreScreen({ navigation }) {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {MENU_SECTIONS.map((section, sIdx) => (
           <FadeSlideIn key={section.title} delay={sIdx * 60} style={styles.section}>
-            <AppText variant="caption" style={styles.sectionTitle}>
-              {section.title}
-            </AppText>
+            <View style={styles.sectionHeader}>
+              <AppText variant="caption" style={styles.sectionTitle}>
+                {section.title}
+              </AppText>
+              <View style={styles.countPill}>
+                <AppText variant="caption" style={styles.countText}>
+                  {section.items.length}
+                </AppText>
+              </View>
+            </View>
+
             <View style={styles.grid}>
               {section.items.map((item, idx) => {
                 const IconComponent = item.family === 'mci' ? MaterialCommunityIcons : Ionicons;
@@ -65,16 +73,21 @@ export default function MoreScreen({ navigation }) {
                     key={item.key}
                     delay={sIdx * 60 + idx * 35}
                     distance={10}
-                    style={{ width: '23.2%' }}
+                    style={styles.tileWrap}
                   >
-                    <ScalePressable
-                      onPress={() => handlePress(item)}
-                      style={[styles.card, item.danger && styles.cardDanger]}
-                    >
-                      <View style={[styles.iconBadge, { backgroundColor: `${item.color}20` }]}>
-                        <IconComponent name={item.icon} size={20} color={item.color} />
+                    <ScalePressable onPress={() => handlePress(item)} style={styles.card}>
+                      <View
+                        style={[
+                          styles.iconBadge,
+                          {
+                            backgroundColor: `${item.color}1E`,
+                            borderColor: `${item.color}40`,
+                          },
+                        ]}
+                      >
+                        <IconComponent name={item.icon} size={23} color={item.color} />
                       </View>
-                      <AppText style={[styles.label, item.danger && styles.labelDanger]} numberOfLines={2}>
+                      <AppText style={styles.label} numberOfLines={2}>
                         {item.label}
                       </AppText>
                     </ScalePressable>
@@ -96,54 +109,65 @@ const styles = StyleSheet.create({
     paddingBottom: 28,
   },
   section: {
-    marginBottom: 20,
+    marginBottom: 22,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+    paddingHorizontal: 4,
   },
   sectionTitle: {
     color: colors.textMuted,
     fontSize: 11,
     fontWeight: '700',
-    letterSpacing: 1.2,
-    marginBottom: 10,
-    paddingHorizontal: 4,
+    letterSpacing: 1.3,
+  },
+  countPill: {
+    backgroundColor: colors.surfaceAlt,
+    borderRadius: radius.pill,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  countText: {
+    color: colors.primary,
+    fontSize: 11,
+    fontWeight: '700',
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    columnGap: 8,
-    rowGap: 10,
+    columnGap: 10,
+    rowGap: 12,
+  },
+  tileWrap: {
+    width: '31.3%',
   },
   card: {
     width: '100%',
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 14,
-    paddingVertical: 12,
-    paddingHorizontal: 6,
+    borderRadius: 18,
+    paddingVertical: 16,
+    paddingHorizontal: 8,
     alignItems: 'center',
-  },
-  cardDanger: {
-    borderColor: 'rgba(255, 92, 92, 0.35)',
-  },
-  cardPressed: {
-    backgroundColor: colors.surfaceAlt,
   },
   iconBadge: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 8,
+    marginBottom: 10,
   },
   label: {
     color: colors.text,
-    fontSize: 11.5,
-    lineHeight: 15,
+    fontSize: 12.5,
+    lineHeight: 16,
     fontWeight: '600',
     textAlign: 'center',
-  },
-  labelDanger: {
-    color: colors.danger,
   },
 });

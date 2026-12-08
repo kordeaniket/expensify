@@ -48,7 +48,13 @@ export default function RootNavigator() {
   if (!ready) return null;
   return (
     <NavigationContainer ref={navigationRef} theme={navTheme}>
-      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+      <Stack.Navigator
+        screenOptions={{
+          headerShown: false,
+          animation: 'slide_from_right',
+          contentStyle: { backgroundColor: colors.bg },
+        }}
+      >
         {token ? (
           <>
             <Stack.Screen name="Tabs" component={TabNavigator} />
