@@ -11,24 +11,18 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText, Input, Button, Dropdown, DatePicker } from '../common';
+import useFetch from '../../hooks/useFetch';
+import { getMasters } from '../../services/masterService';
 import { colors, radius } from '../../theme';
 
-const PLACE_CATEGORIES = [
-  'Vacation',
-  'Weekend Trip',
-  'Nature',
-  'Heritage',
-  'Food & Cafe',
-  'Business',
-  'Adventure',
-  'Other',
-];
-
 export default function PlaceFormModal({ visible, place, onClose, onSubmit, saving }) {
+  const { data: catItems } = useFetch(() => getMasters({ group: 'place_category' }), [visible]);
+  const categoryOptions = (catItems || []).map((c) => c.name);
+
   const [name, setName] = useState('');
   const [city, setCity] = useState('');
   const [country, setCountry] = useState('India');
-  const [category, setCategory] = useState('Vacation');
+  const [category, setCategory] = useState('');
   const [visitDate, setVisitDate] = useState(new Date());
   const [rating, setRating] = useState(5);
   const [amountSpent, setAmountSpent] = useState('');
@@ -51,7 +45,7 @@ export default function PlaceFormModal({ visible, place, onClose, onSubmit, savi
       setName('');
       setCity('');
       setCountry('India');
-      setCategory('Vacation');
+      setCategory(categoryOptions[0] || '');
       setVisitDate(new Date());
       setRating(5);
       setAmountSpent('');
@@ -129,8 +123,9 @@ export default function PlaceFormModal({ visible, place, onClose, onSubmit, savi
               <Dropdown
                 label="Category"
                 value={category}
-                options={PLACE_CATEGORIES}
+                options={categoryOptions}
                 onChange={setCategory}
+                placeholder="Select category"
                 containerStyle={{ flex: 1 }}
               />
               <DatePicker

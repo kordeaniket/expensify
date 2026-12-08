@@ -163,13 +163,6 @@ export default function SavingsGoalsScreen({ navigation }) {
 
   const listHeader = (
     <View>
-      <Button
-        title="New Savings Goal"
-        icon="add-circle-outline"
-        onPress={openCreate}
-        style={{ marginBottom: 14 }}
-      />
-
       <View style={styles.summaryCard}>
         <View style={styles.summaryTop}>
           <View>

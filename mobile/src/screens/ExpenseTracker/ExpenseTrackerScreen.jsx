@@ -34,17 +34,6 @@ import { getPaymentModes } from '../../services/paymentModeService';
 import { formatCurrencyExact, formatDate } from '../../utils/format';
 import { colors, radius } from '../../theme';
 
-const DEFAULT_CATEGORIES = [
-  'Food & Dining',
-  'Transport',
-  'Shopping',
-  'Bills & Utilities',
-  'Health',
-  'Entertainment',
-  'General',
-];
-const DEFAULT_MODES = ['Cash', 'UPI', 'Credit Card', 'Debit Card'];
-
 export default function ExpenseTrackerScreen({ navigation }) {
   const [search, setSearch] = useState('');
   const [filterCat, setFilterCat] = useState('All');
@@ -59,23 +48,16 @@ export default function ExpenseTrackerScreen({ navigation }) {
 
   const categoryObjects = cats.data || [];
 
-  const categoryOptions = useMemo(() => {
-    const custom = categoryObjects.map((c) => c.name);
-    return Array.from(new Set([...custom, ...DEFAULT_CATEGORIES]));
-  }, [categoryObjects]);
-
-  const paymentModeOptions = useMemo(() => {
-    const custom = (modes.data || []).map((m) => m.name);
-    return Array.from(new Set([...custom, ...DEFAULT_MODES]));
-  }, [modes.data]);
+  const categoryOptions = useMemo(() => categoryObjects.map((c) => c.name), [categoryObjects]);
+  const paymentModeOptions = useMemo(() => (modes.data || []).map((m) => m.name), [modes.data]);
 
   const [modalVisible, setModalVisible] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState('Food & Dining');
+  const [category, setCategory] = useState('');
   const [subcategory, setSubcategory] = useState('');
-  const [paymentMode, setPaymentMode] = useState('Cash');
+  const [paymentMode, setPaymentMode] = useState('');
   const [expenseDate, setExpenseDate] = useState(new Date());
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
@@ -89,16 +71,17 @@ export default function ExpenseTrackerScreen({ navigation }) {
   const refreshAll = () => {
     txns.reload();
     summary.reload();
+    cats.reload();
+    modes.reload();
   };
 
   const openCreate = () => {
     setEditingId(null);
     setTitle('');
     setAmount('');
-    const firstCat = categoryOptions[0] || 'Food & Dining';
-    setCategory(firstCat);
+    setCategory(categoryOptions[0] || '');
     setSubcategory('');
-    setPaymentMode(paymentModeOptions[0] || 'Cash');
+    setPaymentMode(paymentModeOptions[0] || '');
     setExpenseDate(new Date());
     setNote('');
     setModalVisible(true);
@@ -196,12 +179,9 @@ export default function ExpenseTrackerScreen({ navigation }) {
 
   const listHeader = (
     <View>
-      <View style={styles.heroBox}>
-        <AppText variant="caption" style={styles.subtitle}>
-          Track daily spending, categorize expenses, and monitor payment modes.
-        </AppText>
-        <Button title="Add Expense" icon="add-circle-outline" onPress={openCreate} style={{ marginTop: 12 }} />
-      </View>
+      <AppText variant="caption" style={styles.subtitle}>
+        Track daily spending, categorize expenses, and monitor payment modes.
+      </AppText>
 
       <View style={styles.totalCard}>
         <View style={styles.statTopRow}>

@@ -157,7 +157,6 @@ export default function DailyPlansScreen({ navigation }) {
         <View style={{ flex: 1 }}>
           <DatePicker value={selectedDate} onChange={setSelectedDate} containerStyle={{ marginBottom: 0 }} />
         </View>
-        <Button title="Add Plan" icon="add-circle-outline" onPress={openCreate} />
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.weekStrip}>

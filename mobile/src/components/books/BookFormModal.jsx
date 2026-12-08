@@ -10,15 +10,19 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText, Input, Button, Dropdown, ColorPicker, THEME_COLORS } from '../common';
+import useFetch from '../../hooks/useFetch';
+import { getMasters } from '../../services/masterService';
 import { colors } from '../../theme';
 
-const GENRES = ['Finance', 'Self-Help', 'Business', 'Productivity', 'Tech', 'Biography', 'Fiction', 'Other'];
 const STATUSES = ['Want to Read', 'Reading', 'Completed'];
 
 export default function BookFormModal({ visible, book, onClose, onSubmit, saving }) {
+  const { data: genreItems } = useFetch(() => getMasters({ group: 'book_genre' }), [visible]);
+  const genreOptions = (genreItems || []).map((g) => g.name);
+
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');
-  const [genre, setGenre] = useState('Finance');
+  const [genre, setGenre] = useState('');
   const [status, setStatus] = useState('Reading');
   const [totalPages, setTotalPages] = useState('');
   const [currentPage, setCurrentPage] = useState('');
@@ -42,7 +46,7 @@ export default function BookFormModal({ visible, book, onClose, onSubmit, saving
     } else {
       setTitle('');
       setAuthor('');
-      setGenre('Finance');
+      setGenre(genreOptions[0] || '');
       setStatus('Reading');
       setTotalPages('');
       setCurrentPage('0');
@@ -98,7 +102,7 @@ export default function BookFormModal({ visible, book, onClose, onSubmit, saving
             />
 
             <View style={styles.row}>
-              <Dropdown label="Genre" value={genre} options={GENRES} onChange={setGenre} containerStyle={{ flex: 1 }} />
+              <Dropdown label="Genre" value={genre} options={genreOptions} onChange={setGenre} placeholder="Select genre" containerStyle={{ flex: 1 }} />
               <Dropdown label="Status" value={status} options={STATUSES} onChange={setStatus} containerStyle={{ flex: 1 }} />
             </View>
 

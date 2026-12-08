@@ -34,30 +34,20 @@ import { getPaymentModes } from '../../services/paymentModeService';
 import { formatCurrencyExact, formatDate } from '../../utils/format';
 import { colors, radius } from '../../theme';
 
-const DEFAULT_CATEGORIES = ['Salary', 'Freelance', 'Bonus', 'Investment', 'Other'];
-const DEFAULT_ACCOUNTS = ['Card', 'UPI', 'Bank Transfer', 'Cash'];
-
 export default function IncomeTrackerScreen({ navigation }) {
   const txns = useFetch(() => getTransactions({ type: 'income', limit: 100 }));
   const summary = useFetch(getIncomeSummary);
   const cats = useFetch(() => getCategories({ type: 'income' }));
   const modes = useFetch(getPaymentModes);
 
-  const categoryOptions = useMemo(() => {
-    const custom = (cats.data || []).map((c) => c.name);
-    return Array.from(new Set([...custom, ...DEFAULT_CATEGORIES]));
-  }, [cats.data]);
-
-  const accountOptions = useMemo(() => {
-    const custom = (modes.data || []).map((m) => m.name);
-    return Array.from(new Set([...custom, ...DEFAULT_ACCOUNTS]));
-  }, [modes.data]);
+  const categoryOptions = useMemo(() => (cats.data || []).map((c) => c.name), [cats.data]);
+  const accountOptions = useMemo(() => (modes.data || []).map((m) => m.name), [modes.data]);
 
   const [modalVisible, setModalVisible] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState('Salary');
-  const [receivedIn, setReceivedIn] = useState('Card');
+  const [category, setCategory] = useState('');
+  const [receivedIn, setReceivedIn] = useState('');
   const [creditedDate, setCreditedDate] = useState(new Date());
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
@@ -66,13 +56,15 @@ export default function IncomeTrackerScreen({ navigation }) {
   const refreshAll = () => {
     txns.reload();
     summary.reload();
+    cats.reload();
+    modes.reload();
   };
 
   const openCreate = () => {
     setEditingId(null);
     setAmount('');
-    setCategory(categoryOptions[0] || 'Salary');
-    setReceivedIn(accountOptions[0] || 'Card');
+    setCategory(categoryOptions[0] || '');
+    setReceivedIn(accountOptions[0] || '');
     setCreditedDate(new Date());
     setNote('');
     setModalVisible(true);
@@ -156,12 +148,9 @@ export default function IncomeTrackerScreen({ navigation }) {
 
   const listHeader = (
     <View>
-      <View style={styles.heroBox}>
-        <AppText variant="caption" style={styles.subtitle}>
-          Log and manage your salaries, freelancing payments, and earnings.
-        </AppText>
-        <Button title="Add Income" onPress={openCreate} style={{ marginTop: 12 }} />
-      </View>
+      <AppText variant="caption" style={styles.subtitle}>
+        Log and manage your salaries, freelancing payments, and earnings.
+      </AppText>
 
       <View style={styles.totalCard}>
         <View style={styles.statTopRow}>

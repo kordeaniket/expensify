@@ -32,17 +32,6 @@ import { getAssetClasses } from '../../services/assetClassService';
 import { formatCurrencyExact } from '../../utils/format';
 import { colors, radius } from '../../theme';
 
-const DEFAULT_ASSET_CLASSES = [
-  'Savings Account Balance',
-  'Fixed Deposit',
-  'Mutual Funds / SIP',
-  'Stocks / Demat',
-  'Gold / Commodities',
-  'Real Estate',
-  'PPF / EPF',
-  'Crypto',
-];
-
 export default function AssetPortfolioScreen({ navigation }) {
   const [filterClass, setFilterClass] = useState('All');
 
@@ -50,15 +39,12 @@ export default function AssetPortfolioScreen({ navigation }) {
   const summary = useFetch(getAssetSummary);
   const classes = useFetch(getAssetClasses);
 
-  const assetClassOptions = useMemo(() => {
-    const custom = (classes.data || []).map((c) => c.name);
-    return Array.from(new Set([...custom, ...DEFAULT_ASSET_CLASSES]));
-  }, [classes.data]);
+  const assetClassOptions = useMemo(() => (classes.data || []).map((c) => c.name), [classes.data]);
 
   const [modalVisible, setModalVisible] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [name, setName] = useState('');
-  const [assetClass, setAssetClass] = useState('Savings Account Balance');
+  const [assetClass, setAssetClass] = useState('');
   const [currentValue, setCurrentValue] = useState('');
   const [description, setDescription] = useState('');
   const [saving, setSaving] = useState(false);
@@ -73,7 +59,7 @@ export default function AssetPortfolioScreen({ navigation }) {
   const openCreate = () => {
     setEditingId(null);
     setName('');
-    setAssetClass(assetClassOptions[0] || 'Savings Account Balance');
+    setAssetClass(assetClassOptions[0] || '');
     setCurrentValue('');
     setDescription('');
     setModalVisible(true);
@@ -167,16 +153,11 @@ export default function AssetPortfolioScreen({ navigation }) {
     <View>
       <View style={styles.heroActions}>
         <Button
-          title="Add Asset"
-          icon="add-circle-outline"
-          onPress={openCreate}
-          style={{ flex: 1 }}
-        />
-        <Button
-          title="Asset Classes"
+          title="Manage Asset Classes"
           variant="secondary"
           icon="layers-outline"
           onPress={() => navigation.navigate('AssetClasses')}
+          style={{ flex: 1 }}
         />
       </View>
 

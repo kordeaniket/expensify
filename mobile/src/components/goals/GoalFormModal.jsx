@@ -2,25 +2,18 @@ import React, { useState, useEffect } from 'react';
 import { Modal, View, Pressable, ScrollView, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText, Input, Button, Dropdown, DatePicker, ColorPicker, THEME_COLORS } from '../common';
+import useFetch from '../../hooks/useFetch';
+import { getMasters } from '../../services/masterService';
 import { colors } from '../../theme';
-
-const GOAL_CATEGORIES = [
-  'Emergency Fund',
-  'Travel',
-  'Gadgets',
-  'Home',
-  'Vehicle',
-  'Education',
-  'Wedding',
-  'Retirement',
-  'Other',
-];
 
 const PRIORITIES = ['High', 'Medium', 'Low'];
 
 export default function GoalFormModal({ visible, goal, onClose, onSubmit, saving }) {
+  const { data: catItems } = useFetch(() => getMasters({ group: 'goal_category' }), [visible]);
+  const categoryOptions = (catItems || []).map((c) => c.name);
+
   const [title, setTitle] = useState('');
-  const [category, setCategory] = useState('Emergency Fund');
+  const [category, setCategory] = useState('');
   const [targetAmount, setTargetAmount] = useState('');
   const [savedAmount, setSavedAmount] = useState('');
   const [targetDate, setTargetDate] = useState(new Date(Date.now() + 90 * 86400000));
@@ -40,7 +33,7 @@ export default function GoalFormModal({ visible, goal, onClose, onSubmit, saving
       setNotes(goal.notes || '');
     } else {
       setTitle('');
-      setCategory('Emergency Fund');
+      setCategory(categoryOptions[0] || '');
       setTargetAmount('');
       setSavedAmount('0');
       setTargetDate(new Date(Date.now() + 90 * 86400000));
@@ -88,8 +81,9 @@ export default function GoalFormModal({ visible, goal, onClose, onSubmit, saving
             <Dropdown
               label="Goal Category"
               value={category}
-              options={GOAL_CATEGORIES}
+              options={categoryOptions}
               onChange={setCategory}
+              placeholder="Select category (add in Master Data)"
               searchable
             />
 

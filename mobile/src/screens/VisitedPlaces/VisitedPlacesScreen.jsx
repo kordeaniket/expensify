@@ -14,14 +14,16 @@ import {
   toggleFavoritePlace,
   deleteVisitedPlace,
 } from '../../services/visitedPlaceService';
+import { getMasters } from '../../services/masterService';
 import { formatCurrencyExact } from '../../utils/format';
 import { colors, radius } from '../../theme';
-
-const FILTER_CATS = ['All', 'Favorites', 'Vacation', 'Weekend Trip', 'Nature', 'Heritage', 'Food & Cafe', 'Business'];
 
 export default function VisitedPlacesScreen({ navigation }) {
   const [filterKey, setFilterKey] = useState('All');
   const [search, setSearch] = useState('');
+
+  const { data: catItems } = useFetch(() => getMasters({ group: 'place_category' }));
+  const filterCats = ['All', 'Favorites', ...(catItems || []).map((c) => c.name)];
 
   const places = useFetch(
     () =>
@@ -121,13 +123,6 @@ export default function VisitedPlacesScreen({ navigation }) {
 
   const listHeader = (
     <View>
-      <Button
-        title="Add Visited Place"
-        icon="add-circle-outline"
-        onPress={openCreate}
-        style={{ marginBottom: 14 }}
-      />
-
       <View style={styles.statRow}>
         <View style={styles.statCard}>
           <AppText variant="caption" style={styles.statLabel}>Places Visited</AppText>
@@ -153,7 +148,7 @@ export default function VisitedPlacesScreen({ navigation }) {
       />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll}>
-        {FILTER_CATS.map((cat) => {
+        {filterCats.map((cat) => {
           const active = filterKey === cat;
           return (
             <Pressable

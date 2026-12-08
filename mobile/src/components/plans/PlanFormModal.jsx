@@ -11,9 +11,10 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText, Input, Button, Dropdown, DatePicker, ColorPicker, THEME_COLORS } from '../common';
+import useFetch from '../../hooks/useFetch';
+import { getMasters } from '../../services/masterService';
 import { colors, radius } from '../../theme';
 
-const PLAN_CATEGORIES = ['Work', 'Finance', 'Health', 'Personal', 'Learning', 'Shopping', 'Errands'];
 const PRIORITIES = ['High', 'Medium', 'Low'];
 const TIME_SLOTS = [
   '06:00 AM', '08:00 AM', '09:00 AM', '10:30 AM',
@@ -21,11 +22,14 @@ const TIME_SLOTS = [
 ];
 
 export default function PlanFormModal({ visible, plan, defaultDate, onClose, onSubmit, saving }) {
+  const { data: catItems } = useFetch(() => getMasters({ group: 'plan_category' }), [visible]);
+  const categoryOptions = (catItems || []).map((c) => c.name);
+
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [date, setDate] = useState(defaultDate || new Date());
   const [timeSlot, setTimeSlot] = useState('09:00 AM');
-  const [category, setCategory] = useState('Work');
+  const [category, setCategory] = useState('');
   const [priority, setPriority] = useState('Medium');
   const [estimatedBudget, setEstimatedBudget] = useState('');
   const [color, setColor] = useState(THEME_COLORS[6]);
@@ -48,7 +52,7 @@ export default function PlanFormModal({ visible, plan, defaultDate, onClose, onS
       setDescription('');
       setDate(defaultDate || new Date());
       setTimeSlot('09:00 AM');
-      setCategory('Work');
+      setCategory(categoryOptions[0] || '');
       setPriority('Medium');
       setEstimatedBudget('');
       setColor(THEME_COLORS[6]);
@@ -120,7 +124,7 @@ export default function PlanFormModal({ visible, plan, defaultDate, onClose, onS
             </View>
 
             <View style={styles.row}>
-              <Dropdown label="Category" value={category} options={PLAN_CATEGORIES} onChange={setCategory} containerStyle={{ flex: 1 }} />
+              <Dropdown label="Category" value={category} options={categoryOptions} onChange={setCategory} placeholder="Select category" containerStyle={{ flex: 1 }} />
               <Dropdown label="Priority" value={priority} options={PRIORITIES} onChange={setPriority} containerStyle={{ flex: 1 }} />
             </View>
 

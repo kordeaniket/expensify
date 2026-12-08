@@ -124,13 +124,6 @@ export default function BooksLibraryScreen({ navigation }) {
 
   const listHeader = (
     <View>
-      <Button
-        title="Add Book"
-        icon="add-circle-outline"
-        onPress={openCreate}
-        style={{ marginBottom: 14 }}
-      />
-
       <View style={styles.statRow}>
         <View style={styles.statCard}>
           <AppText variant="caption" style={styles.statLabel}>Books in Library</AppText>
