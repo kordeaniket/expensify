@@ -3,9 +3,8 @@ import { View, ScrollView, Pressable, RefreshControl, Dimensions, StyleSheet } f
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import ScreenContainer from '../../components/layout/ScreenContainer';
-import { Header, AppText, SegmentPills, Loader } from '../../components/common';
+import { Header, AppText, Loader } from '../../components/common';
 import RingStat from '../../components/charts/RingStat';
-import AreaChart from '../../components/charts/AreaChart';
 import BarComparisonChart from '../../components/charts/BarComparisonChart';
 import TransactionItem from '../../components/transactions/TransactionItem';
 import useFetch from '../../hooks/useFetch';
@@ -13,33 +12,29 @@ import { getDashboard } from '../../services/insightService';
 import { formatCurrencyExact } from '../../utils/format';
 import { colors, radius } from '../../theme';
 
-const RANGES = [
-  { key: 'daily', label: 'Daily' },
-  { key: 'monthly', label: 'Monthly' },
-  { key: 'yearly', label: 'Yearly' },
-];
-
-const TREND_TYPES = [
-  { key: 'expense', label: 'Expense' },
-  { key: 'income', label: 'Income' },
+const PERIODS = [
+  { key: 'all', label: 'All Time' },
+  { key: 'today', label: 'Today' },
+  { key: 'yesterday', label: 'Yesterday' },
+  { key: 'week', label: 'This Week' },
+  { key: 'month', label: 'This Month' },
+  { key: 'year', label: 'This Year' },
 ];
 
 const RING_COLORS = [colors.accentPurple, colors.accentTeal, colors.accentOrange, colors.primary];
 const CHART_WIDTH = Dimensions.get('window').width - 64;
 
 export default function WelcomeScreen({ navigation }) {
-  const [range, setRange] = useState('daily');
-  const [trendType, setTrendType] = useState('expense');
-  const { data, loading, reload } = useFetch(() => getDashboard({ range }), [range]);
+  const [period, setPeriod] = useState('all');
+  const { data, loading, reload } = useFetch(() => getDashboard({ period }), [period]);
+
+  const activePeriodLabel = PERIODS.find((p) => p.key === period)?.label || 'All Time';
 
   const cashflow = data?.cashflow || { income: 0, expense: 0, balance: 0, savingsRate: 0, netWorth: 0 };
   const assets = data?.assets || { totalValue: 0, count: 0, breakdown: [] };
   const goals = data?.goals || { totalSaved: 0, totalTarget: 0, percent: 0, activeCount: 0, completedCount: 0 };
   const plans = data?.plans || { total: 0, completed: 0, percent: 0, plannedBudget: 0 };
   const lifestyle = data?.lifestyle || { placesCount: 0, placesSpent: 0, booksTotal: 0, booksReading: 0, pagesRead: 0 };
-
-  const activeTrend = trendType === 'income' ? data?.incomeTrend || [] : data?.expenseTrend || [];
-  const trendColor = trendType === 'income' ? colors.success : colors.primary;
 
   return (
     <ScreenContainer>
@@ -58,12 +53,30 @@ export default function WelcomeScreen({ navigation }) {
       >
         {loading && !data ? <Loader text="Loading dashboard..." /> : null}
 
+        {/* Dynamic Period Filter Chips */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.periodScroll}>
+          {PERIODS.map((p) => {
+            const active = period === p.key;
+            return (
+              <Pressable
+                key={p.key}
+                onPress={() => setPeriod(p.key)}
+                style={[styles.periodChip, active && styles.periodChipActive]}
+              >
+                <AppText variant="caption" style={[styles.periodText, active && styles.periodTextActive]}>
+                  {p.label}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
         {/* Net Worth & Cashflow Hero Card */}
         <LinearGradient colors={['#272042', '#1A1A2E']} style={styles.heroCard}>
           <View style={styles.heroTop}>
             <View>
               <AppText variant="caption" style={{ color: colors.primary, fontWeight: '700' }}>
-                TOTAL NET WORTH
+                TOTAL NET WORTH ({activePeriodLabel.toUpperCase()})
               </AppText>
               <AppText variant="h1" style={styles.netWorth}>
                 {formatCurrencyExact(cashflow.netWorth)}
@@ -97,31 +110,6 @@ export default function WelcomeScreen({ navigation }) {
             </View>
           </View>
         </LinearGradient>
-
-        {/* Cashflow Trend Area Chart */}
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <AppText variant="h2">Cashflow Trend</AppText>
-            <Pressable onPress={() => navigation.navigate('Insight')}>
-              <AppText variant="caption" style={styles.linkText}>Full Insights →</AppText>
-            </Pressable>
-          </View>
-
-          <View style={{ marginBottom: 10 }}>
-            <SegmentPills options={RANGES} active={range} onChange={setRange} />
-          </View>
-          <View style={{ marginBottom: 12 }}>
-            <SegmentPills options={TREND_TYPES} active={trendType} onChange={setTrendType} />
-          </View>
-
-          {activeTrend.length >= 2 ? (
-            <AreaChart data={activeTrend} width={CHART_WIDTH} height={150} color={trendColor} />
-          ) : (
-            <View style={styles.emptyChart}>
-              <AppText variant="caption">Add at least 2 entries to view the {trendType} trend curve</AppText>
-            </View>
-          )}
-        </View>
 
         {/* Income vs Expense Monthly Bar Comparison */}
         <View style={styles.card}>
@@ -231,6 +219,30 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 16,
     paddingBottom: 32,
+  },
+  periodScroll: {
+    marginBottom: 14,
+  },
+  periodChip: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    marginRight: 8,
+  },
+  periodChipActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  periodText: {
+    color: colors.textMuted,
+    fontWeight: '600',
+  },
+  periodTextActive: {
+    color: colors.bg,
+    fontWeight: '700',
   },
   heroCard: {
     borderRadius: radius.lg,

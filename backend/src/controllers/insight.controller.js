@@ -43,22 +43,54 @@ export const trend = asyncHandler(async (req, res) => {
   res.json(rows.map((r) => ({ label: r._id, value: r.total })));
 });
 
-// GET /api/insights/dashboard?range=daily|monthly|yearly
+const getPeriodBounds = (period) => {
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const tomorrowStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+
+  if (period === 'today') return { start: todayStart, end: tomorrowStart };
+  if (period === 'yesterday') {
+    const yestStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    return { start: yestStart, end: todayStart };
+  }
+  if (period === 'week') {
+    const diffToMon = (now.getDay() + 6) % 7;
+    const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMon);
+    return { start: weekStart, end: tomorrowStart };
+  }
+  if (period === 'month') {
+    return {
+      start: new Date(now.getFullYear(), now.getMonth(), 1),
+      end: new Date(now.getFullYear(), now.getMonth() + 1, 1),
+    };
+  }
+  if (period === 'year') {
+    return {
+      start: new Date(now.getFullYear(), 0, 1),
+      end: new Date(now.getFullYear() + 1, 0, 1),
+    };
+  }
+  return null;
+};
+
+// GET /api/insights/dashboard?period=all|today|yesterday|week|month|year
 export const dashboard = asyncHandler(async (req, res) => {
   const userId = uid(req);
-  const { range = 'daily' } = req.query;
-  const fmt = { daily: '%Y-%m-%d', monthly: '%Y-%m', yearly: '%Y' }[range] || '%Y-%m-%d';
+  const { period = 'all' } = req.query;
 
   const now = new Date();
   const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const dayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1);
 
+  const bounds = getPeriodBounds(period);
+  const dateFilter = bounds ? { date: { $gte: bounds.start, $lt: bounds.end } } : {};
+  const planDateFilter = bounds ? { date: { $gte: bounds.start, $lt: bounds.end } } : { date: { $gte: dayStart, $lt: dayEnd } };
+  const placeDateFilter = bounds ? { visitDate: { $gte: bounds.start, $lt: bounds.end } } : {};
+
   const [
     cashflowRows,
     catRows,
-    expenseTrendRows,
-    incomeTrendRows,
     monthlyRows,
     assetRows,
     goalStats,
@@ -68,26 +100,14 @@ export const dashboard = asyncHandler(async (req, res) => {
     recentTxns,
   ] = await Promise.all([
     Transaction.aggregate([
-      { $match: { user: userId } },
+      { $match: { user: userId, ...dateFilter } },
       { $group: { _id: '$type', total: { $sum: '$amount' } } },
     ]),
     Transaction.aggregate([
-      { $match: { user: userId, type: 'expense' } },
+      { $match: { user: userId, type: 'expense', ...dateFilter } },
       { $group: { _id: '$category', total: { $sum: '$amount' } } },
       { $sort: { total: -1 } },
       { $limit: 4 },
-    ]),
-    Transaction.aggregate([
-      { $match: { user: userId, type: 'expense' } },
-      { $group: { _id: { $dateToString: { format: fmt, date: '$date' } }, total: { $sum: '$amount' } } },
-      { $sort: { _id: 1 } },
-      { $limit: 20 },
-    ]),
-    Transaction.aggregate([
-      { $match: { user: userId, type: 'income' } },
-      { $group: { _id: { $dateToString: { format: fmt, date: '$date' } }, total: { $sum: '$amount' } } },
-      { $sort: { _id: 1 } },
-      { $limit: 20 },
     ]),
     Transaction.aggregate([
       { $match: { user: userId, date: { $gte: sixMonthsAgo } } },
@@ -120,7 +140,7 @@ export const dashboard = asyncHandler(async (req, res) => {
       },
     ]),
     DailyPlan.aggregate([
-      { $match: { user: userId, date: { $gte: dayStart, $lt: dayEnd } } },
+      { $match: { user: userId, ...planDateFilter } },
       {
         $group: {
           _id: null,
@@ -131,7 +151,7 @@ export const dashboard = asyncHandler(async (req, res) => {
       },
     ]),
     VisitedPlace.aggregate([
-      { $match: { user: userId } },
+      { $match: { user: userId, ...placeDateFilter } },
       { $group: { _id: null, count: { $sum: 1 }, spent: { $sum: '$amountSpent' } } },
     ]),
     Book.aggregate([
@@ -146,7 +166,7 @@ export const dashboard = asyncHandler(async (req, res) => {
         },
       },
     ]),
-    Transaction.find({ user: userId }).sort({ date: -1, createdAt: -1 }).limit(5).lean(),
+    Transaction.find({ user: userId, ...dateFilter }).sort({ date: -1, createdAt: -1 }).limit(5).lean(),
   ]);
 
   const income = cashflowRows.find((r) => r._id === 'income')?.total || 0;
@@ -207,8 +227,6 @@ export const dashboard = asyncHandler(async (req, res) => {
       total: r.total,
       percent: Math.round((r.total / catSum) * 100),
     })),
-    expenseTrend: expenseTrendRows.map((r) => ({ label: r._id, value: r.total })),
-    incomeTrend: incomeTrendRows.map((r) => ({ label: r._id, value: r.total })),
     monthlyComparison: Object.values(monthMap),
     recentTransactions: recentTxns,
   });
