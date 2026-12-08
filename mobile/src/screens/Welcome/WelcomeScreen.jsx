@@ -21,7 +21,13 @@ export default function WelcomeScreen({ navigation }) {
 
   const header = (
     <View>
-      <Header title="Welcome" leftIcon="menu" onLeft={() => {}} />
+      <Header
+        title="Welcome"
+        leftIcon="menu"
+        onLeft={() => navigation.navigate('More')}
+        rightIcon="bar-chart-outline"
+        onRight={() => navigation.navigate('Insight')}
+      />
       <View style={{ alignItems: 'center', marginVertical: 12 }}>
         <AppText variant="caption" style={{ color: colors.primary }}>Available Balance</AppText>
         <AppText variant="h1">{formatCurrency(summary.data?.balance)}</AppText>

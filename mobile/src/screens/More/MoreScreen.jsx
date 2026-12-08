@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ScrollView, View, Pressable, StyleSheet } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import ScreenContainer from '../../components/layout/ScreenContainer';
-import Header from '../../components/common/Header';
-import AppText from '../../components/common/AppText';
+import { Header, AppText, AlertDialog } from '../../components/common';
+import { useAuth } from '../../context/AuthContext';
 import { colors } from '../../theme';
 
 const MENU_SECTIONS = [
@@ -11,9 +11,11 @@ const MENU_SECTIONS = [
     title: 'GENERAL',
     items: [
       { key: 'income-tracker', label: 'Income Tracker', icon: 'piggy-bank-outline', family: 'mci', color: colors.success, route: 'IncomeTracker' },
+      { key: 'expense-tracker', label: 'Expense Tracker', icon: 'trending-up-outline', color: colors.danger, route: 'ExpenseTracker' },
       { key: 'asset-portfolio', label: 'Asset Portfolio', icon: 'briefcase-outline', color: colors.accentTeal, route: 'AssetPortfolio' },
       { key: 'savings-goals', label: 'Savings Goals', icon: 'disc-outline', color: colors.primary, route: 'SavingsGoals' },
       { key: 'daily-plans', label: 'Daily Plans', icon: 'checkbox-outline', color: colors.accentPurple, route: 'DailyPlans' },
+      { key: 'analytics', label: 'Analytics', icon: 'bar-chart-outline', color: colors.accentTeal, route: 'Insight' },
       { key: 'visited-places', label: 'Visited Places', icon: 'location-outline', color: colors.accentOrange },
       { key: 'books-library', label: 'Books Library', icon: 'book-outline', color: '#EC4899' },
     ],
@@ -30,13 +32,47 @@ const MENU_SECTIONS = [
     title: 'TOOLS & OTHER',
     items: [
       { key: 'tools', label: 'Tools', icon: 'construct-outline', color: colors.accentPurple },
-      { key: 'settings', label: 'Settings', icon: 'settings-outline', color: colors.textMuted },
-      { key: 'logout', label: 'Logout', icon: 'log-out-outline', color: colors.danger, danger: true },
+      { key: 'settings', label: 'Settings', icon: 'settings-outline', color: colors.textMuted, route: 'Profile' },
+      { key: 'logout', label: 'Logout', icon: 'log-out-outline', color: colors.danger, danger: true, action: 'logout' },
     ],
   },
 ];
 
 export default function MoreScreen({ navigation }) {
+  const { logout } = useAuth();
+  const [alertState, setAlertState] = useState({ visible: false });
+
+  const handlePress = (item) => {
+    if (item.action === 'logout') {
+      setAlertState({
+        visible: true,
+        type: 'danger',
+        title: 'Logout',
+        message: 'Are you sure you want to sign out of your account?',
+        cancelText: 'Cancel',
+        confirmText: 'Logout',
+        onCancel: () => setAlertState({ visible: false }),
+        onConfirm: async () => {
+          setAlertState({ visible: false });
+          await logout();
+        },
+      });
+      return;
+    }
+    if (item.route) {
+      navigation.navigate(item.route);
+      return;
+    }
+    setAlertState({
+      visible: true,
+      type: 'info',
+      title: item.label,
+      message: `${item.label} module is coming soon.`,
+      confirmText: 'OK',
+      onConfirm: () => setAlertState({ visible: false }),
+    });
+  };
+
   return (
     <ScreenContainer>
       <Header title="More" />
@@ -53,7 +89,7 @@ export default function MoreScreen({ navigation }) {
                 return (
                   <Pressable
                     key={item.key}
-                    onPress={() => item.route && navigation.navigate(item.route)}
+                    onPress={() => handlePress(item)}
                     style={({ pressed }) => [
                       styles.card,
                       item.danger && styles.cardDanger,
@@ -73,6 +109,7 @@ export default function MoreScreen({ navigation }) {
           </View>
         ))}
       </ScrollView>
+      <AlertDialog {...alertState} />
     </ScreenContainer>
   );
 }
