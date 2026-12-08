@@ -8,7 +8,6 @@ import {
   TextInput,
   KeyboardAvoidingView,
   Platform,
-  Alert,
   StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,6 +18,8 @@ import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
 import SegmentPills from '../../components/common/SegmentPills';
 import ColorPicker, { THEME_COLORS } from '../../components/common/ColorPicker';
+import AlertDialog from '../../components/common/AlertDialog';
+import Loader from '../../components/common/Loader';
 import useFetch from '../../hooks/useFetch';
 import {
   getCategories,
@@ -47,6 +48,7 @@ export default function CategoriesScreen({ navigation }) {
   const [editingSubIdx, setEditingSubIdx] = useState(null);
   const [editingSubText, setEditingSubText] = useState('');
   const [saving, setSaving] = useState(false);
+  const [alertState, setAlertState] = useState({ visible: false });
   const lastTapRef = useRef({ index: -1, time: 0 });
 
   const openCreate = () => {
@@ -112,7 +114,14 @@ export default function CategoriesScreen({ navigation }) {
 
   const handleSave = async () => {
     if (!name.trim()) {
-      Alert.alert('Validation', 'Please enter a category name.');
+      setAlertState({
+        visible: true,
+        type: 'warning',
+        title: 'Category Name Required',
+        message: 'Please enter a category name before saving.',
+        confirmText: 'OK',
+        onConfirm: () => setAlertState({ visible: false }),
+      });
       return;
     }
     setSaving(true);
@@ -126,24 +135,34 @@ export default function CategoriesScreen({ navigation }) {
       setModalVisible(false);
       reload();
     } catch (e) {
-      Alert.alert('Error', e.response?.data?.message || 'Could not save category.');
+      setAlertState({
+        visible: true,
+        type: 'danger',
+        title: 'Save Failed',
+        message: e.response?.data?.message || 'Could not save category.',
+        confirmText: 'OK',
+        onConfirm: () => setAlertState({ visible: false }),
+      });
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = (cat) => {
-    Alert.alert('Delete Category', `Delete "${cat.name}"?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          await deleteCategory(cat._id);
-          reload();
-        },
+    setAlertState({
+      visible: true,
+      type: 'danger',
+      title: 'Delete Category',
+      message: `Are you sure you want to delete "${cat.name}"?`,
+      cancelText: 'Cancel',
+      confirmText: 'Delete',
+      onCancel: () => setAlertState({ visible: false }),
+      onConfirm: async () => {
+        setAlertState({ visible: false });
+        await deleteCategory(cat._id);
+        reload();
       },
-    ]);
+    });
   };
 
   return (
@@ -166,14 +185,18 @@ export default function CategoriesScreen({ navigation }) {
         onRefresh={reload}
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={
-          <View style={styles.emptyBox}>
-            <Ionicons name="pricetag-outline" size={40} color={colors.textMuted} />
-            <AppText style={styles.emptyTitle}>No {filterType} categories yet</AppText>
-            <AppText variant="caption" style={styles.emptySub}>
-              Tap + above to create your first category
-            </AppText>
-            <Button title="Add Category" onPress={openCreate} style={{ width: 180, marginTop: 14 }} />
-          </View>
+          loading ? (
+            <Loader text="Loading categories..." />
+          ) : (
+            <View style={styles.emptyBox}>
+              <Ionicons name="pricetag-outline" size={40} color={colors.textMuted} />
+              <AppText style={styles.emptyTitle}>No {filterType} categories yet</AppText>
+              <AppText variant="caption" style={styles.emptySub}>
+                Tap + above to create your first category
+              </AppText>
+              <Button title="Add Category" onPress={openCreate} style={{ width: 180, marginTop: 14 }} />
+            </View>
+          )
         }
         renderItem={({ item }) => (
           <View style={styles.catCard}>
@@ -317,6 +340,8 @@ export default function CategoriesScreen({ navigation }) {
           </View>
         </KeyboardAvoidingView>
       </Modal>
+
+      <AlertDialog {...alertState} />
     </ScreenContainer>
   );
 }

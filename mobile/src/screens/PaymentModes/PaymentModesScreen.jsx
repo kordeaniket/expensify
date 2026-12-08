@@ -7,7 +7,6 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-  Alert,
   StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,6 +16,8 @@ import AppText from '../../components/common/AppText';
 import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
 import ColorPicker, { THEME_COLORS } from '../../components/common/ColorPicker';
+import AlertDialog from '../../components/common/AlertDialog';
+import Loader from '../../components/common/Loader';
 import useFetch from '../../hooks/useFetch';
 import {
   getPaymentModes,
@@ -46,6 +47,7 @@ export default function PaymentModesScreen({ navigation }) {
   const [modeType, setModeType] = useState('UPI / QR Code');
   const [color, setColor] = useState(THEME_COLORS[4]);
   const [saving, setSaving] = useState(false);
+  const [alertState, setAlertState] = useState({ visible: false });
 
   const openCreate = () => {
     setEditingId(null);
@@ -65,7 +67,14 @@ export default function PaymentModesScreen({ navigation }) {
 
   const handleSave = async () => {
     if (!name.trim()) {
-      Alert.alert('Validation', 'Please enter a payment mode name.');
+      setAlertState({
+        visible: true,
+        type: 'warning',
+        title: 'Name Required',
+        message: 'Please enter a payment mode name before saving.',
+        confirmText: 'OK',
+        onConfirm: () => setAlertState({ visible: false }),
+      });
       return;
     }
     setSaving(true);
@@ -79,24 +88,34 @@ export default function PaymentModesScreen({ navigation }) {
       setModalVisible(false);
       reload();
     } catch (e) {
-      Alert.alert('Error', e.response?.data?.message || 'Could not save payment mode.');
+      setAlertState({
+        visible: true,
+        type: 'danger',
+        title: 'Save Failed',
+        message: e.response?.data?.message || 'Could not save payment mode.',
+        confirmText: 'OK',
+        onConfirm: () => setAlertState({ visible: false }),
+      });
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = (item) => {
-    Alert.alert('Delete Payment Mode', `Delete "${item.name}"?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          await deletePaymentMode(item._id);
-          reload();
-        },
+    setAlertState({
+      visible: true,
+      type: 'danger',
+      title: 'Delete Payment Mode',
+      message: `Are you sure you want to delete "${item.name}"?`,
+      cancelText: 'Cancel',
+      confirmText: 'Delete',
+      onCancel: () => setAlertState({ visible: false }),
+      onConfirm: async () => {
+        setAlertState({ visible: false });
+        await deletePaymentMode(item._id);
+        reload();
       },
-    ]);
+    });
   };
 
   return (
@@ -115,14 +134,18 @@ export default function PaymentModesScreen({ navigation }) {
         onRefresh={reload}
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={
-          <View style={styles.emptyBox}>
-            <Ionicons name="card-outline" size={40} color={colors.textMuted} />
-            <AppText style={styles.emptyTitle}>No payment modes yet</AppText>
-            <AppText variant="caption" style={styles.emptySub}>
-              Add your UPI, Cards, or Cash Wallets
-            </AppText>
-            <Button title="Add Payment Mode" onPress={openCreate} style={{ width: 200, marginTop: 14 }} />
-          </View>
+          loading ? (
+            <Loader text="Loading payment modes..." />
+          ) : (
+            <View style={styles.emptyBox}>
+              <Ionicons name="card-outline" size={40} color={colors.textMuted} />
+              <AppText style={styles.emptyTitle}>No payment modes yet</AppText>
+              <AppText variant="caption" style={styles.emptySub}>
+                Add your UPI, Cards, or Cash Wallets
+              </AppText>
+              <Button title="Add Payment Mode" onPress={openCreate} style={{ width: 200, marginTop: 14 }} />
+            </View>
+          )
         }
         renderItem={({ item }) => (
           <View style={styles.modeCard}>
@@ -211,6 +234,8 @@ export default function PaymentModesScreen({ navigation }) {
           </View>
         </KeyboardAvoidingView>
       </Modal>
+
+      <AlertDialog {...alertState} />
     </ScreenContainer>
   );
 }
