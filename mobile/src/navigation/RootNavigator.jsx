@@ -1,7 +1,9 @@
-import React from 'react';
-import { NavigationContainer, DarkTheme } from '@react-navigation/native';
+import React, { useEffect, useState } from 'react';
+import { BackHandler } from 'react-native';
+import { NavigationContainer, DarkTheme, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../context/AuthContext';
+import AlertDialog from '../components/common/AlertDialog';
 import TabNavigator from './TabNavigator';
 import LoginScreen from '../screens/Auth/LoginScreen';
 import AddTransactionScreen from '../screens/AddTransaction/AddTransactionScreen';
@@ -23,9 +25,29 @@ const navTheme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: colo
 
 export default function RootNavigator() {
   const { token, ready } = useAuth();
+  const navigationRef = useNavigationContainerRef();
+  const [exitVisible, setExitVisible] = useState(false);
+
+  useEffect(() => {
+    const onBackPress = () => {
+      if (exitVisible) {
+        setExitVisible(false);
+        return true;
+      }
+      if (navigationRef.isReady() && navigationRef.canGoBack()) {
+        return false;
+      }
+      setExitVisible(true);
+      return true;
+    };
+
+    const sub = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+    return () => sub.remove();
+  }, [exitVisible, navigationRef]);
+
   if (!ready) return null;
   return (
-    <NavigationContainer theme={navTheme}>
+    <NavigationContainer ref={navigationRef} theme={navTheme}>
       <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
         {token ? (
           <>
@@ -47,6 +69,19 @@ export default function RootNavigator() {
           <Stack.Screen name="Login" component={LoginScreen} />
         )}
       </Stack.Navigator>
+      <AlertDialog
+        visible={exitVisible}
+        type="warning"
+        title="Exit App"
+        message="Do you want to exit the application or stay?"
+        cancelText="Stay"
+        confirmText="Exit"
+        onCancel={() => setExitVisible(false)}
+        onConfirm={() => {
+          setExitVisible(false);
+          BackHandler.exitApp();
+        }}
+      />
     </NavigationContainer>
   );
 }
