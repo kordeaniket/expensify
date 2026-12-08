@@ -1,0 +1,284 @@
+import React, { useState } from 'react';
+import { View, FlatList, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import ScreenContainer from '../../components/layout/ScreenContainer';
+import { Header, AppText, Input, Button, AlertDialog, Loader } from '../../components/common';
+import PlaceCard from '../../components/places/PlaceCard';
+import PlaceFormModal from '../../components/places/PlaceFormModal';
+import useFetch from '../../hooks/useFetch';
+import {
+  getVisitedPlaces,
+  getVisitedPlaceSummary,
+  createVisitedPlace,
+  updateVisitedPlace,
+  toggleFavoritePlace,
+  deleteVisitedPlace,
+} from '../../services/visitedPlaceService';
+import { formatCurrencyExact } from '../../utils/format';
+import { colors, radius } from '../../theme';
+
+const FILTER_CATS = ['All', 'Favorites', 'Vacation', 'Weekend Trip', 'Nature', 'Heritage', 'Food & Cafe', 'Business'];
+
+export default function VisitedPlacesScreen({ navigation }) {
+  const [filterKey, setFilterKey] = useState('All');
+  const [search, setSearch] = useState('');
+
+  const places = useFetch(
+    () =>
+      getVisitedPlaces({
+        ...(filterKey === 'Favorites' ? { favorite: 'true' } : { category: filterKey }),
+        search,
+      }),
+    [filterKey, search]
+  );
+  const summary = useFetch(getVisitedPlaceSummary);
+
+  const [formVisible, setFormVisible] = useState(false);
+  const [editingPlace, setEditingPlace] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [alertState, setAlertState] = useState({ visible: false });
+
+  const refreshAll = () => {
+    places.reload();
+    summary.reload();
+  };
+
+  const openCreate = () => {
+    setEditingPlace(null);
+    setFormVisible(true);
+  };
+
+  const openEdit = (place) => {
+    setEditingPlace(place);
+    setFormVisible(true);
+  };
+
+  const handleSave = async (payload) => {
+    if (!payload.name) {
+      setAlertState({
+        visible: true,
+        type: 'warning',
+        title: 'Place Name Required',
+        message: 'Please enter the name of the place you visited.',
+        confirmText: 'OK',
+        onConfirm: () => setAlertState({ visible: false }),
+      });
+      return;
+    }
+
+    setSaving(true);
+    try {
+      if (editingPlace) {
+        await updateVisitedPlace(editingPlace._id, payload);
+      } else {
+        await createVisitedPlace(payload);
+      }
+      setFormVisible(false);
+      refreshAll();
+    } catch (e) {
+      setAlertState({
+        visible: true,
+        type: 'danger',
+        title: 'Save Failed',
+        message: e.response?.data?.message || 'Could not save visited place.',
+        confirmText: 'OK',
+        onConfirm: () => setAlertState({ visible: false }),
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleToggleFavorite = async (place) => {
+    await toggleFavoritePlace(place._id);
+    refreshAll();
+  };
+
+  const handleDelete = (place) => {
+    setAlertState({
+      visible: true,
+      type: 'danger',
+      title: 'Delete Place',
+      message: `Remove "${place.name}" from your visited places?`,
+      cancelText: 'Cancel',
+      confirmText: 'Delete',
+      onCancel: () => setAlertState({ visible: false }),
+      onConfirm: async () => {
+        setAlertState({ visible: false });
+        await deleteVisitedPlace(place._id);
+        refreshAll();
+      },
+    });
+  };
+
+  const stats = summary.data || {
+    totalPlaces: 0,
+    favoritesCount: 0,
+    totalSpent: 0,
+    avgRating: 0,
+    countriesCount: 0,
+  };
+
+  const listHeader = (
+    <View>
+      <Button
+        title="Add Visited Place"
+        icon="add-circle-outline"
+        onPress={openCreate}
+        style={{ marginBottom: 14 }}
+      />
+
+      <View style={styles.statRow}>
+        <View style={styles.statCard}>
+          <AppText variant="caption" style={styles.statLabel}>Places Visited</AppText>
+          <AppText style={[styles.statValue, { color: colors.accentOrange }]}>{stats.totalPlaces}</AppText>
+          <AppText variant="caption">{stats.countriesCount} countries • ★ {stats.avgRating}</AppText>
+        </View>
+        <View style={styles.statCard}>
+          <AppText variant="caption" style={styles.statLabel}>Total Trip Spend</AppText>
+          <AppText style={[styles.statValue, { color: colors.primary }]}>
+            {formatCurrencyExact(stats.totalSpent)}
+          </AppText>
+          <AppText variant="caption">{stats.favoritesCount} favorites</AppText>
+        </View>
+      </View>
+
+      <Input
+        value={search}
+        onChangeText={setSearch}
+        placeholder="Search places, cities, notes..."
+        leftIcon="search-outline"
+        rightIcon={search ? 'close-circle' : undefined}
+        onRightPress={() => setSearch('')}
+      />
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll}>
+        {FILTER_CATS.map((cat) => {
+          const active = filterKey === cat;
+          return (
+            <Pressable
+              key={cat}
+              onPress={() => setFilterKey(cat)}
+              style={[styles.filterChip, active && styles.filterChipActive]}
+            >
+              <AppText variant="caption" style={[styles.filterText, active && styles.filterTextActive]}>
+                {cat}
+              </AppText>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+
+  return (
+    <ScreenContainer>
+      <Header
+        title="Visited Places"
+        onLeft={() => navigation.goBack()}
+        rightIcon="add-circle-outline"
+        onRight={openCreate}
+      />
+
+      <FlatList
+        data={places.data || []}
+        keyExtractor={(item) => item._id}
+        ListHeaderComponent={listHeader}
+        refreshing={places.loading}
+        onRefresh={refreshAll}
+        contentContainerStyle={styles.listContent}
+        ListEmptyComponent={
+          places.loading ? (
+            <Loader text="Loading visited places..." />
+          ) : (
+            <View style={styles.emptyBox}>
+              <Ionicons name="location-outline" size={42} color={colors.textMuted} />
+              <AppText style={styles.emptyTitle}>No visited places yet</AppText>
+              <AppText variant="caption">Log your trips, favorite spots, and travel spend</AppText>
+            </View>
+          )
+        }
+        renderItem={({ item }) => (
+          <PlaceCard
+            place={item}
+            onToggleFavorite={handleToggleFavorite}
+            onEdit={openEdit}
+            onDelete={handleDelete}
+          />
+        )}
+      />
+
+      <PlaceFormModal
+        visible={formVisible}
+        place={editingPlace}
+        onClose={() => setFormVisible(false)}
+        onSubmit={handleSave}
+        saving={saving}
+      />
+
+      <AlertDialog {...alertState} />
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  listContent: {
+    paddingHorizontal: 16,
+    paddingBottom: 32,
+  },
+  statRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 14,
+  },
+  statCard: {
+    flex: 1,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    padding: 14,
+  },
+  statLabel: {
+    color: colors.textMuted,
+    fontWeight: '600',
+  },
+  statValue: {
+    fontSize: 20,
+    fontWeight: '700',
+    marginVertical: 4,
+  },
+  filterScroll: {
+    marginBottom: 14,
+  },
+  filterChip: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    marginRight: 8,
+  },
+  filterChipActive: {
+    backgroundColor: colors.surfaceAlt,
+    borderColor: colors.primary,
+  },
+  filterText: {
+    color: colors.textMuted,
+  },
+  filterTextActive: {
+    color: colors.primary,
+    fontWeight: '700',
+  },
+  emptyBox: {
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
+  emptyTitle: {
+    marginTop: 10,
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+});

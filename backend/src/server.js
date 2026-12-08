@@ -17,6 +17,7 @@ import assetClassRoutes from './routes/assetClass.routes.js';
 import assetRoutes from './routes/asset.routes.js';
 import savingsGoalRoutes from './routes/savingsGoal.routes.js';
 import dailyPlanRoutes from './routes/dailyPlan.routes.js';
+import visitedPlaceRoutes from './routes/visitedPlace.routes.js';
 
 const app = express();
 app.use(helmet());
@@ -37,6 +38,7 @@ app.use('/api/asset-classes', assetClassRoutes);
 app.use('/api/assets', assetRoutes);
 app.use('/api/savings-goals', savingsGoalRoutes);
 app.use('/api/daily-plans', dailyPlanRoutes);
+app.use('/api/visited-places', visitedPlaceRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
