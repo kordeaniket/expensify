@@ -17,7 +17,7 @@ const MENU_SECTIONS = [
       { key: 'daily-plans', label: 'Daily Plans', icon: 'checkbox-outline', color: colors.accentPurple, route: 'DailyPlans' },
       { key: 'analytics', label: 'Analytics', icon: 'bar-chart-outline', color: colors.accentTeal, route: 'Insight' },
       { key: 'visited-places', label: 'Visited Places', icon: 'location-outline', color: colors.accentOrange, route: 'VisitedPlaces' },
-      { key: 'books-library', label: 'Books Library', icon: 'book-outline', color: '#EC4899' },
+      { key: 'books-library', label: 'Books Library', icon: 'book-outline', color: '#EC4899', route: 'BooksLibrary' },
     ],
   },
   {

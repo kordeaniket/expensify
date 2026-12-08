@@ -14,6 +14,7 @@ import AssetClassesScreen from '../screens/AssetClasses/AssetClassesScreen';
 import SavingsGoalsScreen from '../screens/SavingsGoals/SavingsGoalsScreen';
 import DailyPlansScreen from '../screens/DailyPlans/DailyPlansScreen';
 import VisitedPlacesScreen from '../screens/VisitedPlaces/VisitedPlacesScreen';
+import BooksLibraryScreen from '../screens/BooksLibrary/BooksLibraryScreen';
 import InsightScreen from '../screens/Insight/InsightScreen';
 import { colors } from '../theme';
 
@@ -39,6 +40,7 @@ export default function RootNavigator() {
             <Stack.Screen name="SavingsGoals" component={SavingsGoalsScreen} />
             <Stack.Screen name="DailyPlans" component={DailyPlansScreen} />
             <Stack.Screen name="VisitedPlaces" component={VisitedPlacesScreen} />
+            <Stack.Screen name="BooksLibrary" component={BooksLibraryScreen} />
             <Stack.Screen name="Insight" component={InsightScreen} />
           </>
         ) : (
