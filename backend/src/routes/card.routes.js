@@ -1,6 +1,9 @@
-const r = require('express').Router();
-const c = require('../controllers/card.controller');
-r.use(require('../middleware/auth'));
+import { Router } from 'express';
+import * as c from '../controllers/card.controller.js';
+import auth from '../middleware/auth.js';
+
+const r = Router();
+r.use(auth);
 r.route('/').get(c.list).post(c.create);
 r.delete('/:id', c.remove);
-module.exports = r;
+export default r;

@@ -1,11 +1,11 @@
-const mongoose = require('mongoose');
-const Transaction = require('../models/Transaction');
-const asyncHandler = require('../utils/asyncHandler');
+import mongoose from 'mongoose';
+import Transaction from '../models/Transaction.js';
+import asyncHandler from '../utils/asyncHandler.js';
 
 const uid = (req) => new mongoose.Types.ObjectId(req.userId);
 
 // GET /api/insights/summary -> balance + totals
-exports.summary = asyncHandler(async (req, res) => {
+export const summary = asyncHandler(async (req, res) => {
   const rows = await Transaction.aggregate([
     { $match: { user: uid(req) } },
     { $group: { _id: '$type', total: { $sum: '$amount' } } },
@@ -15,7 +15,7 @@ exports.summary = asyncHandler(async (req, res) => {
 });
 
 // GET /api/insights/categories -> percent split (Welcome rings)
-exports.categories = asyncHandler(async (req, res) => {
+export const categories = asyncHandler(async (req, res) => {
   const rows = await Transaction.aggregate([
     { $match: { user: uid(req), type: 'expense' } },
     { $group: { _id: '$category', total: { $sum: '$amount' } } },
@@ -26,7 +26,7 @@ exports.categories = asyncHandler(async (req, res) => {
 });
 
 // GET /api/insights/trend?range=daily|monthly|yearly&type=income|expense
-exports.trend = asyncHandler(async (req, res) => {
+export const trend = asyncHandler(async (req, res) => {
   const { range = 'daily', type = 'expense' } = req.query;
   const fmt = { daily: '%Y-%m-%d', monthly: '%Y-%m', yearly: '%Y' }[range] || '%Y-%m-%d';
   const rows = await Transaction.aggregate([

@@ -1,10 +1,10 @@
-const Card = require('../models/Card');
-const asyncHandler = require('../utils/asyncHandler');
+import Card from '../models/Card.js';
+import asyncHandler from '../utils/asyncHandler.js';
 
-exports.list = asyncHandler(async (req, res) => res.json(await Card.find({ user: req.userId }).lean()));
-exports.create = asyncHandler(async (req, res) =>
+export const list = asyncHandler(async (req, res) => res.json(await Card.find({ user: req.userId }).lean()));
+export const create = asyncHandler(async (req, res) =>
   res.status(201).json(await Card.create({ ...req.body, user: req.userId })));
-exports.remove = asyncHandler(async (req, res) => {
+export const remove = asyncHandler(async (req, res) => {
   await Card.deleteOne({ _id: req.params.id, user: req.userId });
   res.json({ success: true });
 });

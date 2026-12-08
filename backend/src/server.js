@@ -1,12 +1,16 @@
-require('dotenv').config();
-const express = require('express');
-const cors = require('cors');
-const helmet = require('helmet');
-const morgan = require('morgan');
-const compression = require('compression');
-const rateLimit = require('express-rate-limit');
-const connectDB = require('./config/db');
-const { notFound, errorHandler } = require('./middleware/error');
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import compression from 'compression';
+import rateLimit from 'express-rate-limit';
+import connectDB from './config/db.js';
+import { notFound, errorHandler } from './middleware/error.js';
+import authRoutes from './routes/auth.routes.js';
+import transactionRoutes from './routes/transaction.routes.js';
+import cardRoutes from './routes/card.routes.js';
+import insightRoutes from './routes/insight.routes.js';
 
 const app = express();
 app.use(helmet());
@@ -17,10 +21,10 @@ app.use(morgan('dev'));
 app.use(rateLimit({ windowMs: 60 * 1000, max: 200 }));
 
 app.get('/api/health', (_, res) => res.json({ ok: true }));
-app.use('/api/auth', require('./routes/auth.routes'));
-app.use('/api/transactions', require('./routes/transaction.routes'));
-app.use('/api/cards', require('./routes/card.routes'));
-app.use('/api/insights', require('./routes/insight.routes'));
+app.use('/api/auth', authRoutes);
+app.use('/api/transactions', transactionRoutes);
+app.use('/api/cards', cardRoutes);
+app.use('/api/insights', insightRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
