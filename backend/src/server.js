@@ -29,6 +29,11 @@ app.use(express.json({ limit: '1mb' }));
 app.use(morgan('dev'));
 app.use(rateLimit({ windowMs: 60 * 1000, max: 200 }));
 
+app.use(async (req, res, next) => {
+  await connectDB();
+  next();
+});
+
 app.get('/api/health', (_, res) => res.json({ ok: true }));
 app.use('/api/auth', authRoutes);
 app.use('/api/transactions', transactionRoutes);
@@ -47,6 +52,10 @@ app.use('/api/masters', masterOptionRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
-connectDB()
-  .then(() => app.listen(process.env.PORT || 5000, () => console.log('API running')))
-  .catch((e) => { console.error(e.message); process.exit(1); });
+if (!process.env.VERCEL) {
+  connectDB()
+    .then(() => app.listen(process.env.PORT || 5000, () => console.log('API running')))
+    .catch((e) => { console.error(e.message); process.exit(1); });
+}
+
+export default app;
