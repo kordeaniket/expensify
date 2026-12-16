@@ -20,6 +20,7 @@ import dailyPlanRoutes from './routes/dailyPlan.routes.js';
 import visitedPlaceRoutes from './routes/visitedPlace.routes.js';
 import bookRoutes from './routes/book.routes.js';
 import masterOptionRoutes from './routes/masterOption.routes.js';
+import backupRoutes from './routes/backup.routes.js';
 
 const app = express();
 app.use(helmet());
@@ -48,6 +49,7 @@ app.use('/api/daily-plans', dailyPlanRoutes);
 app.use('/api/visited-places', visitedPlaceRoutes);
 app.use('/api/books', bookRoutes);
 app.use('/api/masters', masterOptionRoutes);
+app.use('/api/backup', backupRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

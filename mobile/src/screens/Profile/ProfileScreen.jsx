@@ -1,10 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Pressable, StyleSheet } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as FileSystem from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
+import * as DocumentPicker from 'expo-document-picker';
 import { Ionicons } from '@expo/vector-icons';
 import ScreenContainer from '../../components/layout/ScreenContainer';
 import { Header, AppText, Input, Button, AlertDialog } from '../../components/common';
 import { useAuth } from '../../context/AuthContext';
 import { addFamilyMember, removeFamilyMember } from '../../services/authService';
+import { exportBackup, restoreBackup } from '../../services/backupService';
 import { colors, radius } from '../../theme';
 
 export default function ProfileScreen({ navigation }) {
@@ -12,7 +17,130 @@ export default function ProfileScreen({ navigation }) {
   const [memberName, setMemberName] = useState('');
   const [memberMobile, setMemberMobile] = useState('');
   const [saving, setSaving] = useState(false);
+  const [backingUp, setBackingUp] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const [lastBackupAt, setLastBackupAt] = useState(null);
   const [alertState, setAlertState] = useState({ visible: false });
+
+  useEffect(() => {
+    AsyncStorage.getItem('lastBackupAt')
+      .then((val) => val && setLastBackupAt(val))
+      .catch(() => {});
+  }, []);
+
+  const handleBackupToDrive = async () => {
+    setBackingUp(true);
+    try {
+      const backup = await exportBackup();
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const fileUri = `${FileSystem.cacheDirectory}expensify-backup-${dateStr}.json`;
+      await FileSystem.writeAsStringAsync(fileUri, JSON.stringify(backup, null, 2), {
+        encoding: FileSystem.EncodingType.UTF8,
+      });
+
+      const canShare = await Sharing.isAvailableAsync();
+      if (!canShare) {
+        throw new Error('Sharing is not available on this device.');
+      }
+
+      await Sharing.shareAsync(fileUri, {
+        mimeType: 'application/json',
+        dialogTitle: 'Save Backup to Google Drive',
+        UTI: 'public.json',
+      });
+
+      const nowIso = new Date().toLocaleString();
+      await AsyncStorage.setItem('lastBackupAt', nowIso);
+      setLastBackupAt(nowIso);
+
+      setAlertState({
+        visible: true,
+        type: 'success',
+        icon: 'cloud-done-outline',
+        title: 'Backup Ready',
+        message: `Exported ${backup.totalRecords} records. Select "Save to Drive" in the share sheet to store it on Google Drive.`,
+        confirmText: 'OK',
+        onConfirm: () => setAlertState({ visible: false }),
+      });
+    } catch (e) {
+      setAlertState({
+        visible: true,
+        type: 'danger',
+        title: 'Backup Failed',
+        message: e.response?.data?.message || e.message || 'Could not create backup.',
+        confirmText: 'OK',
+        onConfirm: () => setAlertState({ visible: false }),
+      });
+    } finally {
+      setBackingUp(false);
+    }
+  };
+
+  const handleRestoreFromDrive = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: ['application/json', '*/*'],
+        copyToCacheDirectory: true,
+      });
+      if (result.canceled || !result.assets?.length) return;
+
+      const fileUri = result.assets[0].uri;
+      const content = await FileSystem.readAsStringAsync(fileUri, {
+        encoding: FileSystem.EncodingType.UTF8,
+      });
+      const parsed = JSON.parse(content);
+      if (!parsed?.data) {
+        throw new Error('Selected file is not a valid Expensify backup.');
+      }
+
+      setAlertState({
+        visible: true,
+        type: 'warning',
+        icon: 'cloud-download-outline',
+        title: 'Restore Backup',
+        message: `Restore ${parsed.totalRecords || 0} records from this backup? Existing records will be replaced.`,
+        cancelText: 'Cancel',
+        confirmText: 'Restore',
+        onCancel: () => setAlertState({ visible: false }),
+        onConfirm: async () => {
+          setAlertState({ visible: false });
+          setRestoring(true);
+          try {
+            const res = await restoreBackup({ data: parsed.data });
+            setAlertState({
+              visible: true,
+              type: 'success',
+              icon: 'checkmark-circle-outline',
+              title: 'Restore Complete',
+              message: `Successfully restored ${res.restoredCount} records from your backup.`,
+              confirmText: 'OK',
+              onConfirm: () => setAlertState({ visible: false }),
+            });
+          } catch (err) {
+            setAlertState({
+              visible: true,
+              type: 'danger',
+              title: 'Restore Failed',
+              message: err.response?.data?.message || err.message || 'Could not restore backup.',
+              confirmText: 'OK',
+              onConfirm: () => setAlertState({ visible: false }),
+            });
+          } finally {
+            setRestoring(false);
+          }
+        },
+      });
+    } catch (e) {
+      setAlertState({
+        visible: true,
+        type: 'danger',
+        title: 'Invalid Backup File',
+        message: e.message || 'Could not read the selected backup file.',
+        confirmText: 'OK',
+        onConfirm: () => setAlertState({ visible: false }),
+      });
+    }
+  };
 
   const handleAddMember = async () => {
     if (!memberName.trim() || !memberMobile.trim()) {
@@ -152,6 +280,36 @@ export default function ProfileScreen({ navigation }) {
               ))}
             </View>
           )}
+        </View>
+
+        <View style={styles.sectionCard}>
+          <View style={styles.sectionHeader}>
+            <AppText variant="h2">Google Drive Backup</AppText>
+            <Ionicons name="logo-google" size={18} color={colors.accentTeal} />
+          </View>
+          <AppText variant="caption" style={styles.subText}>
+            Export all transactions, assets, goals, plans, and masters to Google Drive or restore from a saved backup file.
+          </AppText>
+          {lastBackupAt ? (
+            <AppText variant="caption" style={{ color: colors.success, marginBottom: 12, fontWeight: '600' }}>
+              Last backup: {lastBackupAt}
+            </AppText>
+          ) : null}
+          <View style={{ gap: 10 }}>
+            <Button
+              title="Backup to Google Drive"
+              icon="cloud-upload-outline"
+              onPress={handleBackupToDrive}
+              loading={backingUp}
+            />
+            <Button
+              title="Restore from Drive / File"
+              variant="secondary"
+              icon="cloud-download-outline"
+              onPress={handleRestoreFromDrive}
+              loading={restoring}
+            />
+          </View>
         </View>
 
         <View style={styles.sectionCard}>
