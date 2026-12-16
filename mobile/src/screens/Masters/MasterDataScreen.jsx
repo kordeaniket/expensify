@@ -23,7 +23,7 @@ import {
   Loader,
 } from '../../components/common';
 import useFetch from '../../hooks/useFetch';
-import { getMasters, createMaster, updateMaster, deleteMaster } from '../../services/masterService';
+import { getMasters, createMaster, updateMaster, deleteMaster, seedDefaultMasters } from '../../services/masterService';
 import { colors, radius } from '../../theme';
 
 const MASTER_GROUPS = [
@@ -42,7 +42,42 @@ export default function MasterDataScreen({ navigation }) {
   const [name, setName] = useState('');
   const [color, setColor] = useState(THEME_COLORS[2]);
   const [saving, setSaving] = useState(false);
+  const [seeding, setSeeding] = useState(false);
   const [alertState, setAlertState] = useState({ visible: false });
+
+  const handleSeedDefaults = async () => {
+    setSeeding(true);
+    try {
+      const res = await seedDefaultMasters();
+      reload();
+      const total =
+        (res.categoriesAdded || 0) +
+        (res.paymentModesAdded || 0) +
+        (res.assetClassesAdded || 0) +
+        (res.masterOptionsAdded || 0);
+      setAlertState({
+        visible: true,
+        type: 'success',
+        title: 'Daily Masters Loaded',
+        message: total > 0
+          ? `Added ${res.categoriesAdded} categories, ${res.paymentModesAdded} payment modes, ${res.assetClassesAdded} asset classes, and ${res.masterOptionsAdded} master options.`
+          : 'All daily-use default masters are already present.',
+        confirmText: 'OK',
+        onConfirm: () => setAlertState({ visible: false }),
+      });
+    } catch (e) {
+      setAlertState({
+        visible: true,
+        type: 'danger',
+        title: 'Load Failed',
+        message: e.response?.data?.message || 'Could not load default masters.',
+        confirmText: 'OK',
+        onConfirm: () => setAlertState({ visible: false }),
+      });
+    } finally {
+      setSeeding(false);
+    }
+  };
 
   const openCreate = () => {
     setEditingId(null);
@@ -129,7 +164,15 @@ export default function MasterDataScreen({ navigation }) {
           value={group}
           options={MASTER_GROUPS}
           onChange={setGroup}
-          containerStyle={{ marginBottom: 0 }}
+          containerStyle={{ marginBottom: 10 }}
+        />
+        <Button
+          title="Load Daily-Use Defaults (All Masters)"
+          variant="secondary"
+          size="sm"
+          icon="sparkles-outline"
+          onPress={handleSeedDefaults}
+          loading={seeding}
         />
       </View>
 

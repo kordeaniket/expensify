@@ -1,5 +1,11 @@
 import MasterOption from '../models/MasterOption.js';
 import asyncHandler from '../utils/asyncHandler.js';
+import { seedDefaultMastersForUser } from '../utils/seedMasters.js';
+
+export const seedDefaults = asyncHandler(async (req, res) => {
+  const result = await seedDefaultMastersForUser(req.userId);
+  res.json({ success: true, ...result });
+});
 
 export const list = asyncHandler(async (req, res) => {
   const { group } = req.query;

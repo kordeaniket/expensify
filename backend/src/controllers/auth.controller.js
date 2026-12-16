@@ -1,6 +1,8 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import Category from '../models/Category.js';
 import asyncHandler from '../utils/asyncHandler.js';
+import { seedDefaultMastersForUser } from '../utils/seedMasters.js';
 
 const sign = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN });
 
@@ -27,6 +29,7 @@ export const register = asyncHandler(async (req, res) => {
     : [];
 
   const user = await User.create({ name, email, mobile, password, familyMembers });
+  await seedDefaultMastersForUser(user._id);
   res.status(201).json({
     token: sign(user._id),
     user: {
@@ -60,6 +63,11 @@ export const login = asyncHandler(async (req, res) => {
 
   if (!user || !(await user.matchPassword(password))) {
     return res.status(400).json({ message: 'Invalid credentials' });
+  }
+
+  const catCount = await Category.countDocuments({ user: user._id });
+  if (catCount === 0) {
+    await seedDefaultMastersForUser(user._id);
   }
 
   const matchedMember = (user.familyMembers || []).find((m) => m.mobile === normalized);
