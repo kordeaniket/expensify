@@ -8,12 +8,17 @@ export const useAuth = () => useContext(AuthContext);
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(null);
   const [user, setUser] = useState(null);
+  const [onboardingSeen, setOnboardingSeen] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        const t = await AsyncStorage.getItem('token');
+        const [t, seen] = await Promise.all([
+          AsyncStorage.getItem('token'),
+          AsyncStorage.getItem('onboardingSeen'),
+        ]);
+        setOnboardingSeen(seen === 'true');
         if (t) {
           setToken(t);
           try {
@@ -28,6 +33,11 @@ export function AuthProvider({ children }) {
       }
     })();
   }, []);
+
+  const completeOnboarding = async () => {
+    await AsyncStorage.setItem('onboardingSeen', 'true');
+    setOnboardingSeen(true);
+  };
 
   const persist = async ({ token: t, user: u }) => {
     await AsyncStorage.setItem('token', t);
@@ -50,7 +60,20 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ token, user, ready, login, register, logout, refreshUser, setUser }}>
+    <AuthContext.Provider
+      value={{
+        token,
+        user,
+        ready,
+        onboardingSeen,
+        completeOnboarding,
+        login,
+        register,
+        logout,
+        refreshUser,
+        setUser,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

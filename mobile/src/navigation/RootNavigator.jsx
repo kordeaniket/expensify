@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BackHandler } from 'react-native';
+import * as SplashScreen from 'expo-splash-screen';
 import { NavigationContainer, DarkTheme, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../context/AuthContext';
@@ -18,15 +19,22 @@ import VisitedPlacesScreen from '../screens/VisitedPlaces/VisitedPlacesScreen';
 import BooksLibraryScreen from '../screens/BooksLibrary/BooksLibraryScreen';
 import ProfileScreen from '../screens/Profile/ProfileScreen';
 import MasterDataScreen from '../screens/Masters/MasterDataScreen';
+import OnboardingScreen from '../screens/Onboarding/OnboardingScreen';
 import { colors } from '../theme';
 
 const Stack = createNativeStackNavigator();
 const navTheme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: colors.bg } };
 
 export default function RootNavigator() {
-  const { token, ready } = useAuth();
+  const { token, ready, onboardingSeen } = useAuth();
   const navigationRef = useNavigationContainerRef();
   const [exitVisible, setExitVisible] = useState(false);
+
+  useEffect(() => {
+    if (ready) {
+      SplashScreen.hideAsync().catch(() => {});
+    }
+  }, [ready]);
 
   useEffect(() => {
     const onBackPress = () => {
@@ -70,9 +78,12 @@ export default function RootNavigator() {
             <Stack.Screen name="BooksLibrary" component={BooksLibraryScreen} />
             <Stack.Screen name="Profile" component={ProfileScreen} />
             <Stack.Screen name="MasterData" component={MasterDataScreen} />
+            <Stack.Screen name="Onboarding" component={OnboardingScreen} />
           </>
-        ) : (
+        ) : onboardingSeen ? (
           <Stack.Screen name="Login" component={LoginScreen} />
+        ) : (
+          <Stack.Screen name="Onboarding" component={OnboardingScreen} />
         )}
       </Stack.Navigator>
       <AlertDialog

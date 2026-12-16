@@ -193,7 +193,7 @@ export default function ProfileScreen({ navigation }) {
                 onConfirm: () => setAlertState({ visible: false }),
               })
             }
-            style={[styles.menuRow, { borderBottomWidth: 0, paddingBottom: 4 }]}
+            style={styles.menuRow}
           >
             <View style={[styles.menuIcon, { backgroundColor: 'rgba(22, 197, 216, 0.16)' }]}>
               <Ionicons name="settings-outline" size={18} color={colors.accentTeal} />
@@ -201,6 +201,20 @@ export default function ProfileScreen({ navigation }) {
             <View style={{ flex: 1 }}>
               <AppText style={styles.menuTitle}>Settings</AppText>
               <AppText variant="caption">Currency ({user?.currency || 'INR'}), preferences</AppText>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          </Pressable>
+
+          <Pressable
+            onPress={() => navigation.navigate('Onboarding')}
+            style={[styles.menuRow, { borderBottomWidth: 0, paddingBottom: 4 }]}
+          >
+            <View style={[styles.menuIcon, { backgroundColor: 'rgba(242, 185, 59, 0.16)' }]}>
+              <Ionicons name="sparkles-outline" size={18} color={colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppText style={styles.menuTitle}>App Feature Tour</AppText>
+              <AppText variant="caption">View 5-screen animated walkthrough</AppText>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </Pressable>
