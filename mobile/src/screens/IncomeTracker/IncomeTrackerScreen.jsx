@@ -30,8 +30,8 @@ import {
   updateTransaction,
   deleteTransaction,
 } from '../../services/transactionService';
-import { getCategories } from '../../services/categoryService';
-import { getPaymentModes } from '../../services/paymentModeService';
+import { getCategories, createCategory } from '../../services/categoryService';
+import { getPaymentModes, createPaymentMode } from '../../services/paymentModeService';
 import { formatCurrencyExact, formatDate } from '../../utils/format';
 import { colors, radius } from '../../theme';
 
@@ -278,6 +278,13 @@ export default function IncomeTrackerScreen({ navigation }) {
                 value={category}
                 options={categoryOptions}
                 onChange={setCategory}
+                searchable
+                addLabel="+ Add New Income Category"
+                onAddNew={async (newName) => {
+                  const created = await createCategory({ name: newName, type: 'income' });
+                  await cats.reload();
+                  setCategory(created.name);
+                }}
               />
 
               <Dropdown
@@ -285,6 +292,13 @@ export default function IncomeTrackerScreen({ navigation }) {
                 value={receivedIn}
                 options={accountOptions}
                 onChange={setReceivedIn}
+                searchable
+                addLabel="+ Add New Payment Mode"
+                onAddNew={async (newName) => {
+                  const created = await createPaymentMode({ name: newName, modeType: 'UPI / QR Code' });
+                  await modes.reload();
+                  setReceivedIn(created.name);
+                }}
               />
 
               <DatePicker

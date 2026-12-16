@@ -29,7 +29,7 @@ import {
   updateAsset,
   deleteAsset,
 } from '../../services/assetService';
-import { getAssetClasses } from '../../services/assetClassService';
+import { getAssetClasses, createAssetClass } from '../../services/assetClassService';
 import { formatCurrencyExact } from '../../utils/format';
 import { colors, radius } from '../../theme';
 
@@ -314,6 +314,12 @@ export default function AssetPortfolioScreen({ navigation }) {
                 options={assetClassOptions}
                 onChange={setAssetClass}
                 searchable
+                addLabel="+ Add New Asset Class"
+                onAddNew={async (newName) => {
+                  const created = await createAssetClass({ name: newName });
+                  await classes.reload();
+                  setAssetClass(created.name);
+                }}
               />
 
               <Input

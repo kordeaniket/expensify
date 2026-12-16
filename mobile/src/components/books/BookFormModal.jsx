@@ -11,13 +11,13 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { AppText, Input, Button, Dropdown, ColorPicker, THEME_COLORS } from '../common';
 import useFetch from '../../hooks/useFetch';
-import { getMasters } from '../../services/masterService';
+import { getMasters, createMaster } from '../../services/masterService';
 import { colors } from '../../theme';
 
 const STATUSES = ['Want to Read', 'Reading', 'Completed'];
 
 export default function BookFormModal({ visible, book, onClose, onSubmit, saving }) {
-  const { data: genreItems } = useFetch(() => getMasters({ group: 'book_genre' }), [visible]);
+  const { data: genreItems, reload: reloadGenres } = useFetch(() => getMasters({ group: 'book_genre' }), [visible]);
   const genreOptions = (genreItems || []).map((g) => g.name);
 
   const [title, setTitle] = useState('');
@@ -102,7 +102,21 @@ export default function BookFormModal({ visible, book, onClose, onSubmit, saving
             />
 
             <View style={styles.row}>
-              <Dropdown label="Genre" value={genre} options={genreOptions} onChange={setGenre} placeholder="Select genre" containerStyle={{ flex: 1 }} />
+              <Dropdown
+                label="Genre"
+                value={genre}
+                options={genreOptions}
+                onChange={setGenre}
+                placeholder="Select genre"
+                searchable
+                addLabel="+ Add Book Genre"
+                onAddNew={async (newName) => {
+                  const created = await createMaster({ group: 'book_genre', name: newName });
+                  await reloadGenres();
+                  setGenre(created.name);
+                }}
+                containerStyle={{ flex: 1 }}
+              />
               <Dropdown label="Status" value={status} options={STATUSES} onChange={setStatus} containerStyle={{ flex: 1 }} />
             </View>
 

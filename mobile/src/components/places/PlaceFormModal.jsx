@@ -12,11 +12,11 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { AppText, Input, Button, Dropdown, DatePicker } from '../common';
 import useFetch from '../../hooks/useFetch';
-import { getMasters } from '../../services/masterService';
+import { getMasters, createMaster } from '../../services/masterService';
 import { colors, radius } from '../../theme';
 
 export default function PlaceFormModal({ visible, place, onClose, onSubmit, saving }) {
-  const { data: catItems } = useFetch(() => getMasters({ group: 'place_category' }), [visible]);
+  const { data: catItems, reload: reloadCats } = useFetch(() => getMasters({ group: 'place_category' }), [visible]);
   const categoryOptions = (catItems || []).map((c) => c.name);
 
   const [name, setName] = useState('');
@@ -126,6 +126,13 @@ export default function PlaceFormModal({ visible, place, onClose, onSubmit, savi
                 options={categoryOptions}
                 onChange={setCategory}
                 placeholder="Select category"
+                searchable
+                addLabel="+ Add Place Category"
+                onAddNew={async (newName) => {
+                  const created = await createMaster({ group: 'place_category', name: newName });
+                  await reloadCats();
+                  setCategory(created.name);
+                }}
                 containerStyle={{ flex: 1 }}
               />
               <DatePicker

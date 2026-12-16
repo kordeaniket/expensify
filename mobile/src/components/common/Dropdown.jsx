@@ -1,5 +1,15 @@
 import React, { useState, useMemo } from 'react';
-import { View, Modal, Pressable, FlatList, TextInput, StyleSheet } from 'react-native';
+import {
+  View,
+  Modal,
+  Pressable,
+  FlatList,
+  TextInput,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import AppText from './AppText';
 import { colors, radius } from '../../theme';
@@ -11,10 +21,15 @@ export default function Dropdown({
   onChange,
   placeholder = 'Select an option',
   searchable = false,
+  onAddNew,
+  addLabel,
   containerStyle,
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [addingMode, setAddingMode] = useState(false);
+  const [newItemText, setNewItemText] = useState('');
+  const [addingLoading, setAddingLoading] = useState(false);
 
   const normalized = useMemo(
     () =>
@@ -32,11 +47,31 @@ export default function Dropdown({
     return normalized.filter((o) => o.label.toLowerCase().includes(q));
   }, [normalized, query]);
 
-  const handleSelect = (item) => {
-    onChange(item.value);
+  const closeSheet = () => {
     setOpen(false);
     setQuery('');
+    setAddingMode(false);
+    setNewItemText('');
   };
+
+  const handleSelect = (item) => {
+    onChange(item.value);
+    closeSheet();
+  };
+
+  const handleConfirmAdd = async () => {
+    const trimmed = newItemText.trim();
+    if (!trimmed || !onAddNew) return;
+    setAddingLoading(true);
+    try {
+      await onAddNew(trimmed);
+      closeSheet();
+    } finally {
+      setAddingLoading(false);
+    }
+  };
+
+  const addButtonLabel = addLabel || `+ Add New ${label || 'Item'}`;
 
   return (
     <View style={[styles.wrap, containerStyle]}>
@@ -63,65 +98,119 @@ export default function Dropdown({
         <Ionicons name="chevron-down" size={18} color={colors.textMuted} />
       </Pressable>
 
-      <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
-          <Pressable style={styles.sheet} onPress={() => {}}>
-            <View style={styles.sheetHeader}>
-              <AppText variant="h2">{label || 'Select'}</AppText>
-              <Pressable onPress={() => setOpen(false)}>
-                <Ionicons name="close" size={24} color={colors.textMuted} />
-              </Pressable>
-            </View>
-
-            {searchable ? (
-              <View style={styles.searchBox}>
-                <Ionicons name="search-outline" size={18} color={colors.textMuted} />
-                <TextInput
-                  value={query}
-                  onChangeText={setQuery}
-                  placeholder="Search..."
-                  placeholderTextColor={colors.textMuted}
-                  style={styles.searchInput}
-                />
+      <Modal visible={open} transparent animationType="slide" onRequestClose={closeSheet}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={{ flex: 1 }}
+        >
+          <Pressable style={styles.backdrop} onPress={closeSheet}>
+            <Pressable style={styles.sheet} onPress={() => {}}>
+              <View style={styles.sheetHeader}>
+                <AppText variant="h2">{label || 'Select'}</AppText>
+                <Pressable onPress={closeSheet}>
+                  <Ionicons name="close" size={24} color={colors.textMuted} />
+                </Pressable>
               </View>
-            ) : null}
 
-            <FlatList
-              data={filtered}
-              keyExtractor={(item, i) => `${item.value}-${i}`}
-              style={{ maxHeight: 340 }}
-              ListEmptyComponent={
-                <AppText variant="caption" style={styles.empty}>
-                  No options found
-                </AppText>
-              }
-              renderItem={({ item }) => {
-                const active = item.value === value;
-                return (
-                  <Pressable
-                    onPress={() => handleSelect(item)}
-                    style={[styles.option, active && styles.optionActive]}
-                  >
-                    <View style={styles.optionLeft}>
-                      {item.icon ? (
-                        <Ionicons
-                          name={item.icon}
-                          size={18}
-                          color={active ? colors.primary : colors.textMuted}
-                          style={{ marginRight: 10 }}
+              {searchable ? (
+                <View style={styles.searchBox}>
+                  <Ionicons name="search-outline" size={18} color={colors.textMuted} />
+                  <TextInput
+                    value={query}
+                    onChangeText={setQuery}
+                    placeholder="Search..."
+                    placeholderTextColor={colors.textMuted}
+                    style={styles.searchInput}
+                  />
+                </View>
+              ) : null}
+
+              <FlatList
+                data={filtered}
+                keyExtractor={(item, i) => `${item.value}-${i}`}
+                style={{ maxHeight: 300 }}
+                keyboardShouldPersistTaps="handled"
+                ListEmptyComponent={
+                  <AppText variant="caption" style={styles.empty}>
+                    No options found
+                  </AppText>
+                }
+                renderItem={({ item }) => {
+                  const active = item.value === value;
+                  return (
+                    <Pressable
+                      onPress={() => handleSelect(item)}
+                      style={[styles.option, active && styles.optionActive]}
+                    >
+                      <View style={styles.optionLeft}>
+                        {item.icon ? (
+                          <Ionicons
+                            name={item.icon}
+                            size={18}
+                            color={active ? colors.primary : colors.textMuted}
+                            style={{ marginRight: 10 }}
+                          />
+                        ) : null}
+                        <AppText style={[styles.optionText, active && styles.optionTextActive]}>
+                          {item.label}
+                        </AppText>
+                      </View>
+                      {active ? <Ionicons name="checkmark" size={18} color={colors.primary} /> : null}
+                    </Pressable>
+                  );
+                }}
+                ListFooterComponent={
+                  onAddNew ? (
+                    addingMode ? (
+                      <View style={styles.addBox}>
+                        <TextInput
+                          value={newItemText}
+                          onChangeText={setNewItemText}
+                          onSubmitEditing={handleConfirmAdd}
+                          placeholder={`Enter ${label ? label.toLowerCase() : 'item'} name...`}
+                          placeholderTextColor={colors.textMuted}
+                          autoFocus
+                          style={styles.addInput}
                         />
-                      ) : null}
-                      <AppText style={[styles.optionText, active && styles.optionTextActive]}>
-                        {item.label}
-                      </AppText>
-                    </View>
-                    {active ? <Ionicons name="checkmark" size={18} color={colors.primary} /> : null}
-                  </Pressable>
-                );
-              }}
-            />
+                        <Pressable
+                          onPress={() => {
+                            setAddingMode(false);
+                            setNewItemText('');
+                          }}
+                          style={styles.addCancelBtn}
+                        >
+                          <Ionicons name="close" size={18} color={colors.textMuted} />
+                        </Pressable>
+                        <Pressable
+                          onPress={handleConfirmAdd}
+                          disabled={addingLoading}
+                          style={styles.addSaveBtn}
+                        >
+                          {addingLoading ? (
+                            <ActivityIndicator size="small" color={colors.bg} />
+                          ) : (
+                            <AppText variant="caption" style={styles.addSaveText}>Add</AppText>
+                          )}
+                        </Pressable>
+                      </View>
+                    ) : (
+                      <Pressable
+                        onPress={() => {
+                          setAddingMode(true);
+                          if (query.trim()) setNewItemText(query.trim());
+                        }}
+                        style={styles.addTrigger}
+                      >
+                        <Ionicons name="add-circle-outline" size={20} color={colors.primary} />
+                        <AppText style={styles.addTriggerText}>{addButtonLabel}</AppText>
+                      </Pressable>
+                    )
+                  ) : null
+                }
+              />
+            </Pressable>
           </Pressable>
-        </Pressable>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
@@ -221,6 +310,57 @@ const styles = StyleSheet.create({
   },
   empty: {
     textAlign: 'center',
-    paddingVertical: 20,
+    paddingVertical: 18,
+  },
+  addTrigger: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 8,
+    paddingVertical: 13,
+    paddingHorizontal: 14,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: colors.primary,
+    backgroundColor: 'rgba(242, 185, 59, 0.08)',
+  },
+  addTriggerText: {
+    color: colors.primary,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  addBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 8,
+    padding: 8,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.primary,
+  },
+  addInput: {
+    flex: 1,
+    color: colors.text,
+    fontSize: 14,
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+  },
+  addCancelBtn: {
+    padding: 6,
+  },
+  addSaveBtn: {
+    backgroundColor: colors.primary,
+    borderRadius: radius.pill,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    minWidth: 52,
+    alignItems: 'center',
+  },
+  addSaveText: {
+    color: colors.bg,
+    fontWeight: '700',
   },
 });

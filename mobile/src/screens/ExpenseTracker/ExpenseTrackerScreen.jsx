@@ -30,8 +30,8 @@ import {
   updateTransaction,
   deleteTransaction,
 } from '../../services/transactionService';
-import { getCategories } from '../../services/categoryService';
-import { getPaymentModes } from '../../services/paymentModeService';
+import { getCategories, createCategory, updateCategory } from '../../services/categoryService';
+import { getPaymentModes, createPaymentMode } from '../../services/paymentModeService';
 import { formatCurrencyExact, formatDate } from '../../utils/format';
 import { colors, radius } from '../../theme';
 
@@ -358,15 +358,33 @@ export default function ExpenseTrackerScreen({ navigation }) {
                 options={categoryOptions}
                 onChange={handleCategoryChange}
                 searchable
+                addLabel="+ Add New Category"
+                onAddNew={async (newName) => {
+                  const created = await createCategory({ name: newName, type: 'expense' });
+                  await cats.reload();
+                  setCategory(created.name);
+                  setSubcategory('');
+                }}
               />
 
-              {subcategoryOptions.length > 0 ? (
+              {category ? (
                 <Dropdown
                   label="Subcategory"
                   value={subcategory}
                   options={subcategoryOptions}
                   onChange={setSubcategory}
                   placeholder="Select subcategory (optional)"
+                  searchable
+                  addLabel={`+ Add Subcategory to ${category}`}
+                  onAddNew={async (newSub) => {
+                    const found = categoryObjects.find((c) => c.name === category);
+                    if (found) {
+                      const nextSubs = Array.from(new Set([...(found.subcategories || []), newSub]));
+                      await updateCategory(found._id, { subcategories: nextSubs });
+                      await cats.reload();
+                    }
+                    setSubcategory(newSub);
+                  }}
                 />
               ) : null}
 
@@ -375,6 +393,13 @@ export default function ExpenseTrackerScreen({ navigation }) {
                 value={paymentMode}
                 options={paymentModeOptions}
                 onChange={setPaymentMode}
+                searchable
+                addLabel="+ Add New Payment Mode"
+                onAddNew={async (newName) => {
+                  const created = await createPaymentMode({ name: newName, modeType: 'UPI / QR Code' });
+                  await modes.reload();
+                  setPaymentMode(created.name);
+                }}
               />
 
               <DatePicker

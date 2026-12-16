@@ -3,13 +3,13 @@ import { Modal, View, Pressable, ScrollView, KeyboardAvoidingView, Platform, Sty
 import { Ionicons } from '@expo/vector-icons';
 import { AppText, Input, Button, Dropdown, DatePicker, ColorPicker, THEME_COLORS } from '../common';
 import useFetch from '../../hooks/useFetch';
-import { getMasters } from '../../services/masterService';
+import { getMasters, createMaster } from '../../services/masterService';
 import { colors } from '../../theme';
 
 const PRIORITIES = ['High', 'Medium', 'Low'];
 
 export default function GoalFormModal({ visible, goal, onClose, onSubmit, saving }) {
-  const { data: catItems } = useFetch(() => getMasters({ group: 'goal_category' }), [visible]);
+  const { data: catItems, reload: reloadCats } = useFetch(() => getMasters({ group: 'goal_category' }), [visible]);
   const categoryOptions = (catItems || []).map((c) => c.name);
 
   const [title, setTitle] = useState('');
@@ -83,8 +83,14 @@ export default function GoalFormModal({ visible, goal, onClose, onSubmit, saving
               value={category}
               options={categoryOptions}
               onChange={setCategory}
-              placeholder="Select category (add in Master Data)"
+              placeholder="Select category"
               searchable
+              addLabel="+ Add Goal Category"
+              onAddNew={async (newName) => {
+                const created = await createMaster({ group: 'goal_category', name: newName });
+                await reloadCats();
+                setCategory(created.name);
+              }}
             />
 
             <View style={styles.row}>

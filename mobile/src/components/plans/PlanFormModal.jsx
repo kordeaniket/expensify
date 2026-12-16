@@ -12,7 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { AppText, Input, Button, Dropdown, DatePicker, ColorPicker, THEME_COLORS } from '../common';
 import useFetch from '../../hooks/useFetch';
-import { getMasters } from '../../services/masterService';
+import { getMasters, createMaster } from '../../services/masterService';
 import { colors, radius } from '../../theme';
 
 const PRIORITIES = ['High', 'Medium', 'Low'];
@@ -22,7 +22,7 @@ const TIME_SLOTS = [
 ];
 
 export default function PlanFormModal({ visible, plan, defaultDate, onClose, onSubmit, saving }) {
-  const { data: catItems } = useFetch(() => getMasters({ group: 'plan_category' }), [visible]);
+  const { data: catItems, reload: reloadCats } = useFetch(() => getMasters({ group: 'plan_category' }), [visible]);
   const categoryOptions = (catItems || []).map((c) => c.name);
 
   const [title, setTitle] = useState('');
@@ -124,7 +124,21 @@ export default function PlanFormModal({ visible, plan, defaultDate, onClose, onS
             </View>
 
             <View style={styles.row}>
-              <Dropdown label="Category" value={category} options={categoryOptions} onChange={setCategory} placeholder="Select category" containerStyle={{ flex: 1 }} />
+              <Dropdown
+                label="Category"
+                value={category}
+                options={categoryOptions}
+                onChange={setCategory}
+                placeholder="Select category"
+                searchable
+                addLabel="+ Add Plan Category"
+                onAddNew={async (newName) => {
+                  const created = await createMaster({ group: 'plan_category', name: newName });
+                  await reloadCats();
+                  setCategory(created.name);
+                }}
+                containerStyle={{ flex: 1 }}
+              />
               <Dropdown label="Priority" value={priority} options={PRIORITIES} onChange={setPriority} containerStyle={{ flex: 1 }} />
             </View>
 
