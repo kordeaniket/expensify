@@ -1,35 +1,57 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as authService from '../services/authService';
+import { setApiToken } from '../services/api';
+import { clearFetchCache } from '../hooks/useFetch';
 
 const AuthContext = createContext();
 export const useAuth = () => useContext(AuthContext);
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(null);
-  const [user, setUser] = useState(null);
+  const [user, setUserState] = useState(null);
   const [onboardingSeen, setOnboardingSeen] = useState(false);
   const [ready, setReady] = useState(false);
 
+  const setUser = (u) => {
+    setUserState(u);
+    if (u) {
+      AsyncStorage.setItem('user', JSON.stringify(u)).catch(() => {});
+    } else {
+      AsyncStorage.removeItem('user').catch(() => {});
+    }
+  };
+
   useEffect(() => {
     (async () => {
+      let storedToken = null;
       try {
-        const [t, seen] = await Promise.all([
+        const [t, u, seen] = await Promise.all([
           AsyncStorage.getItem('token'),
+          AsyncStorage.getItem('user'),
           AsyncStorage.getItem('onboardingSeen'),
         ]);
         setOnboardingSeen(seen === 'true');
         if (t) {
+          storedToken = t;
+          setApiToken(t);
           setToken(t);
-          try {
-            const me = await authService.getMe();
-            setUser(me);
-          } catch {
-            // Token invalid or offline; keep token or let API interceptor handle
+          if (u) {
+            try {
+              setUserState(JSON.parse(u));
+            } catch {}
           }
         }
       } finally {
         setReady(true);
+      }
+
+      // Refresh user profile silently in background without blocking startup
+      if (storedToken) {
+        authService
+          .getMe()
+          .then((me) => setUser(me))
+          .catch(() => {});
       }
     })();
   }, []);
@@ -40,9 +62,13 @@ export function AuthProvider({ children }) {
   };
 
   const persist = async ({ token: t, user: u }) => {
-    await AsyncStorage.setItem('token', t);
+    setApiToken(t);
+    await Promise.all([
+      AsyncStorage.setItem('token', t),
+      u ? AsyncStorage.setItem('user', JSON.stringify(u)) : Promise.resolve(),
+    ]);
     setToken(t);
-    setUser(u);
+    setUserState(u);
   };
 
   const refreshUser = async () => {
@@ -54,9 +80,11 @@ export function AuthProvider({ children }) {
   const login = async (d) => persist(await authService.login(d));
   const register = async (d) => persist(await authService.register(d));
   const logout = async () => {
-    await AsyncStorage.removeItem('token');
+    setApiToken(null);
+    clearFetchCache();
+    await AsyncStorage.multiRemove(['token', 'user']);
     setToken(null);
-    setUser(null);
+    setUserState(null);
   };
 
   return (

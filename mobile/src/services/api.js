@@ -2,6 +2,11 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const listeners = new Set();
+let memoryToken = null;
+
+export const setApiToken = (t) => {
+  memoryToken = t || null;
+};
 
 export const onNetworkError = (fn) => {
   listeners.add(fn);
@@ -14,12 +19,15 @@ const notifyNetworkError = () => {
 
 const api = axios.create({
   baseURL: process.env.EXPO_PUBLIC_API_URL || 'https://backend-zsfx.vercel.app/api',
-  timeout: 20000,
+  timeout: 15000,
 });
 
 api.interceptors.request.use(async (config) => {
-  const token = await AsyncStorage.getItem('token');
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+  const token = memoryToken ?? (await AsyncStorage.getItem('token'));
+  if (token) {
+    memoryToken = token;
+    config.headers.Authorization = `Bearer ${token}`;
+  }
   return config;
 });
 

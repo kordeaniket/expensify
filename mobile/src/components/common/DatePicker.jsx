@@ -143,6 +143,10 @@ export default function DatePicker({
               pagingEnabled
               showsHorizontalScrollIndicator={false}
               initialScrollIndex={CENTER_INDEX}
+              initialNumToRender={1}
+              maxToRenderPerBatch={2}
+              windowSize={3}
+              removeClippedSubviews
               getItemLayout={(_, index) => ({
                 length: PAGE_WIDTH,
                 offset: PAGE_WIDTH * index,

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated } from 'react-native';
 
-export default function FadeSlideIn({ children, delay = 0, distance = 14, duration = 260, style }) {
+export default function FadeSlideIn({ children, delay = 0, distance = 8, duration = 150, style }) {
   const opacity = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(distance)).current;
 
