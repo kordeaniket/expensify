@@ -15,6 +15,7 @@ import GoalCard from '../../components/goals/GoalCard';
 import GoalFormModal from '../../components/goals/GoalFormModal';
 import ContributeModal from '../../components/goals/ContributeModal';
 import useFetch from '../../hooks/useFetch';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import {
   getSavingsGoals,
   getSavingsGoalSummary,
@@ -33,6 +34,7 @@ const STATUS_TABS = [
 ];
 
 export default function SavingsGoalsScreen({ navigation }) {
+  const listRef = useScrollToTop();
   const [statusFilter, setStatusFilter] = useState('All');
   const goals = useFetch(() => getSavingsGoals({ status: statusFilter }), [statusFilter]);
   const summary = useFetch(getSavingsGoalSummary);
@@ -205,6 +207,7 @@ export default function SavingsGoalsScreen({ navigation }) {
       />
 
       <FlatList
+        ref={listRef}
         data={goals.data || []}
         keyExtractor={(item) => item._id}
         ListHeaderComponent={listHeader}

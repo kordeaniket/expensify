@@ -24,6 +24,7 @@ import {
   ScalePressable,
 } from '../../components/common';
 import useFetch from '../../hooks/useFetch';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import {
   getAssets,
   getAssetSummary,
@@ -38,6 +39,7 @@ import { colors, radius } from '../../theme';
 const PALETTE = [colors.accentTeal, colors.primary, colors.accentPurple, colors.success, colors.accentOrange];
 
 export default function AssetPortfolioScreen({ navigation }) {
+  const listRef = useScrollToTop();
   const [filterClass, setFilterClass] = useState('All');
   const [search, setSearch] = useState('');
 
@@ -284,6 +286,7 @@ export default function AssetPortfolioScreen({ navigation }) {
       />
 
       <FlatList
+        ref={listRef}
         data={records}
         keyExtractor={(item) => item._id}
         ListHeaderComponent={listHeader}

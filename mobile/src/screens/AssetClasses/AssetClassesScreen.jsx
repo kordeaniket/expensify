@@ -22,6 +22,7 @@ import {
   Loader,
 } from '../../components/common';
 import useFetch from '../../hooks/useFetch';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import {
   getAssetClasses,
   createAssetClass,
@@ -31,6 +32,7 @@ import {
 import { colors, radius } from '../../theme';
 
 export default function AssetClassesScreen({ navigation }) {
+  const listRef = useScrollToTop();
   const { data: assetClasses, loading, reload } = useFetch(getAssetClasses);
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -118,6 +120,7 @@ export default function AssetClassesScreen({ navigation }) {
       />
 
       <FlatList
+        ref={listRef}
         data={assetClasses || []}
         keyExtractor={(item) => item._id}
         refreshing={loading}

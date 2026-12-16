@@ -24,6 +24,7 @@ import {
   Loader,
 } from '../../components/common';
 import useFetch from '../../hooks/useFetch';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import {
   getCategories,
   createCategory,
@@ -38,6 +39,7 @@ const TYPE_OPTIONS = [
 ];
 
 export default function CategoriesScreen({ navigation }) {
+  const listRef = useScrollToTop();
   const [filterType, setFilterType] = useState('expense');
   const { data: categories, loading, reload } = useFetch(() => getCategories({ type: filterType }), [filterType]);
 
@@ -182,6 +184,7 @@ export default function CategoriesScreen({ navigation }) {
       </View>
 
       <FlatList
+        ref={listRef}
         data={categories || []}
         keyExtractor={(item) => item._id}
         refreshing={loading}

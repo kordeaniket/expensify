@@ -6,6 +6,7 @@ import { Header, AppText, Input, Button, SegmentPills, AlertDialog, Loader, Fade
 import BookCard from '../../components/books/BookCard';
 import BookFormModal from '../../components/books/BookFormModal';
 import useFetch from '../../hooks/useFetch';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import {
   getBooks,
   getBookSummary,
@@ -25,6 +26,7 @@ const STATUS_TABS = [
 ];
 
 export default function BooksLibraryScreen({ navigation }) {
+  const listRef = useScrollToTop();
   const [statusFilter, setStatusFilter] = useState('All');
   const [search, setSearch] = useState('');
 
@@ -166,6 +168,7 @@ export default function BooksLibraryScreen({ navigation }) {
       />
 
       <FlatList
+        ref={listRef}
         data={books.data || []}
         keyExtractor={(item) => item._id}
         ListHeaderComponent={listHeader}

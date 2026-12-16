@@ -17,6 +17,7 @@ import {
 import PlanCard from '../../components/plans/PlanCard';
 import PlanFormModal from '../../components/plans/PlanFormModal';
 import useFetch from '../../hooks/useFetch';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import {
   getDailyPlans,
   getDailyPlanSummary,
@@ -40,6 +41,7 @@ const sameDay = (a, b) =>
   a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
 export default function DailyPlansScreen({ navigation }) {
+  const listRef = useScrollToTop();
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [statusFilter, setStatusFilter] = useState('All');
   const [search, setSearch] = useState('');
@@ -270,6 +272,7 @@ export default function DailyPlansScreen({ navigation }) {
       />
 
       <FlatList
+        ref={listRef}
         data={plans.data || []}
         keyExtractor={(item) => item._id}
         ListHeaderComponent={listHeader}

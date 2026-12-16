@@ -23,6 +23,7 @@ import {
   Loader,
 } from '../../components/common';
 import useFetch from '../../hooks/useFetch';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import { getMasters, createMaster, updateMaster, deleteMaster, seedDefaultMasters } from '../../services/masterService';
 import { colors, radius } from '../../theme';
 
@@ -34,6 +35,7 @@ const MASTER_GROUPS = [
 ];
 
 export default function MasterDataScreen({ navigation }) {
+  const listRef = useScrollToTop();
   const [group, setGroup] = useState('goal_category');
   const { data: items, loading, reload } = useFetch(() => getMasters({ group }), [group]);
 
@@ -177,6 +179,7 @@ export default function MasterDataScreen({ navigation }) {
       </View>
 
       <FlatList
+        ref={listRef}
         data={items || []}
         keyExtractor={(item) => item._id}
         refreshing={loading}

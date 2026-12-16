@@ -6,6 +6,7 @@ import { Header, AppText, Input, Button, AlertDialog, Loader, FadeSlideIn } from
 import PlaceCard from '../../components/places/PlaceCard';
 import PlaceFormModal from '../../components/places/PlaceFormModal';
 import useFetch from '../../hooks/useFetch';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import {
   getVisitedPlaces,
   getVisitedPlaceSummary,
@@ -19,6 +20,7 @@ import { formatCurrencyExact } from '../../utils/format';
 import { colors, radius } from '../../theme';
 
 export default function VisitedPlacesScreen({ navigation }) {
+  const listRef = useScrollToTop();
   const [filterKey, setFilterKey] = useState('All');
   const [search, setSearch] = useState('');
 
@@ -176,6 +178,7 @@ export default function VisitedPlacesScreen({ navigation }) {
       />
 
       <FlatList
+        ref={listRef}
         data={places.data || []}
         keyExtractor={(item) => item._id}
         ListHeaderComponent={listHeader}

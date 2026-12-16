@@ -8,6 +8,7 @@ import RingStat from '../../components/charts/RingStat';
 import BarComparisonChart from '../../components/charts/BarComparisonChart';
 import TransactionItem from '../../components/transactions/TransactionItem';
 import useFetch from '../../hooks/useFetch';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import { getDashboard } from '../../services/insightService';
 import { onDataMutated } from '../../services/api';
 import { formatCurrencyExact } from '../../utils/format';
@@ -26,6 +27,7 @@ const RING_COLORS = [colors.accentPurple, colors.accentTeal, colors.accentOrange
 const CHART_WIDTH = Dimensions.get('window').width - 64;
 
 export default function WelcomeScreen({ navigation }) {
+  const scrollRef = useScrollToTop();
   const [period, setPeriod] = useState('all');
   const { data, loading, reload } = useFetch(() => getDashboard({ period }), [period]);
 
@@ -50,6 +52,7 @@ export default function WelcomeScreen({ navigation }) {
       />
 
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={colors.primary} />}

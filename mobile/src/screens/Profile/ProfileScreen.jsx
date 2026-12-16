@@ -8,11 +8,13 @@ import { Ionicons } from '@expo/vector-icons';
 import ScreenContainer from '../../components/layout/ScreenContainer';
 import { Header, AppText, Input, Button, AlertDialog } from '../../components/common';
 import { useAuth } from '../../context/AuthContext';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import { addFamilyMember, removeFamilyMember } from '../../services/authService';
 import { exportBackup, restoreBackup } from '../../services/backupService';
 import { colors, radius } from '../../theme';
 
 export default function ProfileScreen({ navigation }) {
+  const scrollRef = useScrollToTop();
   const { user, setUser, logout } = useAuth();
   const [memberName, setMemberName] = useState('');
   const [memberMobile, setMemberMobile] = useState('');
@@ -216,7 +218,7 @@ export default function ProfileScreen({ navigation }) {
   return (
     <ScreenContainer>
       <Header title="Profile" onLeft={navigation.canGoBack() ? () => navigation.goBack() : undefined} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.profileCard}>
           <View style={styles.avatar}>
             <Ionicons name="person" size={28} color={colors.primary} />

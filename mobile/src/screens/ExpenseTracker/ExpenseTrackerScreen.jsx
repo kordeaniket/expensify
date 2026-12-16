@@ -23,6 +23,7 @@ import {
   FadeSlideIn,
 } from '../../components/common';
 import useFetch from '../../hooks/useFetch';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import {
   getTransactions,
   getExpenseSummary,
@@ -36,6 +37,7 @@ import { formatCurrencyExact, formatDate } from '../../utils/format';
 import { colors, radius } from '../../theme';
 
 export default function ExpenseTrackerScreen({ navigation }) {
+  const listRef = useScrollToTop();
   const [search, setSearch] = useState('');
   const [filterCat, setFilterCat] = useState('All');
 
@@ -255,6 +257,7 @@ export default function ExpenseTrackerScreen({ navigation }) {
       />
 
       <FlatList
+        ref={listRef}
         data={records}
         keyExtractor={(item) => item._id}
         ListHeaderComponent={listHeader}

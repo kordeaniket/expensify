@@ -23,6 +23,7 @@ import {
   FadeSlideIn,
 } from '../../components/common';
 import useFetch from '../../hooks/useFetch';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import {
   getTransactions,
   getIncomeSummary,
@@ -36,6 +37,7 @@ import { formatCurrencyExact, formatDate } from '../../utils/format';
 import { colors, radius } from '../../theme';
 
 export default function IncomeTrackerScreen({ navigation }) {
+  const listRef = useScrollToTop();
   const txns = useFetch(() => getTransactions({ type: 'income', limit: 100 }));
   const summary = useFetch(getIncomeSummary);
   const cats = useFetch(() => getCategories({ type: 'income' }));
@@ -192,6 +194,7 @@ export default function IncomeTrackerScreen({ navigation }) {
       />
 
       <FlatList
+        ref={listRef}
         data={records}
         keyExtractor={(item) => item._id}
         ListHeaderComponent={listHeader}

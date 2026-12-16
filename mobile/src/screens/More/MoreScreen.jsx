@@ -3,6 +3,7 @@ import { ScrollView, View, StyleSheet } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import ScreenContainer from '../../components/layout/ScreenContainer';
 import { Header, AppText, AlertDialog, FadeSlideIn, ScalePressable } from '../../components/common';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import { colors, radius } from '../../theme';
 
 const MENU_SECTIONS = [
@@ -30,6 +31,7 @@ const MENU_SECTIONS = [
 ];
 
 export default function MoreScreen({ navigation }) {
+  const scrollRef = useScrollToTop();
   const [alertState, setAlertState] = useState({ visible: false });
 
   const handlePress = (item) => {
@@ -50,7 +52,7 @@ export default function MoreScreen({ navigation }) {
   return (
     <ScreenContainer>
       <Header title="More" />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {MENU_SECTIONS.map((section, sIdx) => (
           <FadeSlideIn key={section.title} delay={sIdx * 60} style={styles.section}>
             <View style={styles.sectionHeader}>

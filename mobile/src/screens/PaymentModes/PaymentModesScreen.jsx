@@ -23,6 +23,7 @@ import {
   Loader,
 } from '../../components/common';
 import useFetch from '../../hooks/useFetch';
+import useScrollToTop from '../../hooks/useScrollToTop';
 import {
   getPaymentModes,
   createPaymentMode,
@@ -43,6 +44,7 @@ const MODE_TYPES = [
 const iconForType = (modeType) => MODE_TYPES.find((m) => m.label === modeType)?.icon || 'card-outline';
 
 export default function PaymentModesScreen({ navigation }) {
+  const listRef = useScrollToTop();
   const { data: modes, loading, reload } = useFetch(getPaymentModes);
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -132,6 +134,7 @@ export default function PaymentModesScreen({ navigation }) {
       />
 
       <FlatList
+        ref={listRef}
         data={modes || []}
         keyExtractor={(item) => item._id}
         refreshing={loading}
