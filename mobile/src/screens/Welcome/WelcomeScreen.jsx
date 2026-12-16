@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, ScrollView, Pressable, RefreshControl, Dimensions, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,6 +9,7 @@ import BarComparisonChart from '../../components/charts/BarComparisonChart';
 import TransactionItem from '../../components/transactions/TransactionItem';
 import useFetch from '../../hooks/useFetch';
 import { getDashboard } from '../../services/insightService';
+import { onDataMutated } from '../../services/api';
 import { formatCurrencyExact } from '../../utils/format';
 import { colors, radius } from '../../theme';
 
@@ -27,6 +28,8 @@ const CHART_WIDTH = Dimensions.get('window').width - 64;
 export default function WelcomeScreen({ navigation }) {
   const [period, setPeriod] = useState('all');
   const { data, loading, reload } = useFetch(() => getDashboard({ period }), [period]);
+
+  useEffect(() => onDataMutated(() => reload()), [reload]);
 
   const activePeriodLabel = PERIODS.find((p) => p.key === period)?.label || 'All Time';
 

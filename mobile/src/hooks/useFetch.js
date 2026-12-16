@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { onDataMutated } from '../services/api';
 
 const cache = new Map();
 
@@ -6,7 +8,11 @@ export const clearFetchCache = () => {
   cache.clear();
 };
 
-// Stale-while-revalidate data hook: shows cached data immediately and refreshes in background
+onDataMutated(() => {
+  cache.clear();
+});
+
+// Stale-while-revalidate + auto-refresh on screen focus
 export default function useFetch(fn, deps = []) {
   const key = `${fn.toString()}::${JSON.stringify(deps)}`;
   const cached = cache.get(key);
@@ -15,6 +21,7 @@ export default function useFetch(fn, deps = []) {
   const [loading, setLoading] = useState(cached === undefined);
   const [error, setError] = useState(null);
   const mounted = useRef(true);
+  const lastRunRef = useRef(0);
 
   useEffect(() => {
     mounted.current = true;
@@ -24,6 +31,7 @@ export default function useFetch(fn, deps = []) {
   }, []);
 
   const run = useCallback(async () => {
+    lastRunRef.current = Date.now();
     if (cache.get(key) === undefined) {
       setLoading(true);
     }
@@ -49,6 +57,14 @@ export default function useFetch(fn, deps = []) {
     }
     run();
   }, [run, key]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (Date.now() - lastRunRef.current > 400) {
+        run();
+      }
+    }, [run])
+  );
 
   return { data, loading, error, reload: run };
 }
