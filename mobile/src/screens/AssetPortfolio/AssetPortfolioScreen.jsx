@@ -10,6 +10,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import ScreenContainer from '../../components/layout/ScreenContainer';
 import {
   Header,
@@ -20,6 +21,7 @@ import {
   AlertDialog,
   Loader,
   FadeSlideIn,
+  ScalePressable,
 } from '../../components/common';
 import useFetch from '../../hooks/useFetch';
 import {
@@ -33,14 +35,24 @@ import { getAssetClasses, createAssetClass } from '../../services/assetClassServ
 import { formatCurrencyExact } from '../../utils/format';
 import { colors, radius } from '../../theme';
 
+const PALETTE = [colors.accentTeal, colors.primary, colors.accentPurple, colors.success, colors.accentOrange];
+
 export default function AssetPortfolioScreen({ navigation }) {
   const [filterClass, setFilterClass] = useState('All');
+  const [search, setSearch] = useState('');
 
   const assets = useFetch(() => getAssets({ assetClass: filterClass }), [filterClass]);
   const summary = useFetch(getAssetSummary);
   const classes = useFetch(getAssetClasses);
 
   const assetClassOptions = useMemo(() => (classes.data || []).map((c) => c.name), [classes.data]);
+  const classColorMap = useMemo(() => {
+    const map = {};
+    (classes.data || []).forEach((c, i) => {
+      map[c.name] = c.color || PALETTE[i % PALETTE.length];
+    });
+    return map;
+  }, [classes.data]);
 
   const [modalVisible, setModalVisible] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -147,56 +159,96 @@ export default function AssetPortfolioScreen({ navigation }) {
     });
   };
 
-  const records = assets.data || [];
+  const records = useMemo(() => {
+    const list = assets.data || [];
+    if (!search.trim()) return list;
+    const q = search.trim().toLowerCase();
+    return list.filter(
+      (item) =>
+        item.name?.toLowerCase().includes(q) ||
+        item.assetClass?.toLowerCase().includes(q) ||
+        item.description?.toLowerCase().includes(q)
+    );
+  }, [assets.data, search]);
+
   const stats = summary.data || { totalValue: 0, count: 0, topClass: null, breakdown: [] };
 
   const listHeader = (
     <View>
-      <View style={styles.heroActions}>
-        <Button
-          title="Manage Asset Classes"
-          variant="secondary"
-          icon="layers-outline"
-          onPress={() => navigation.navigate('AssetClasses')}
-          style={{ flex: 1 }}
-        />
-      </View>
-
-      <View style={styles.totalCard}>
-        <View style={styles.statTopRow}>
-          <AppText variant="caption" style={styles.statLabel}>Total Portfolio Value</AppText>
+      <LinearGradient colors={['#122B3B', '#1A1A2E']} style={styles.heroCard}>
+        <View style={styles.heroTop}>
+          <View>
+            <AppText variant="caption" style={styles.heroEyebrow}>
+              TOTAL PORTFOLIO VALUE
+            </AppText>
+            <AppText variant="h1" style={styles.totalValue}>
+              {formatCurrencyExact(stats.totalValue)}
+            </AppText>
+          </View>
           <View style={styles.countBadge}>
-            <AppText variant="caption" style={styles.countText}>{stats.count} assets</AppText>
+            <AppText variant="caption" style={styles.countText}>
+              {stats.count} {stats.count === 1 ? 'holding' : 'holdings'}
+            </AppText>
           </View>
         </View>
-        <AppText variant="h1" style={styles.totalValue}>
-          {formatCurrencyExact(stats.totalValue)}
-        </AppText>
-        {stats.topClass ? (
-          <AppText variant="caption" style={styles.topSub}>
-            Top Class: {stats.topClass.name} ({formatCurrencyExact(stats.topClass.total)})
-          </AppText>
-        ) : null}
-      </View>
+
+        <View style={styles.heroDivider} />
+
+        <View style={styles.heroFooter}>
+          <View style={{ flex: 1, marginRight: 10 }}>
+            <AppText variant="caption">Top Asset Class</AppText>
+            <AppText style={styles.topClassText} numberOfLines={1}>
+              {stats.topClass ? `${stats.topClass.name}` : 'None yet'}
+            </AppText>
+          </View>
+          <ScalePressable onPress={() => navigation.navigate('AssetClasses')} style={styles.managePill}>
+            <Ionicons name="layers-outline" size={14} color={colors.accentTeal} />
+            <AppText variant="caption" style={styles.manageText}>Asset Classes</AppText>
+          </ScalePressable>
+        </View>
+      </LinearGradient>
 
       {stats.breakdown?.length > 0 ? (
         <View style={styles.breakdownCard}>
-          <AppText variant="caption" style={styles.breakdownTitle}>Portfolio Allocation</AppText>
-          {stats.breakdown.map((b) => (
-            <View key={b.assetClass} style={styles.barRow}>
-              <View style={styles.barHeader}>
-                <AppText style={styles.barLabel} numberOfLines={1}>{b.assetClass}</AppText>
-                <AppText variant="caption" style={styles.barVal}>
-                  {formatCurrencyExact(b.total)} ({b.percent}%)
-                </AppText>
+          <View style={styles.breakdownHeader}>
+            <AppText variant="h2" style={{ fontSize: 15 }}>Portfolio Allocation</AppText>
+            <AppText variant="caption">{stats.breakdown.length} classes</AppText>
+          </View>
+          {stats.breakdown.map((b, idx) => {
+            const barColor = classColorMap[b.assetClass] || PALETTE[idx % PALETTE.length];
+            return (
+              <View key={b.assetClass} style={styles.barRow}>
+                <View style={styles.barHeader}>
+                  <View style={styles.barTitleWrap}>
+                    <View style={[styles.barDot, { backgroundColor: barColor }]} />
+                    <AppText style={styles.barLabel} numberOfLines={1}>{b.assetClass}</AppText>
+                  </View>
+                  <AppText variant="caption" style={styles.barVal}>
+                    {formatCurrencyExact(b.total)} ({b.percent}%)
+                  </AppText>
+                </View>
+                <View style={styles.barTrack}>
+                  <View
+                    style={[
+                      styles.barFill,
+                      { width: `${Math.max(b.percent, 3)}%`, backgroundColor: barColor },
+                    ]}
+                  />
+                </View>
               </View>
-              <View style={styles.barTrack}>
-                <View style={[styles.barFill, { width: `${Math.max(b.percent, 3)}%` }]} />
-              </View>
-            </View>
-          ))}
+            );
+          })}
         </View>
       ) : null}
+
+      <Input
+        value={search}
+        onChangeText={setSearch}
+        placeholder="Search banks, funds, account refs..."
+        leftIcon="search-outline"
+        rightIcon={search ? 'close-circle' : undefined}
+        onRightPress={() => setSearch('')}
+      />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll}>
         {['All', ...assetClassOptions].map((cls) => {
@@ -216,7 +268,7 @@ export default function AssetPortfolioScreen({ navigation }) {
       </ScrollView>
 
       <View style={styles.logHeader}>
-        <AppText variant="h2">Assets</AppText>
+        <AppText variant="h2">Holdings</AppText>
         <AppText variant="caption">{records.length} items</AppText>
       </View>
     </View>
@@ -249,42 +301,51 @@ export default function AssetPortfolioScreen({ navigation }) {
             </View>
           )
         }
-        renderItem={({ item, index }) => (
-          <FadeSlideIn delay={Math.min(index, 8) * 40}>
-            <View style={styles.assetCard}>
-            <View style={styles.assetTop}>
-              <View style={styles.snWrap}>
-                <View style={styles.snBadge}>
-                  <AppText variant="caption" style={styles.snText}>#{index + 1}</AppText>
+        renderItem={({ item, index }) => {
+          const accent = classColorMap[item.assetClass] || PALETTE[index % PALETTE.length];
+          const sharePct =
+            stats.totalValue > 0 ? ((item.currentValue / stats.totalValue) * 100).toFixed(1) : '0.0';
+
+          return (
+            <FadeSlideIn delay={Math.min(index, 8) * 40}>
+              <View style={[styles.assetCard, { borderLeftColor: accent }]}>
+                <View style={styles.assetTop}>
+                  <View style={styles.snWrap}>
+                    <View style={[styles.assetIconBadge, { backgroundColor: `${accent}20` }]}>
+                      <Ionicons name="briefcase-outline" size={18} color={accent} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <AppText style={styles.assetName} numberOfLines={1}>{item.name}</AppText>
+                      <AppText variant="caption" style={{ color: accent, fontWeight: '600' }} numberOfLines={1}>
+                        {item.assetClass}
+                      </AppText>
+                    </View>
+                  </View>
+                  <View style={{ alignItems: 'flex-end' }}>
+                    <AppText style={[styles.valueText, { color: accent }]}>
+                      {formatCurrencyExact(item.currentValue)}
+                    </AppText>
+                    <AppText variant="caption">{sharePct}% share</AppText>
+                  </View>
                 </View>
-                <AppText style={styles.assetName} numberOfLines={1}>{item.name}</AppText>
-              </View>
-              <AppText style={styles.valueText}>{formatCurrencyExact(item.currentValue)}</AppText>
-            </View>
 
-            <View style={styles.metaRow}>
-              <View style={styles.pill}>
-                <Ionicons name="layers-outline" size={12} color={colors.accentTeal} />
-                <AppText variant="caption" style={styles.pillText}>{item.assetClass}</AppText>
+                <View style={styles.assetBottom}>
+                  <AppText variant="caption" style={styles.descText} numberOfLines={2}>
+                    {item.description || 'No account reference'}
+                  </AppText>
+                  <View style={styles.actions}>
+                    <Pressable onPress={() => openEdit(item)} style={styles.actionBtn}>
+                      <Ionicons name="create-outline" size={18} color={colors.textMuted} />
+                    </Pressable>
+                    <Pressable onPress={() => handleDelete(item)} style={styles.actionBtn}>
+                      <Ionicons name="trash-outline" size={18} color={colors.danger} />
+                    </Pressable>
+                  </View>
+                </View>
               </View>
-            </View>
-
-            <View style={styles.assetBottom}>
-              <AppText variant="caption" style={styles.descText} numberOfLines={2}>
-                {item.description || 'No account reference'}
-              </AppText>
-              <View style={styles.actions}>
-                <Pressable onPress={() => openEdit(item)} style={styles.actionBtn}>
-                  <Ionicons name="create-outline" size={18} color={colors.textMuted} />
-                </Pressable>
-                <Pressable onPress={() => handleDelete(item)} style={styles.actionBtn}>
-                  <Ionicons name="trash-outline" size={18} color={colors.danger} />
-                </Pressable>
-              </View>
-            </View>
-            </View>
-          </FadeSlideIn>
-        )}
+            </FadeSlideIn>
+          );
+        }}
       />
 
       <Modal visible={modalVisible} animationType="slide" transparent onRequestClose={() => setModalVisible(false)}>
@@ -364,45 +425,67 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 32,
   },
-  heroActions: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 14,
-  },
-  totalCard: {
-    backgroundColor: colors.surface,
+  heroCard: {
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: 16,
-    marginBottom: 12,
+    borderRadius: radius.lg,
+    padding: 18,
+    marginBottom: 14,
   },
-  statTopRow: {
+  heroTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 6,
+    alignItems: 'flex-start',
   },
-  statLabel: {
-    color: colors.textMuted,
-    fontWeight: '600',
+  heroEyebrow: {
+    color: colors.accentTeal,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    marginBottom: 4,
   },
   countBadge: {
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: 'rgba(22, 197, 216, 0.16)',
     borderRadius: radius.pill,
     paddingHorizontal: 10,
-    paddingVertical: 3,
+    paddingVertical: 4,
   },
   countText: {
-    color: colors.primary,
-    fontWeight: '600',
+    color: colors.accentTeal,
+    fontWeight: '700',
   },
   totalValue: {
-    color: colors.accentTeal,
+    color: '#FFFFFF',
     fontSize: 28,
   },
-  topSub: {
-    marginTop: 6,
+  heroDivider: {
+    height: 1,
+    backgroundColor: colors.border,
+    marginVertical: 14,
+  },
+  heroFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  topClassText: {
+    fontSize: 13,
+    fontWeight: '700',
+    marginTop: 2,
+  },
+  managePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  manageText: {
+    color: colors.text,
+    fontWeight: '600',
   },
   breakdownCard: {
     backgroundColor: colors.surface,
@@ -412,10 +495,11 @@ const styles = StyleSheet.create({
     padding: 14,
     marginBottom: 14,
   },
-  breakdownTitle: {
-    color: colors.textMuted,
-    fontWeight: '700',
-    marginBottom: 10,
+  breakdownHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
   },
   barRow: {
     marginBottom: 10,
@@ -423,13 +507,25 @@ const styles = StyleSheet.create({
   barHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 4,
+    alignItems: 'center',
+    marginBottom: 5,
+  },
+  barTitleWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    marginRight: 8,
+  },
+  barDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginRight: 7,
   },
   barLabel: {
     fontSize: 13,
     fontWeight: '600',
     flex: 1,
-    marginRight: 8,
   },
   barVal: {
     color: colors.textMuted,
@@ -488,6 +584,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
+    borderLeftWidth: 4,
     borderRadius: radius.md,
     padding: 14,
     marginBottom: 10,
@@ -496,29 +593,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 10,
   },
   snWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
     flex: 1,
     marginRight: 8,
   },
-  snBadge: {
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: 6,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-  },
-  snText: {
-    color: colors.primary,
-    fontWeight: '700',
+  assetIconBadge: {
+    width: 38,
+    height: 38,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   assetName: {
     fontSize: 15,
-    fontWeight: '600',
-    flex: 1,
+    fontWeight: '700',
   },
   valueText: {
     color: colors.accentTeal,
