@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from 'react';
-import { View, Modal, Pressable, StyleSheet } from 'react-native';
+import React, { useState, useMemo, useRef } from 'react';
+import { View, Modal, Pressable, FlatList, Dimensions, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import AppText from './AppText';
 import Button from './Button';
 import { colors, radius } from '../../theme';
@@ -11,10 +12,27 @@ const MONTHS = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
+const CARD_WIDTH = Math.min(Dimensions.get('window').width - 40, 360);
+const PAGE_WIDTH = CARD_WIDTH - 36;
+const CELL_SIZE = Math.floor(PAGE_WIDTH / 7);
+const GRID_HEIGHT = CELL_SIZE * 6;
+const MONTH_RANGE = 60; // +/- 5 years swipe window
+const CENTER_INDEX = MONTH_RANGE;
+
 const formatDisplay = (dateObj) => {
   const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
   const dd = String(dateObj.getDate()).padStart(2, '0');
   return `${mm}/${dd}/${dateObj.getFullYear()}`;
+};
+
+const buildMonthCells = (year, month) => {
+  const firstDay = new Date(year, month, 1).getDay();
+  const totalDays = new Date(year, month + 1, 0).getDate();
+  const cells = [];
+  for (let i = 0; i < firstDay; i += 1) cells.push(null);
+  for (let d = 1; d <= totalDays; d += 1) cells.push(d);
+  while (cells.length < 42) cells.push(null); // fixed 6 rows = 42 cells
+  return cells;
 };
 
 export default function DatePicker({
@@ -31,52 +49,48 @@ export default function DatePicker({
   }, [value]);
 
   const [open, setOpen] = useState(false);
-  const [viewYear, setViewYear] = useState(selected.getFullYear());
-  const [viewMonth, setViewMonth] = useState(selected.getMonth());
+  const [anchorDate, setAnchorDate] = useState(selected);
+  const [activeIndex, setActiveIndex] = useState(CENTER_INDEX);
+  const listRef = useRef(null);
+
+  const monthPages = useMemo(() => {
+    const baseYear = anchorDate.getFullYear();
+    const baseMonth = anchorDate.getMonth();
+    const pages = [];
+    for (let offset = -MONTH_RANGE; offset <= MONTH_RANGE; offset += 1) {
+      const dt = new Date(baseYear, baseMonth + offset, 1);
+      pages.push({
+        key: `${dt.getFullYear()}-${dt.getMonth()}`,
+        year: dt.getFullYear(),
+        month: dt.getMonth(),
+        cells: buildMonthCells(dt.getFullYear(), dt.getMonth()),
+      });
+    }
+    return pages;
+  }, [anchorDate]);
 
   const openModal = () => {
-    setViewYear(selected.getFullYear());
-    setViewMonth(selected.getMonth());
+    setAnchorDate(selected);
+    setActiveIndex(CENTER_INDEX);
     setOpen(true);
   };
 
-  const prevMonth = () => {
-    if (viewMonth === 0) {
-      setViewMonth(11);
-      setViewYear((y) => y - 1);
-    } else {
-      setViewMonth((m) => m - 1);
-    }
+  const scrollToOffsetIndex = (idx) => {
+    const clamped = Math.max(0, Math.min(monthPages.length - 1, idx));
+    setActiveIndex(clamped);
+    listRef.current?.scrollToIndex({ index: clamped, animated: true });
   };
-
-  const nextMonth = () => {
-    if (viewMonth === 11) {
-      setViewMonth(0);
-      setViewYear((y) => y + 1);
-    } else {
-      setViewMonth((m) => m + 1);
-    }
-  };
-
-  const days = useMemo(() => {
-    const firstDay = new Date(viewYear, viewMonth, 1).getDay();
-    const totalDays = new Date(viewYear, viewMonth + 1, 0).getDate();
-    const cells = [];
-    for (let i = 0; i < firstDay; i += 1) cells.push(null);
-    for (let d = 1; d <= totalDays; d += 1) cells.push(d);
-    return cells;
-  }, [viewYear, viewMonth]);
 
   const today = new Date();
-  const pickDay = (day) => {
-    const picked = new Date(viewYear, viewMonth, day);
-    onChange(picked);
+  const activePage = monthPages[activeIndex] || monthPages[CENTER_INDEX];
+
+  const pickDay = (year, month, day) => {
+    onChange(new Date(year, month, day));
     setOpen(false);
   };
 
   const pickToday = () => {
-    const now = new Date();
-    onChange(now);
+    onChange(new Date());
     setOpen(false);
   };
 
@@ -99,13 +113,16 @@ export default function DatePicker({
         <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
           <Pressable style={styles.card} onPress={() => {}}>
             <View style={styles.header}>
-              <Pressable onPress={prevMonth} style={styles.navBtn}>
+              <Pressable onPress={() => scrollToOffsetIndex(activeIndex - 1)} style={styles.navBtn}>
                 <Ionicons name="chevron-back" size={20} color={colors.text} />
               </Pressable>
-              <AppText variant="h2" style={styles.monthTitle}>
-                {MONTHS[viewMonth]} {viewYear}
-              </AppText>
-              <Pressable onPress={nextMonth} style={styles.navBtn}>
+              <View style={styles.headerCenter}>
+                <AppText variant="h2" style={styles.monthTitle}>
+                  {MONTHS[activePage.month]} {activePage.year}
+                </AppText>
+                <AppText variant="caption" style={styles.swipeHint}>Swipe left or right</AppText>
+              </View>
+              <Pressable onPress={() => scrollToOffsetIndex(activeIndex + 1)} style={styles.navBtn}>
                 <Ionicons name="chevron-forward" size={20} color={colors.text} />
               </Pressable>
             </View>
@@ -118,35 +135,64 @@ export default function DatePicker({
               ))}
             </View>
 
-            <View style={styles.grid}>
-              {days.map((day, idx) => {
-                if (!day) return <View key={`e-${idx}`} style={styles.dayCell} />;
-                const isSelected =
-                  day === selected.getDate() &&
-                  viewMonth === selected.getMonth() &&
-                  viewYear === selected.getFullYear();
-                const isToday =
-                  day === today.getDate() &&
-                  viewMonth === today.getMonth() &&
-                  viewYear === today.getFullYear();
-
-                return (
-                  <Pressable
-                    key={`d-${day}`}
-                    onPress={() => pickDay(day)}
-                    style={[
-                      styles.dayCell,
-                      isToday && !isSelected && styles.todayCell,
-                      isSelected && styles.selectedCell,
-                    ]}
-                  >
-                    <AppText style={[styles.dayText, isSelected && styles.selectedText]}>
-                      {day}
-                    </AppText>
-                  </Pressable>
-                );
+            <FlatList
+              ref={listRef}
+              data={monthPages}
+              keyExtractor={(item) => item.key}
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              initialScrollIndex={CENTER_INDEX}
+              getItemLayout={(_, index) => ({
+                length: PAGE_WIDTH,
+                offset: PAGE_WIDTH * index,
+                index,
               })}
-            </View>
+              onMomentumScrollEnd={(e) => {
+                const idx = Math.round(e.nativeEvent.contentOffset.x / PAGE_WIDTH);
+                if (idx >= 0 && idx < monthPages.length) {
+                  setActiveIndex(idx);
+                }
+              }}
+              style={{ width: PAGE_WIDTH, height: GRID_HEIGHT }}
+              renderItem={({ item: page }) => (
+                <View style={[styles.grid, { width: PAGE_WIDTH, height: GRID_HEIGHT }]}>
+                  {page.cells.map((day, idx) => {
+                    if (!day) {
+                      return <View key={`e-${idx}`} style={styles.dayCell} />;
+                    }
+                    const isSelected =
+                      day === selected.getDate() &&
+                      page.month === selected.getMonth() &&
+                      page.year === selected.getFullYear();
+                    const isToday =
+                      day === today.getDate() &&
+                      page.month === today.getMonth() &&
+                      page.year === today.getFullYear();
+
+                    return (
+                      <Pressable
+                        key={`d-${day}`}
+                        onPress={() => pickDay(page.year, page.month, day)}
+                        style={styles.dayCell}
+                      >
+                        {isSelected ? (
+                          <LinearGradient colors={colors.fabGradient} style={styles.selectedCircle}>
+                            <AppText style={styles.selectedText}>{day}</AppText>
+                          </LinearGradient>
+                        ) : (
+                          <View style={[styles.dayInner, isToday && styles.todayCell]}>
+                            <AppText style={[styles.dayText, isToday && { color: colors.primary }]}>
+                              {day}
+                            </AppText>
+                          </View>
+                        )}
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              )}
+            />
 
             <View style={styles.footer}>
               <Button title="Today" variant="ghost" size="sm" onPress={pickToday} />
@@ -185,14 +231,13 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(8, 8, 18, 0.75)',
+    backgroundColor: 'rgba(8, 8, 18, 0.78)',
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 20,
   },
   card: {
-    width: '100%',
-    maxWidth: 360,
+    width: CARD_WIDTH,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
@@ -203,7 +248,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 14,
+    marginBottom: 12,
+  },
+  headerCenter: {
+    alignItems: 'center',
   },
   navBtn: {
     width: 34,
@@ -216,12 +264,17 @@ const styles = StyleSheet.create({
   monthTitle: {
     fontSize: 16,
   },
+  swipeHint: {
+    fontSize: 10,
+    marginTop: 2,
+  },
   weekRow: {
     flexDirection: 'row',
+    width: PAGE_WIDTH,
     marginBottom: 6,
   },
   weekCell: {
-    width: '14.28%',
+    width: CELL_SIZE,
     textAlign: 'center',
     fontWeight: '700',
   },
@@ -230,31 +283,42 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   dayCell: {
-    width: '14.28%',
-    aspectRatio: 1,
+    width: CELL_SIZE,
+    height: CELL_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 20,
+  },
+  dayInner: {
+    width: CELL_SIZE - 6,
+    height: CELL_SIZE - 6,
+    borderRadius: (CELL_SIZE - 6) / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   todayCell: {
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.primary,
   },
-  selectedCell: {
-    backgroundColor: colors.primary,
+  selectedCircle: {
+    width: CELL_SIZE - 6,
+    height: CELL_SIZE - 6,
+    borderRadius: (CELL_SIZE - 6) / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   dayText: {
     fontSize: 13,
     fontWeight: '500',
   },
   selectedText: {
-    color: colors.bg,
+    color: '#FFFFFF',
+    fontSize: 13,
     fontWeight: '700',
   },
   footer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 14,
+    marginTop: 10,
   },
 });

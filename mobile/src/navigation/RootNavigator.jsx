@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { NavigationContainer, DarkTheme, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../context/AuthContext';
+import { onNetworkError } from '../services/api';
 import AlertDialog from '../components/common/AlertDialog';
 import TabNavigator from './TabNavigator';
 import LoginScreen from '../screens/Auth/LoginScreen';
@@ -29,6 +30,9 @@ export default function RootNavigator() {
   const { token, ready, onboardingSeen } = useAuth();
   const navigationRef = useNavigationContainerRef();
   const [exitVisible, setExitVisible] = useState(false);
+  const [offlineVisible, setOfflineVisible] = useState(false);
+
+  useEffect(() => onNetworkError(() => setOfflineVisible(true)), []);
 
   useEffect(() => {
     if (ready) {
@@ -98,6 +102,15 @@ export default function RootNavigator() {
           setExitVisible(false);
           BackHandler.exitApp();
         }}
+      />
+      <AlertDialog
+        visible={offlineVisible}
+        type="warning"
+        icon="cloud-offline-outline"
+        title="No Internet Connection"
+        message="You are currently offline. Please turn on Wi-Fi or mobile data to access your data."
+        confirmText="OK"
+        onConfirm={() => setOfflineVisible(false)}
       />
     </NavigationContainer>
   );
