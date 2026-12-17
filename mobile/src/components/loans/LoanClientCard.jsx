@@ -17,6 +17,10 @@ export default function LoanClientCard({
   const isSettled = client.status === 'Settled';
   const accent = isSettled ? colors.success : colors.primary;
   const rateSuffix = client.rateType === 'yearly' ? '/ yr' : '/ mo';
+  const repaidPct =
+    client.totalPrincipalGiven > 0
+      ? Math.min(100, Math.round((client.totalPrincipalReturned / client.totalPrincipalGiven) * 100))
+      : 0;
 
   return (
     <View style={[styles.card, { borderLeftColor: accent }]}>
@@ -80,6 +84,13 @@ export default function LoanClientCard({
             {formatCurrencyExact(client.pendingInterest)}
           </AppText>
         </View>
+      </View>
+
+      <View style={styles.progressRow}>
+        <View style={styles.progressTrack}>
+          <View style={[styles.progressFill, { width: `${Math.max(repaidPct, 2)}%`, backgroundColor: accent }]} />
+        </View>
+        <AppText variant="caption" style={styles.progressLabel}>{repaidPct}% repaid</AppText>
       </View>
 
       <View style={styles.quickActions}>
@@ -202,6 +213,27 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     marginTop: 2,
   },
+  progressRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 8,
+  },
+  progressTrack: {
+    flex: 1,
+    height: 4,
+    backgroundColor: colors.surfaceAlt,
+    borderRadius: 2,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: 2,
+  },
+  progressLabel: {
+    fontSize: 10,
+    fontWeight: '600',
+  },
   quickActions: {
     flexDirection: 'row',
     gap: 6,
@@ -211,17 +243,15 @@ const styles = StyleSheet.create({
   },
   quickBtn: {
     flex: 1,
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
     borderWidth: 1,
-    borderRadius: radius.pill,
-    paddingVertical: 6,
-    paddingHorizontal: 3,
+    borderRadius: 10,
+    paddingVertical: 7,
+    paddingHorizontal: 4,
   },
   quickText: {
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: '700',
   },
 });
