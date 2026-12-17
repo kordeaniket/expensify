@@ -4,6 +4,7 @@ import {
   View,
   Pressable,
   ScrollView,
+  Switch,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
@@ -44,6 +45,7 @@ export default function LoanLedgerModal({
   const [paymentMode, setPaymentMode] = useState('');
   const [date, setDate] = useState(new Date());
   const [note, setNote] = useState('');
+  const [recordTransaction, setRecordTransaction] = useState(true);
   const [amountError, setAmountError] = useState('');
   const [deleteTargetId, setDeleteTargetId] = useState(null);
 
@@ -55,6 +57,7 @@ export default function LoanLedgerModal({
       setPaymentMode(modeOptions[0] || '');
       setDate(new Date());
       setNote('');
+      setRecordTransaction(true);
       setDeleteTargetId(null);
     }
   }, [visible]); // eslint-disable-line
@@ -64,6 +67,36 @@ export default function LoanLedgerModal({
       setPaymentMode(modeOptions[0]);
     }
   }, [modeOptions, paymentMode]);
+
+  const quickPresets = useMemo(() => {
+    if (!client) return [];
+    if (entryType === 'principal_received' && client.pendingPrincipal > 0) {
+      const half = Math.round(client.pendingPrincipal / 2);
+      const quarter = Math.round(client.pendingPrincipal / 4);
+      return [
+        { label: `25% (₹${quarter.toLocaleString('en-IN')})`, value: quarter },
+        { label: `50% Half (₹${half.toLocaleString('en-IN')})`, value: half },
+        { label: `Full (₹${client.pendingPrincipal.toLocaleString('en-IN')})`, value: client.pendingPrincipal },
+      ];
+    }
+    if (entryType === 'interest_received') {
+      const arr = [];
+      if (client.monthlyInterestAmount > 0) {
+        arr.push({
+          label: `1 Month (₹${client.monthlyInterestAmount.toLocaleString('en-IN')})`,
+          value: client.monthlyInterestAmount,
+        });
+      }
+      if (client.pendingInterest > 0 && client.pendingInterest !== client.monthlyInterestAmount) {
+        arr.push({
+          label: `Pending (₹${client.pendingInterest.toLocaleString('en-IN')})`,
+          value: client.pendingInterest,
+        });
+      }
+      return arr;
+    }
+    return [];
+  }, [entryType, client]);
 
   if (!client) return null;
 
@@ -80,6 +113,7 @@ export default function LoanLedgerModal({
       paymentMode: paymentMode || 'Cash',
       date: date instanceof Date ? date.toISOString() : date,
       note: note.trim(),
+      recordTransaction,
     });
     if (ok) {
       setAmount('');
@@ -121,6 +155,23 @@ export default function LoanLedgerModal({
                 <SegmentPills options={ENTRY_TYPES} active={entryType} onChange={setEntryType} />
               </View>
 
+              {quickPresets.length > 0 ? (
+                <View style={styles.presetRow}>
+                  {quickPresets.map((p) => (
+                    <Pressable
+                      key={p.label}
+                      onPress={() => {
+                        setAmount(String(p.value));
+                        if (amountError) setAmountError('');
+                      }}
+                      style={styles.presetChip}
+                    >
+                      <AppText variant="caption" style={styles.presetText}>{p.label}</AppText>
+                    </Pressable>
+                  ))}
+                </View>
+              ) : null}
+
               <View style={styles.row}>
                 <Input
                   label="Amount (INR) *"
@@ -161,8 +212,25 @@ export default function LoanLedgerModal({
                 label="Note (Optional)"
                 value={note}
                 onChangeText={setNote}
-                placeholder="E.g. December interest received"
+                placeholder="E.g. Half principal returned / Interest received"
               />
+
+              <View style={styles.syncRow}>
+                <View style={{ flex: 1, marginRight: 10 }}>
+                  <AppText style={styles.syncTitle}>Add to Transactions</AppText>
+                  <AppText variant="caption">
+                    {entryType === 'principal_given'
+                      ? 'Logs as Expense in your main transactions'
+                      : 'Logs as Income in your main transactions'}
+                  </AppText>
+                </View>
+                <Switch
+                  value={recordTransaction}
+                  onValueChange={setRecordTransaction}
+                  trackColor={{ false: colors.border, true: colors.primary }}
+                  thumbColor="#FFFFFF"
+                />
+              </View>
 
               <Button
                 title="Save Entry"
@@ -283,6 +351,38 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     gap: 10,
+  },
+  presetRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 12,
+  },
+  presetChip: {
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+  },
+  presetText: {
+    color: colors.primary,
+    fontWeight: '700',
+  },
+  syncRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.surfaceAlt,
+    borderRadius: radius.md,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 14,
+  },
+  syncTitle: {
+    fontSize: 13.5,
+    fontWeight: '600',
   },
   ledgerRow: {
     flexDirection: 'row',

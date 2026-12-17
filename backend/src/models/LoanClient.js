@@ -11,6 +11,7 @@ const ledgerEntrySchema = new mongoose.Schema(
     date: { type: Date, default: Date.now },
     paymentMode: { type: String, default: 'Cash', trim: true },
     note: { type: String, default: '', trim: true },
+    transactionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Transaction' },
   },
   { _id: true }
 );

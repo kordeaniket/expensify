@@ -1,4 +1,5 @@
 import LoanClient from '../models/LoanClient.js';
+import Transaction from '../models/Transaction.js';
 import asyncHandler from '../utils/asyncHandler.js';
 
 const computeMetrics = (doc) => {
@@ -191,12 +192,44 @@ export const addLedgerEntry = asyncHandler(async (req, res) => {
   const doc = await LoanClient.findOne({ _id: req.params.id, user: req.userId });
   if (!doc) return res.status(404).json({ message: 'Client not found' });
 
+  let transactionId;
+  if (req.body.recordTransaction) {
+    const isGiven = entryType === 'principal_given';
+    const txnType = isGiven ? 'expense' : 'income';
+    const txnCategory =
+      entryType === 'interest_received'
+        ? 'Interest Income'
+        : entryType === 'principal_received'
+          ? 'Loan Repayment'
+          : 'Loan Given';
+    const txnTitle =
+      entryType === 'interest_received'
+        ? `Interest from ${doc.clientName}`
+        : entryType === 'principal_received'
+          ? `Repayment from ${doc.clientName}`
+          : `Loan to ${doc.clientName}`;
+
+    const createdTxn = await Transaction.create({
+      user: req.userId,
+      title: txnTitle,
+      amount,
+      type: txnType,
+      category: txnCategory,
+      paymentMode: req.body.paymentMode || 'Cash',
+      receivedIn: req.body.paymentMode || 'Cash',
+      date: req.body.date || new Date(),
+      note: req.body.note?.trim() || '',
+    });
+    transactionId = createdTxn._id;
+  }
+
   doc.ledger.unshift({
     entryType,
     amount,
     date: req.body.date || new Date(),
     paymentMode: req.body.paymentMode || 'Cash',
     note: req.body.note?.trim() || '',
+    transactionId,
   });
 
   const metrics = computeMetrics(doc.toObject());
@@ -211,6 +244,11 @@ export const addLedgerEntry = asyncHandler(async (req, res) => {
 export const removeLedgerEntry = asyncHandler(async (req, res) => {
   const doc = await LoanClient.findOne({ _id: req.params.id, user: req.userId });
   if (!doc) return res.status(404).json({ message: 'Client not found' });
+
+  const target = doc.ledger.find((e) => String(e._id) === req.params.entryId);
+  if (target?.transactionId) {
+    await Transaction.deleteOne({ _id: target.transactionId, user: req.userId });
+  }
 
   doc.ledger = doc.ledger.filter((e) => String(e._id) !== req.params.entryId);
   const metrics = computeMetrics(doc.toObject());
