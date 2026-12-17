@@ -8,6 +8,7 @@ import DailyPlan from '../models/DailyPlan.js';
 import VisitedPlace from '../models/VisitedPlace.js';
 import Book from '../models/Book.js';
 import MasterOption from '../models/MasterOption.js';
+import LoanClient from '../models/LoanClient.js';
 import asyncHandler from '../utils/asyncHandler.js';
 
 const stripIds = (items = [], userId) =>
@@ -26,6 +27,7 @@ export const exportBackup = asyncHandler(async (req, res) => {
     visitedPlaces,
     books,
     masters,
+    loanClients,
   ] = await Promise.all([
     Transaction.find({ user: userId }).lean(),
     Category.find({ user: userId }).lean(),
@@ -37,6 +39,7 @@ export const exportBackup = asyncHandler(async (req, res) => {
     VisitedPlace.find({ user: userId }).lean(),
     Book.find({ user: userId }).lean(),
     MasterOption.find({ user: userId }).lean(),
+    LoanClient.find({ user: userId }).lean(),
   ]);
 
   const data = {
@@ -50,6 +53,7 @@ export const exportBackup = asyncHandler(async (req, res) => {
     visitedPlaces,
     books,
     masters,
+    loanClients,
   };
 
   const totalRecords = Object.values(data).reduce((sum, arr) => sum + arr.length, 0);
@@ -81,6 +85,7 @@ export const restoreBackup = asyncHandler(async (req, res) => {
     [VisitedPlace, data.visitedPlaces],
     [Book, data.books],
     [MasterOption, data.masters],
+    [LoanClient, data.loanClients],
   ];
 
   let restoredCount = 0;

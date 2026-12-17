@@ -21,6 +21,7 @@ import BooksLibraryScreen from '../screens/BooksLibrary/BooksLibraryScreen';
 import ProfileScreen from '../screens/Profile/ProfileScreen';
 import MasterDataScreen from '../screens/Masters/MasterDataScreen';
 import OnboardingScreen from '../screens/Onboarding/OnboardingScreen';
+import InterestLedgerScreen from '../screens/InterestLedger/InterestLedgerScreen';
 import { colors } from '../theme';
 
 const Stack = createNativeStackNavigator();
@@ -83,6 +84,7 @@ export default function RootNavigator() {
             <Stack.Screen name="Profile" component={ProfileScreen} />
             <Stack.Screen name="MasterData" component={MasterDataScreen} />
             <Stack.Screen name="Onboarding" component={OnboardingScreen} />
+            <Stack.Screen name="InterestLedger" component={InterestLedgerScreen} />
           </>
         ) : onboardingSeen ? (
           <Stack.Screen name="Login" component={LoginScreen} />

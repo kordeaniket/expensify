@@ -12,6 +12,7 @@ const MENU_SECTIONS = [
     items: [
       { key: 'income-tracker', label: 'Income Tracker', icon: 'piggy-bank-outline', family: 'mci', color: colors.success, route: 'IncomeTracker' },
       { key: 'expense-tracker', label: 'Expense Tracker', icon: 'trending-up-outline', color: colors.danger, route: 'ExpenseTracker' },
+      { key: 'interest-ledger', label: 'Interest Ledger', icon: 'cash-outline', color: colors.primary, route: 'InterestLedger' },
       { key: 'asset-portfolio', label: 'Asset Portfolio', icon: 'briefcase-outline', color: colors.accentTeal, route: 'AssetPortfolio' },
       { key: 'savings-goals', label: 'Savings Goals', icon: 'disc-outline', color: colors.primary, route: 'SavingsGoals' },
       { key: 'daily-plans', label: 'Daily Plans', icon: 'checkbox-outline', color: colors.accentPurple, route: 'DailyPlans' },

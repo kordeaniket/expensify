@@ -1,0 +1,350 @@
+import React, { useState } from 'react';
+import { View, FlatList, StyleSheet } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
+import ScreenContainer from '../../components/layout/ScreenContainer';
+import {
+  Header,
+  AppText,
+  Input,
+  SegmentPills,
+  AlertDialog,
+  Loader,
+  FadeSlideIn,
+} from '../../components/common';
+import LoanClientCard from '../../components/loans/LoanClientCard';
+import LoanClientFormModal from '../../components/loans/LoanClientFormModal';
+import LoanLedgerModal from '../../components/loans/LoanLedgerModal';
+import useFetch from '../../hooks/useFetch';
+import useScrollToTop from '../../hooks/useScrollToTop';
+import {
+  getLoanClients,
+  getLoanSummary,
+  createLoanClient,
+  updateLoanClient,
+  addLoanLedgerEntry,
+  removeLoanLedgerEntry,
+  deleteLoanClient,
+} from '../../services/loanService';
+import { formatCurrencyExact } from '../../utils/format';
+import { colors, radius } from '../../theme';
+
+const STATUS_TABS = [
+  { key: 'All', label: 'All' },
+  { key: 'Active', label: 'Active' },
+  { key: 'Settled', label: 'Settled' },
+];
+
+export default function InterestLedgerScreen({ navigation }) {
+  const listRef = useScrollToTop();
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [search, setSearch] = useState('');
+
+  const clients = useFetch(
+    () => getLoanClients({ status: statusFilter, search }),
+    [statusFilter, search]
+  );
+  const summary = useFetch(getLoanSummary);
+
+  const [formVisible, setFormVisible] = useState(false);
+  const [editingClient, setEditingClient] = useState(null);
+  const [ledgerClient, setLedgerClient] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [ledgerError, setLedgerError] = useState('');
+  const [alertState, setAlertState] = useState({ visible: false });
+
+  const refreshAll = () => Promise.all([clients.reload(), summary.reload()]);
+
+  const openCreate = () => {
+    setFormError('');
+    setEditingClient(null);
+    setFormVisible(true);
+  };
+
+  const openEdit = (client) => {
+    setFormError('');
+    setEditingClient(client);
+    setFormVisible(true);
+  };
+
+  const openLedger = (client) => {
+    setLedgerError('');
+    setLedgerClient(client);
+  };
+
+  const handleSaveClient = async (payload) => {
+    setFormError('');
+    setSaving(true);
+    try {
+      if (editingClient) {
+        await updateLoanClient(editingClient._id, payload);
+      } else {
+        await createLoanClient(payload);
+      }
+      setFormVisible(false);
+      await refreshAll();
+    } catch (e) {
+      setFormError(e.response?.data?.message || e.message || 'Could not save client.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleAddLedgerEntry = async (payload) => {
+    setLedgerError('');
+    setSaving(true);
+    try {
+      const updated = await addLoanLedgerEntry(ledgerClient._id, payload);
+      setLedgerClient(updated);
+      await refreshAll();
+      return true;
+    } catch (e) {
+      setLedgerError(e.response?.data?.message || e.message || 'Could not save ledger entry.');
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteLedgerEntry = async (clientId, entryId) => {
+    setLedgerError('');
+    try {
+      const updated = await removeLoanLedgerEntry(clientId, entryId);
+      setLedgerClient(updated);
+      await refreshAll();
+    } catch (e) {
+      setLedgerError(e.response?.data?.message || e.message || 'Could not delete ledger entry.');
+    }
+  };
+
+  const handleDeleteClient = (client) => {
+    setAlertState({
+      visible: true,
+      type: 'danger',
+      title: 'Delete Client',
+      message: `Delete "${client.clientName}" and their entire ledger?`,
+      cancelText: 'Cancel',
+      confirmText: 'Delete',
+      onCancel: () => setAlertState({ visible: false }),
+      onConfirm: async () => {
+        setAlertState({ visible: false });
+        try {
+          await deleteLoanClient(client._id);
+          await refreshAll();
+        } catch (e) {
+          setAlertState({
+            visible: true,
+            type: 'danger',
+            title: 'Delete Failed',
+            message: e.response?.data?.message || e.message || 'Could not delete client.',
+            confirmText: 'OK',
+            onConfirm: () => setAlertState({ visible: false }),
+          });
+        }
+      },
+    });
+  };
+
+  const stats = summary.data || {
+    totalClients: 0,
+    activeClients: 0,
+    settledClients: 0,
+    totalMoneyGiven: 0,
+    pendingPrincipal: 0,
+    totalInterestEarned: 0,
+    pendingInterest: 0,
+    totalPending: 0,
+  };
+
+  const listHeader = (
+    <View>
+      <LinearGradient colors={['#272042', '#1A1A2E']} style={styles.heroCard}>
+        <View style={styles.heroTop}>
+          <View>
+            <AppText variant="caption" style={styles.heroEyebrow}>
+              TOTAL PENDING RECOVERY
+            </AppText>
+            <AppText variant="h1" style={styles.heroValue}>
+              {formatCurrencyExact(stats.totalPending)}
+            </AppText>
+          </View>
+          <View style={styles.clientsBadge}>
+            <AppText variant="caption" style={styles.clientsText}>
+              {stats.activeClients} Active
+            </AppText>
+          </View>
+        </View>
+
+        <View style={styles.heroDivider} />
+
+        <View style={styles.heroGrid}>
+          <View style={styles.heroCell}>
+            <AppText variant="caption">Money Given</AppText>
+            <AppText style={styles.cellVal}>{formatCurrencyExact(stats.totalMoneyGiven)}</AppText>
+          </View>
+          <View style={styles.heroCell}>
+            <AppText variant="caption">Interest Earned</AppText>
+            <AppText style={[styles.cellVal, { color: colors.success }]}>
+              {formatCurrencyExact(stats.totalInterestEarned)}
+            </AppText>
+          </View>
+          <View style={styles.heroCell}>
+            <AppText variant="caption">Pending Principal</AppText>
+            <AppText style={[styles.cellVal, { color: colors.accentOrange }]}>
+              {formatCurrencyExact(stats.pendingPrincipal)}
+            </AppText>
+          </View>
+          <View style={styles.heroCell}>
+            <AppText variant="caption">Pending Interest</AppText>
+            <AppText style={[styles.cellVal, { color: colors.danger }]}>
+              {formatCurrencyExact(stats.pendingInterest)}
+            </AppText>
+          </View>
+        </View>
+      </LinearGradient>
+
+      <Input
+        value={search}
+        onChangeText={setSearch}
+        placeholder="Search clients, mobile, notes..."
+        leftIcon="search-outline"
+        rightIcon={search ? 'close-circle' : undefined}
+        onRightPress={() => setSearch('')}
+      />
+
+      <View style={{ marginBottom: 14 }}>
+        <SegmentPills options={STATUS_TABS} active={statusFilter} onChange={setStatusFilter} />
+      </View>
+    </View>
+  );
+
+  return (
+    <ScreenContainer>
+      <Header
+        title="Interest Ledger"
+        onLeft={navigation.canGoBack() ? () => navigation.goBack() : undefined}
+        rightIcon="add-circle-outline"
+        onRight={openCreate}
+      />
+
+      <FlatList
+        ref={listRef}
+        data={clients.data || []}
+        keyExtractor={(item) => item._id}
+        ListHeaderComponent={listHeader}
+        refreshing={clients.loading}
+        onRefresh={refreshAll}
+        contentContainerStyle={styles.listContent}
+        ListEmptyComponent={
+          clients.loading ? (
+            <Loader text="Loading client ledgers..." />
+          ) : (
+            <View style={styles.emptyBox}>
+              <Ionicons name="people-outline" size={42} color={colors.textMuted} />
+              <AppText style={styles.emptyTitle}>No lending clients yet</AppText>
+              <AppText variant="caption">Tap + above to add a client and track interest</AppText>
+            </View>
+          )
+        }
+        renderItem={({ item, index }) => (
+          <FadeSlideIn delay={Math.min(index, 8) * 40}>
+            <LoanClientCard
+              client={item}
+              onOpenLedger={openLedger}
+              onEdit={openEdit}
+              onDelete={handleDeleteClient}
+            />
+          </FadeSlideIn>
+        )}
+      />
+
+      <LoanClientFormModal
+        visible={formVisible}
+        client={editingClient}
+        onClose={() => setFormVisible(false)}
+        onSubmit={handleSaveClient}
+        saving={saving}
+        apiError={formError}
+      />
+
+      <LoanLedgerModal
+        visible={Boolean(ledgerClient)}
+        client={ledgerClient}
+        onClose={() => setLedgerClient(null)}
+        onAddEntry={handleAddLedgerEntry}
+        onDeleteEntry={handleDeleteLedgerEntry}
+        saving={saving}
+        apiError={ledgerError}
+      />
+
+      <AlertDialog {...alertState} />
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  listContent: {
+    paddingHorizontal: 16,
+    paddingBottom: 32,
+  },
+  heroCard: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    padding: 18,
+    marginBottom: 14,
+  },
+  heroTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  heroEyebrow: {
+    color: colors.primary,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    marginBottom: 4,
+  },
+  heroValue: {
+    fontSize: 28,
+  },
+  clientsBadge: {
+    backgroundColor: 'rgba(242, 185, 59, 0.16)',
+    borderRadius: radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  clientsText: {
+    color: colors.primary,
+    fontWeight: '700',
+  },
+  heroDivider: {
+    height: 1,
+    backgroundColor: colors.border,
+    marginVertical: 14,
+  },
+  heroGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: 12,
+  },
+  heroCell: {
+    width: '50%',
+  },
+  cellVal: {
+    fontSize: 15,
+    fontWeight: '700',
+    marginTop: 2,
+  },
+  emptyBox: {
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
+  emptyTitle: {
+    marginTop: 10,
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+});
