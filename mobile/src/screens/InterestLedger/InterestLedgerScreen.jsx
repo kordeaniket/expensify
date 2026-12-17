@@ -14,6 +14,7 @@ import {
 } from '../../components/common';
 import LoanClientCard from '../../components/loans/LoanClientCard';
 import LoanClientFormModal from '../../components/loans/LoanClientFormModal';
+import LoanActionModal from '../../components/loans/LoanActionModal';
 import LoanLedgerModal from '../../components/loans/LoanLedgerModal';
 import useFetch from '../../hooks/useFetch';
 import useScrollToTop from '../../hooks/useScrollToTop';
@@ -48,9 +49,11 @@ export default function InterestLedgerScreen({ navigation }) {
 
   const [formVisible, setFormVisible] = useState(false);
   const [editingClient, setEditingClient] = useState(null);
+  const [actionState, setActionState] = useState({ visible: false, client: null, entryType: 'interest_received' });
   const [ledgerClient, setLedgerClient] = useState(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [actionError, setActionError] = useState('');
   const [ledgerError, setLedgerError] = useState('');
   const [alertState, setAlertState] = useState({ visible: false });
 
@@ -66,6 +69,11 @@ export default function InterestLedgerScreen({ navigation }) {
     setFormError('');
     setEditingClient(client);
     setFormVisible(true);
+  };
+
+  const openAction = (client, entryType) => {
+    setActionError('');
+    setActionState({ visible: true, client, entryType });
   };
 
   const openLedger = (client) => {
@@ -91,17 +99,15 @@ export default function InterestLedgerScreen({ navigation }) {
     }
   };
 
-  const handleAddLedgerEntry = async (payload) => {
-    setLedgerError('');
+  const handleActionSubmit = async (payload) => {
+    setActionError('');
     setSaving(true);
     try {
-      const updated = await addLoanLedgerEntry(ledgerClient._id, payload);
-      setLedgerClient(updated);
+      await addLoanLedgerEntry(actionState.client._id, payload);
+      setActionState({ visible: false, client: null, entryType: 'interest_received' });
       await refreshAll();
-      return true;
     } catch (e) {
-      setLedgerError(e.response?.data?.message || e.message || 'Could not save ledger entry.');
-      return false;
+      setActionError(e.response?.data?.message || e.message || 'Could not save entry.');
     } finally {
       setSaving(false);
     }
@@ -251,6 +257,9 @@ export default function InterestLedgerScreen({ navigation }) {
           <FadeSlideIn delay={Math.min(index, 8) * 40}>
             <LoanClientCard
               client={item}
+              onCollectInterest={(c) => openAction(c, 'interest_received')}
+              onCollectPrincipal={(c) => openAction(c, 'principal_received')}
+              onGiveMore={(c) => openAction(c, 'principal_given')}
               onOpenLedger={openLedger}
               onEdit={openEdit}
               onDelete={handleDeleteClient}
@@ -268,13 +277,21 @@ export default function InterestLedgerScreen({ navigation }) {
         apiError={formError}
       />
 
+      <LoanActionModal
+        visible={actionState.visible}
+        client={actionState.client}
+        entryType={actionState.entryType}
+        onClose={() => setActionState({ visible: false, client: null, entryType: 'interest_received' })}
+        onSubmit={handleActionSubmit}
+        saving={saving}
+        apiError={actionError}
+      />
+
       <LoanLedgerModal
         visible={Boolean(ledgerClient)}
         client={ledgerClient}
         onClose={() => setLedgerClient(null)}
-        onAddEntry={handleAddLedgerEntry}
         onDeleteEntry={handleDeleteLedgerEntry}
-        saving={saving}
         apiError={ledgerError}
       />
 

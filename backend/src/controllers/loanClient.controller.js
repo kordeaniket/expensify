@@ -181,56 +181,74 @@ export const update = asyncHandler(async (req, res) => {
 
 export const addLedgerEntry = asyncHandler(async (req, res) => {
   const amount = Number(req.body.amount);
+  const interestAmount = Number(req.body.interestAmount) || 0;
   const entryType = req.body.entryType;
   if (!['principal_given', 'interest_received', 'principal_received'].includes(entryType)) {
     return res.status(400).json({ message: 'Invalid ledger entry type' });
   }
-  if (!amount || amount <= 0) {
+  if ((!amount || amount <= 0) && !(entryType === 'principal_received' && interestAmount > 0)) {
     return res.status(400).json({ message: 'Valid amount is required' });
   }
 
   const doc = await LoanClient.findOne({ _id: req.params.id, user: req.userId });
   if (!doc) return res.status(404).json({ message: 'Client not found' });
 
-  let transactionId;
-  if (req.body.recordTransaction) {
-    const isGiven = entryType === 'principal_given';
-    const txnType = isGiven ? 'expense' : 'income';
-    const txnCategory =
-      entryType === 'interest_received'
-        ? 'Interest Income'
-        : entryType === 'principal_received'
-          ? 'Loan Repayment'
-          : 'Loan Given';
-    const txnTitle =
-      entryType === 'interest_received'
-        ? `Interest from ${doc.clientName}`
-        : entryType === 'principal_received'
-          ? `Repayment from ${doc.clientName}`
-          : `Loan to ${doc.clientName}`;
+  const entryDate = req.body.date || new Date();
+  const mode = req.body.paymentMode || 'Cash';
+  const note = req.body.note?.trim() || '';
 
-    const createdTxn = await Transaction.create({
-      user: req.userId,
-      title: txnTitle,
-      amount,
-      type: txnType,
-      category: txnCategory,
-      paymentMode: req.body.paymentMode || 'Cash',
-      receivedIn: req.body.paymentMode || 'Cash',
-      date: req.body.date || new Date(),
-      note: req.body.note?.trim() || '',
+  const pushWithOptionalTxn = async (type, amt, customNote) => {
+    let transactionId;
+    if (req.body.recordTransaction) {
+      const isGiven = type === 'principal_given';
+      const txnType = isGiven ? 'expense' : 'income';
+      const txnCategory =
+        type === 'interest_received'
+          ? 'Interest Income'
+          : type === 'principal_received'
+            ? 'Loan Repayment'
+            : 'Loan Given';
+      const txnTitle =
+        type === 'interest_received'
+          ? `Interest from ${doc.clientName}`
+          : type === 'principal_received'
+            ? `Repayment from ${doc.clientName}`
+            : `Loan to ${doc.clientName}`;
+
+      const createdTxn = await Transaction.create({
+        user: req.userId,
+        title: txnTitle,
+        amount: amt,
+        type: txnType,
+        category: txnCategory,
+        paymentMode: mode,
+        receivedIn: mode,
+        date: entryDate,
+        note: customNote,
+      });
+      transactionId = createdTxn._id;
+    }
+
+    doc.ledger.unshift({
+      entryType: type,
+      amount: amt,
+      date: entryDate,
+      paymentMode: mode,
+      note: customNote,
+      transactionId,
     });
-    transactionId = createdTxn._id;
-  }
+  };
 
-  doc.ledger.unshift({
-    entryType,
-    amount,
-    date: req.body.date || new Date(),
-    paymentMode: req.body.paymentMode || 'Cash',
-    note: req.body.note?.trim() || '',
-    transactionId,
-  });
+  if (amount > 0) {
+    await pushWithOptionalTxn(entryType, amount, note);
+  }
+  if (entryType === 'principal_received' && interestAmount > 0) {
+    await pushWithOptionalTxn(
+      'interest_received',
+      interestAmount,
+      note || 'Interest collected with principal'
+    );
+  }
 
   const metrics = computeMetrics(doc.toObject());
   doc.principalGiven = metrics.totalPrincipalGiven;
