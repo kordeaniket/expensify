@@ -87,7 +87,6 @@ export default function LoanClientCard({
           onPress={() => onCollectInterest(client)}
           style={[styles.quickBtn, { borderColor: `${colors.success}55`, backgroundColor: 'rgba(61, 220, 151, 0.12)' }]}
         >
-          <Ionicons name="cash-outline" size={14} color={colors.success} />
           <AppText variant="caption" style={[styles.quickText, { color: colors.success }]}>Interest</AppText>
         </ScalePressable>
 
@@ -95,7 +94,6 @@ export default function LoanClientCard({
           onPress={() => onCollectPrincipal(client)}
           style={[styles.quickBtn, { borderColor: `${colors.accentTeal}55`, backgroundColor: 'rgba(22, 197, 216, 0.12)' }]}
         >
-          <Ionicons name="arrow-down-circle-outline" size={14} color={colors.accentTeal} />
           <AppText variant="caption" style={[styles.quickText, { color: colors.accentTeal }]}>Principal</AppText>
         </ScalePressable>
 
@@ -103,7 +101,6 @@ export default function LoanClientCard({
           onPress={() => onGiveMore(client)}
           style={[styles.quickBtn, { borderColor: `${colors.accentOrange}55`, backgroundColor: 'rgba(242, 107, 58, 0.12)' }]}
         >
-          <Ionicons name="add-circle-outline" size={14} color={colors.accentOrange} />
           <AppText variant="caption" style={[styles.quickText, { color: colors.accentOrange }]}>Give More</AppText>
         </ScalePressable>
 
@@ -111,7 +108,6 @@ export default function LoanClientCard({
           onPress={() => onOpenLedger(client)}
           style={[styles.quickBtn, { borderColor: colors.border, backgroundColor: colors.surfaceAlt }]}
         >
-          <Ionicons name="book-outline" size={14} color={colors.primary} />
           <AppText variant="caption" style={[styles.quickText, { color: colors.primary }]}>Ledger</AppText>
         </ScalePressable>
       </View>
