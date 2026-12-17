@@ -186,24 +186,24 @@ export default function InterestLedgerScreen({ navigation }) {
 
         <View style={styles.heroGrid}>
           <View style={styles.heroCell}>
-            <AppText variant="caption">Money Given</AppText>
-            <AppText style={styles.cellVal}>{formatCurrencyExact(stats.totalMoneyGiven)}</AppText>
+            <AppText variant="caption" style={styles.cellLabel}>Given</AppText>
+            <AppText style={styles.cellVal} numberOfLines={1}>{formatCurrencyExact(stats.totalMoneyGiven)}</AppText>
           </View>
           <View style={styles.heroCell}>
-            <AppText variant="caption">Interest Earned</AppText>
-            <AppText style={[styles.cellVal, { color: colors.success }]}>
+            <AppText variant="caption" style={styles.cellLabel}>Int. Earned</AppText>
+            <AppText style={[styles.cellVal, { color: colors.success }]} numberOfLines={1}>
               {formatCurrencyExact(stats.totalInterestEarned)}
             </AppText>
           </View>
           <View style={styles.heroCell}>
-            <AppText variant="caption">Pending Principal</AppText>
-            <AppText style={[styles.cellVal, { color: colors.accentOrange }]}>
+            <AppText variant="caption" style={styles.cellLabel}>Pend. Prin.</AppText>
+            <AppText style={[styles.cellVal, { color: colors.accentOrange }]} numberOfLines={1}>
               {formatCurrencyExact(stats.pendingPrincipal)}
             </AppText>
           </View>
           <View style={styles.heroCell}>
-            <AppText variant="caption">Pending Interest</AppText>
-            <AppText style={[styles.cellVal, { color: colors.danger }]}>
+            <AppText variant="caption" style={styles.cellLabel}>Pend. Int.</AppText>
+            <AppText style={[styles.cellVal, { color: colors.danger }]} numberOfLines={1}>
               {formatCurrencyExact(stats.pendingInterest)}
             </AppText>
           </View>
@@ -308,49 +308,53 @@ const styles = StyleSheet.create({
   heroCard: {
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.lg,
-    padding: 18,
-    marginBottom: 14,
+    borderRadius: radius.md,
+    padding: 12,
+    marginBottom: 10,
   },
   heroTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
   },
   heroEyebrow: {
     color: colors.primary,
+    fontSize: 10,
     fontWeight: '700',
     letterSpacing: 0.8,
-    marginBottom: 4,
+    marginBottom: 2,
   },
   heroValue: {
-    fontSize: 28,
+    fontSize: 22,
   },
   clientsBadge: {
     backgroundColor: 'rgba(242, 185, 59, 0.16)',
     borderRadius: radius.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
   },
   clientsText: {
     color: colors.primary,
+    fontSize: 11,
     fontWeight: '700',
   },
   heroDivider: {
     height: 1,
     backgroundColor: colors.border,
-    marginVertical: 14,
+    marginVertical: 9,
   },
   heroGrid: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    rowGap: 12,
+    gap: 6,
   },
   heroCell: {
-    width: '50%',
+    flex: 1,
+  },
+  cellLabel: {
+    fontSize: 10,
   },
   cellVal: {
-    fontSize: 15,
+    fontSize: 12,
     fontWeight: '700',
     marginTop: 2,
   },
