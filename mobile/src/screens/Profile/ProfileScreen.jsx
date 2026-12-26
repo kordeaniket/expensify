@@ -11,7 +11,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useThemeMode } from '../../context/ThemeContext';
 import useScrollToTop from '../../hooks/useScrollToTop';
 import { addFamilyMember, removeFamilyMember } from '../../services/authService';
-import { exportBackup, restoreBackup } from '../../services/backupService';
+import { exportBackup, restoreBackup, resetAppData } from '../../services/backupService';
 import { colors, radius } from '../../theme';
 
 export default function ProfileScreen({ navigation }) {
@@ -23,6 +23,7 @@ export default function ProfileScreen({ navigation }) {
   const [saving, setSaving] = useState(false);
   const [backingUp, setBackingUp] = useState(false);
   const [restoring, setRestoring] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [lastBackupAt, setLastBackupAt] = useState(null);
   const [alertState, setAlertState] = useState({ visible: false });
 
@@ -194,6 +195,47 @@ export default function ProfileScreen({ navigation }) {
         setAlertState({ visible: false });
         const updated = await removeFamilyMember(member._id);
         setUser(updated);
+      },
+    });
+  };
+
+  const handleResetData = () => {
+    setAlertState({
+      visible: true,
+      type: 'danger',
+      icon: 'trash-outline',
+      title: 'Reset All Data',
+      message:
+        'This will permanently delete all transactions, income, expenses, assets, goals, daily plans, places, books, and lending records.\n\nYour Masters (Categories, Payment Modes, Asset Classes & Master Data) will NOT be deleted.',
+      cancelText: 'Cancel',
+      confirmText: 'Delete & Reset',
+      onCancel: () => setAlertState({ visible: false }),
+      onConfirm: async () => {
+        setAlertState({ visible: false });
+        setResetting(true);
+        try {
+          const res = await resetAppData();
+          setAlertState({
+            visible: true,
+            type: 'success',
+            icon: 'checkmark-circle-outline',
+            title: 'Data Reset Complete',
+            message: `Deleted ${res.deletedCount || 0} records. All master data is safely preserved.`,
+            confirmText: 'OK',
+            onConfirm: () => setAlertState({ visible: false }),
+          });
+        } catch (err) {
+          setAlertState({
+            visible: true,
+            type: 'danger',
+            title: 'Reset Failed',
+            message: err.response?.data?.message || err.message || 'Could not reset data.',
+            confirmText: 'OK',
+            onConfirm: () => setAlertState({ visible: false }),
+          });
+        } finally {
+          setResetting(false);
+        }
       },
     });
   };
@@ -372,6 +414,23 @@ export default function ProfileScreen({ navigation }) {
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </Pressable>
+        </View>
+
+        <View style={[styles.sectionCard, { backgroundColor: palette.surface, borderColor: 'rgba(239, 68, 68, 0.35)' }]}>
+          <View style={styles.sectionHeader}>
+            <AppText variant="h2" style={{ color: colors.danger }}>Danger Zone</AppText>
+            <Ionicons name="warning-outline" size={18} color={colors.danger} />
+          </View>
+          <AppText variant="caption" style={styles.subText}>
+            Delete all transactions, assets, goals, plans, places, books, and lending entries. Your Master Data (Categories, Payment Modes, Asset Classes & Master Options) will be kept intact.
+          </AppText>
+          <Button
+            title="Reset All Data"
+            variant="danger"
+            icon="trash-outline"
+            onPress={handleResetData}
+            loading={resetting}
+          />
         </View>
 
         <Button title="Logout" variant="danger" icon="log-out-outline" onPress={handleLogout} />

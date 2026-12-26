@@ -6,4 +6,5 @@ const r = Router();
 r.use(auth);
 r.get('/export', c.exportBackup);
 r.post('/restore', c.restoreBackup);
+r.post('/reset', c.resetTransactionalData);
 export default r;

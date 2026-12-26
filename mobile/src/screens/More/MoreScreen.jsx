@@ -1,26 +1,15 @@
 import React, { useState } from 'react';
 import { ScrollView, View, StyleSheet } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import ScreenContainer from '../../components/layout/ScreenContainer';
 import { Header, AppText, AlertDialog, FadeSlideIn, ScalePressable } from '../../components/common';
 import useScrollToTop from '../../hooks/useScrollToTop';
 import { useThemeMode } from '../../context/ThemeContext';
+import { useAuth } from '../../context/AuthContext';
 import { colors, radius } from '../../theme';
 
 const MENU_SECTIONS = [
-  {
-    title: 'GENERAL',
-    items: [
-      { key: 'income-tracker', label: 'Income Tracker', icon: 'piggy-bank-outline', family: 'mci', color: colors.success, route: 'IncomeTracker' },
-      { key: 'expense-tracker', label: 'Expense Tracker', icon: 'trending-up-outline', color: colors.danger, route: 'ExpenseTracker' },
-      { key: 'interest-ledger', label: 'Interest Ledger', icon: 'cash-outline', color: colors.primary, route: 'InterestLedger' },
-      { key: 'asset-portfolio', label: 'Asset Portfolio', icon: 'briefcase-outline', color: colors.accentTeal, route: 'AssetPortfolio' },
-      { key: 'savings-goals', label: 'Savings Goals', icon: 'disc-outline', color: colors.primary, route: 'SavingsGoals' },
-      { key: 'daily-plans', label: 'Daily Plans', icon: 'checkbox-outline', color: colors.accentPurple, route: 'DailyPlans' },
-      { key: 'visited-places', label: 'Visited Places', icon: 'location-outline', color: colors.accentOrange, route: 'VisitedPlaces' },
-      { key: 'books-library', label: 'Books Library', icon: 'book-outline', color: '#EC4899', route: 'BooksLibrary' },
-    ],
-  },
   {
     title: 'MASTER MENU',
     items: [
@@ -32,10 +21,27 @@ const MENU_SECTIONS = [
   },
 ];
 
+function getInitials(name = '') {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'U';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export default function MoreScreen({ navigation }) {
   const scrollRef = useScrollToTop();
-  const { colors: palette } = useThemeMode();
+  const { colors: palette, isDark } = useThemeMode();
+  const { user } = useAuth();
   const [alertState, setAlertState] = useState({ visible: false });
+
+  const initials = getInitials(user?.name);
+  const cardGradient = isDark
+    ? ['#1D2240', '#161A30']
+    : ['#FFFFFF', '#F4F6FF'];
+  const avatarGradient = isDark
+    ? [palette.primary, palette.accentPurple || '#7C3AED']
+    : [palette.primary, '#5B7CFF'];
+  const chipBg = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.05)';
 
   const handlePress = (item) => {
     if (item.route) {
@@ -56,8 +62,72 @@ export default function MoreScreen({ navigation }) {
     <ScreenContainer>
       <Header title="More" />
       <ScrollView ref={scrollRef} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <FadeSlideIn delay={0} style={styles.profileWrap}>
+          <ScalePressable onPress={() => navigation.navigate('Profile')}>
+            <View
+              style={[
+                styles.profileCardOuter,
+                {
+                  borderColor: isDark ? 'rgba(124, 92, 255, 0.28)' : 'rgba(79, 70, 229, 0.14)',
+                  shadowColor: isDark ? '#000' : '#312E81',
+                },
+              ]}
+            >
+              <LinearGradient
+                colors={cardGradient}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.profileCard}
+              >
+                <View
+                  pointerEvents="none"
+                  style={[
+                    styles.glowOrb,
+                    {
+                      backgroundColor: palette.primary,
+                      opacity: isDark ? 0.14 : 0.08,
+                    },
+                  ]}
+                />
+
+                <View style={styles.profileRow}>
+                  <LinearGradient
+                    colors={avatarGradient}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.avatar}
+                  >
+                    <AppText style={styles.avatarText}>{initials}</AppText>
+                  </LinearGradient>
+
+                  <View style={styles.profileInfo}>
+                    <AppText style={[styles.profileName, { color: palette.text }]} numberOfLines={1}>
+                      {user?.name || 'User'}
+                    </AppText>
+                    <AppText style={[styles.profileSub, { color: palette.textMuted }]} numberOfLines={1}>
+                      {user?.email || user?.mobile || 'Tap to view profile'}
+                    </AppText>
+                    {user?.loggedInAs ? (
+                      <View style={[styles.memberBadge, { backgroundColor: `${palette.accentTeal}1F` }]}>
+                        <Ionicons name="people-outline" size={11} color={palette.accentTeal} />
+                        <AppText style={[styles.memberText, { color: palette.accentTeal }]} numberOfLines={1}>
+                          {user.loggedInAs}
+                        </AppText>
+                      </View>
+                    ) : null}
+                  </View>
+
+                  <View style={[styles.chevronWrap, { backgroundColor: chipBg }]}>
+                    <Ionicons name="chevron-forward" size={17} color={palette.textMuted} />
+                  </View>
+                </View>
+              </LinearGradient>
+            </View>
+          </ScalePressable>
+        </FadeSlideIn>
+
         {MENU_SECTIONS.map((section, sIdx) => (
-          <FadeSlideIn key={section.title} delay={sIdx * 60} style={styles.section}>
+          <FadeSlideIn key={section.title} delay={(sIdx + 1) * 60} style={styles.section}>
             <View style={styles.sectionHeader}>
               <AppText variant="caption" style={[styles.sectionTitle, { color: palette.textMuted }]}>
                 {section.title}
@@ -115,6 +185,82 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 16,
     paddingBottom: 28,
+  },
+  profileWrap: {
+    marginBottom: 22,
+  },
+  profileCardOuter: {
+    borderRadius: 20,
+    borderWidth: 1,
+    overflow: 'hidden',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.12,
+    shadowRadius: 14,
+    elevation: 4,
+  },
+  profileCard: {
+    padding: 14,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  glowOrb: {
+    position: 'absolute',
+    top: -36,
+    right: -30,
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+  },
+  profileRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: {
+    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  profileInfo: {
+    flex: 1,
+    justifyContent: 'center',
+    gap: 2,
+  },
+  profileName: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  profileSub: {
+    fontSize: 12.5,
+  },
+  memberBadge: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    borderRadius: radius.pill,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    marginTop: 4,
+  },
+  memberText: {
+    fontSize: 10.5,
+    fontWeight: '600',
+  },
+  chevronWrap: {
+    width: 32,
+    height: 32,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   section: {
     marginBottom: 22,

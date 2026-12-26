@@ -102,3 +102,23 @@ export const restoreBackup = asyncHandler(async (req, res) => {
 
   res.json({ success: true, restoredCount });
 });
+
+export const resetTransactionalData = asyncHandler(async (req, res) => {
+  const userId = req.userId;
+
+  // Delete all user transactional/entry records while keeping Master collections intact:
+  // Preserved: Category, PaymentMode, AssetClass, MasterOption
+  const results = await Promise.all([
+    Transaction.deleteMany({ user: userId }),
+    Asset.deleteMany({ user: userId }),
+    SavingsGoal.deleteMany({ user: userId }),
+    DailyPlan.deleteMany({ user: userId }),
+    VisitedPlace.deleteMany({ user: userId }),
+    Book.deleteMany({ user: userId }),
+    LoanClient.deleteMany({ user: userId }),
+  ]);
+
+  const deletedCount = results.reduce((sum, r) => sum + (r?.deletedCount || 0), 0);
+
+  res.json({ success: true, deletedCount });
+});

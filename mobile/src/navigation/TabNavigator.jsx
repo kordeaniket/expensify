@@ -1,49 +1,68 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Pressable, Animated, StyleSheet } from 'react-native';
+import { View, ScrollView, Pressable, Animated, StyleSheet } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import WelcomeScreen from '../screens/Welcome/WelcomeScreen';
 import IncomeTrackerScreen from '../screens/IncomeTracker/IncomeTrackerScreen';
 import ExpenseTrackerScreen from '../screens/ExpenseTracker/ExpenseTrackerScreen';
+import InterestLedgerScreen from '../screens/InterestLedger/InterestLedgerScreen';
+import AssetPortfolioScreen from '../screens/AssetPortfolio/AssetPortfolioScreen';
+import SavingsGoalsScreen from '../screens/SavingsGoals/SavingsGoalsScreen';
 import DailyPlansScreen from '../screens/DailyPlans/DailyPlansScreen';
+import VisitedPlacesScreen from '../screens/VisitedPlaces/VisitedPlacesScreen';
+import BooksLibraryScreen from '../screens/BooksLibrary/BooksLibraryScreen';
 import MoreScreen from '../screens/More/MoreScreen';
 import CategoriesScreen from '../screens/Categories/CategoriesScreen';
 import PaymentModesScreen from '../screens/PaymentModes/PaymentModesScreen';
-import AssetPortfolioScreen from '../screens/AssetPortfolio/AssetPortfolioScreen';
 import AssetClassesScreen from '../screens/AssetClasses/AssetClassesScreen';
-import SavingsGoalsScreen from '../screens/SavingsGoals/SavingsGoalsScreen';
-import VisitedPlacesScreen from '../screens/VisitedPlaces/VisitedPlacesScreen';
-import BooksLibraryScreen from '../screens/BooksLibrary/BooksLibraryScreen';
 import ProfileScreen from '../screens/Profile/ProfileScreen';
 import MasterDataScreen from '../screens/Masters/MasterDataScreen';
-import InterestLedgerScreen from '../screens/InterestLedger/InterestLedgerScreen';
 import { AppText } from '../components/common';
 import { useThemeMode } from '../context/ThemeContext';
 
 const Tab = createBottomTabNavigator();
-const MAIN_TABS = ['Dashboard', 'Income', 'Expenses', 'Plans', 'More'];
+const TAB_WIDTH = 68;
+
+const MAIN_TABS = [
+  'Dashboard',
+  'Income',
+  'Expenses',
+  'Interest',
+  'Assets',
+  'Goals',
+  'Plans',
+  'Places',
+  'Books',
+  'More',
+];
+
 const ICONS = {
   Dashboard: { active: 'home', inactive: 'home-outline' },
   Income: { active: 'cash', inactive: 'cash-outline' },
   Expenses: { active: 'receipt', inactive: 'receipt-outline' },
+  Interest: { active: 'people', inactive: 'people-outline' },
+  Assets: { active: 'briefcase', inactive: 'briefcase-outline' },
+  Goals: { active: 'disc', inactive: 'disc-outline' },
   Plans: { active: 'today', inactive: 'today-outline' },
+  Places: { active: 'location', inactive: 'location-outline' },
+  Books: { active: 'book', inactive: 'book-outline' },
   More: { active: 'grid', inactive: 'grid-outline' },
 };
 
 const PARENT_TAB = {
   IncomeTracker: 'Income',
   ExpenseTracker: 'Expenses',
+  InterestLedger: 'Interest',
+  AssetPortfolio: 'Assets',
+  SavingsGoals: 'Goals',
   DailyPlans: 'Plans',
+  VisitedPlaces: 'Places',
+  BooksLibrary: 'Books',
   Categories: 'More',
   PaymentModes: 'More',
-  AssetPortfolio: 'More',
   AssetClasses: 'More',
-  SavingsGoals: 'More',
-  VisitedPlaces: 'More',
-  BooksLibrary: 'More',
   MasterData: 'More',
-  InterestLedger: 'More',
   Profile: 'Dashboard',
 };
 
@@ -59,8 +78,8 @@ function TabItem({ route, focused, onPress, palette }) {
     }).start();
   }, [focused, anim]);
 
-  const translateY = anim.interpolate({ inputRange: [0, 1], outputRange: [0, -8] });
-  const scale = anim.interpolate({ inputRange: [0, 1], outputRange: [0.95, 1.08] });
+  const translateY = anim.interpolate({ inputRange: [0, 1], outputRange: [0, -7] });
+  const scale = anim.interpolate({ inputRange: [0, 1], outputRange: [0.95, 1.06] });
   const iconSet = ICONS[route.name] || ICONS.Dashboard;
 
   return (
@@ -68,11 +87,11 @@ function TabItem({ route, focused, onPress, palette }) {
       <Animated.View style={[styles.iconWrap, { transform: [{ translateY }, { scale }] }]}>
         {focused ? (
           <LinearGradient colors={palette.fabGradient} style={[styles.activeCircle, { borderColor: palette.bg }]}>
-            <Ionicons name={iconSet.active} size={20} color="#FFFFFF" />
+            <Ionicons name={iconSet.active} size={19} color="#FFFFFF" />
           </LinearGradient>
         ) : (
           <View style={styles.inactiveCircle}>
-            <Ionicons name={iconSet.inactive} size={21} color={palette.textMuted} />
+            <Ionicons name={iconSet.inactive} size={20} color={palette.textMuted} />
           </View>
         )}
       </Animated.View>
@@ -89,30 +108,46 @@ function TabItem({ route, focused, onPress, palette }) {
 
 function CustomTabBar({ state, navigation }) {
   const { colors: palette } = useThemeMode();
+  const scrollRef = useRef(null);
   const activeRouteName = state.routes[state.index]?.name;
   const highlightedTab = MAIN_TABS.includes(activeRouteName)
     ? activeRouteName
     : PARENT_TAB[activeRouteName] || 'More';
   const visibleRoutes = state.routes.filter((r) => MAIN_TABS.includes(r.name));
+  const activeTabIndex = visibleRoutes.findIndex((r) => r.name === highlightedTab);
+
+  useEffect(() => {
+    if (activeTabIndex >= 0 && scrollRef.current) {
+      const targetX = Math.max(0, activeTabIndex * TAB_WIDTH - TAB_WIDTH * 2);
+      scrollRef.current.scrollTo({ x: targetX, animated: true });
+    }
+  }, [activeTabIndex]);
 
   return (
     <View style={[styles.outerWrap, { backgroundColor: palette.bg }]}>
       <View style={[styles.bar, { backgroundColor: palette.surface, borderColor: palette.border }]}>
-        {visibleRoutes.map((route) => {
-          const focused = route.name === highlightedTab;
-          const onPress = () => {
-            const event = navigation.emit({
-              type: 'tabPress',
-              target: route.key,
-              canPreventDefault: true,
-            });
-            if (activeRouteName !== route.name && !event.defaultPrevented) {
-              navigation.navigate(route.name);
-            }
-          };
+        <ScrollView
+          ref={scrollRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+        >
+          {visibleRoutes.map((route) => {
+            const focused = route.name === highlightedTab;
+            const onPress = () => {
+              const event = navigation.emit({
+                type: 'tabPress',
+                target: route.key,
+                canPreventDefault: true,
+              });
+              if (activeRouteName !== route.name && !event.defaultPrevented) {
+                navigation.navigate(route.name);
+              }
+            };
 
-          return <TabItem key={route.key} route={route} focused={focused} onPress={onPress} palette={palette} />;
-        })}
+            return <TabItem key={route.key} route={route} focused={focused} onPress={onPress} palette={palette} />;
+          })}
+        </ScrollView>
       </View>
     </View>
   );
@@ -125,47 +160,56 @@ export default function TabNavigator() {
       tabBar={(props) => <CustomTabBar {...props} />}
       screenOptions={{ headerShown: false, lazy: true }}
     >
+      {/* All General menus + Dashboard + More (Masters) */}
       <Tab.Screen name="Dashboard" component={WelcomeScreen} />
       <Tab.Screen name="Income" component={IncomeTrackerScreen} />
       <Tab.Screen name="Expenses" component={ExpenseTrackerScreen} />
+      <Tab.Screen name="Interest" component={InterestLedgerScreen} />
+      <Tab.Screen name="Assets" component={AssetPortfolioScreen} />
+      <Tab.Screen name="Goals" component={SavingsGoalsScreen} />
       <Tab.Screen name="Plans" component={DailyPlansScreen} />
+      <Tab.Screen name="Places" component={VisitedPlacesScreen} />
+      <Tab.Screen name="Books" component={BooksLibraryScreen} />
       <Tab.Screen name="More" component={MoreScreen} />
 
-      {/* Secondary pages kept inside TabNavigator so bottom nav stays visible everywhere */}
-      <Tab.Screen name="Categories" component={CategoriesScreen} />
-      <Tab.Screen name="PaymentModes" component={PaymentModesScreen} />
+      {/* Route aliases & Master/Profile screens kept inside TabNavigator so bottom bar stays visible */}
       <Tab.Screen name="IncomeTracker" component={IncomeTrackerScreen} />
       <Tab.Screen name="ExpenseTracker" component={ExpenseTrackerScreen} />
+      <Tab.Screen name="InterestLedger" component={InterestLedgerScreen} />
       <Tab.Screen name="AssetPortfolio" component={AssetPortfolioScreen} />
-      <Tab.Screen name="AssetClasses" component={AssetClassesScreen} />
       <Tab.Screen name="SavingsGoals" component={SavingsGoalsScreen} />
       <Tab.Screen name="DailyPlans" component={DailyPlansScreen} />
       <Tab.Screen name="VisitedPlaces" component={VisitedPlacesScreen} />
       <Tab.Screen name="BooksLibrary" component={BooksLibraryScreen} />
-      <Tab.Screen name="Profile" component={ProfileScreen} />
+      <Tab.Screen name="Categories" component={CategoriesScreen} />
+      <Tab.Screen name="PaymentModes" component={PaymentModesScreen} />
+      <Tab.Screen name="AssetClasses" component={AssetClassesScreen} />
       <Tab.Screen name="MasterData" component={MasterDataScreen} />
-      <Tab.Screen name="InterestLedger" component={InterestLedgerScreen} />
+      <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );
 }
 
 const styles = StyleSheet.create({
   outerWrap: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     paddingBottom: 8,
     paddingTop: 4,
   },
   bar: {
-    flexDirection: 'row',
-    alignItems: 'center',
     borderWidth: 1,
     borderRadius: 24,
     height: 68,
+    overflow: 'hidden',
+  },
+  scrollContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 6,
   },
   tabBtn: {
-    flex: 1,
-    height: '100%',
+    width: TAB_WIDTH,
+    height: 68,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -174,21 +218,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   activeCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
   },
   inactiveCircle: {
-    width: 36,
-    height: 36,
+    width: 34,
+    height: 34,
     alignItems: 'center',
     justifyContent: 'center',
   },
   label: {
-    fontSize: 10.5,
+    fontSize: 10,
     fontWeight: '600',
     marginTop: -2,
   },
