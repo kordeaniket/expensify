@@ -9,29 +9,15 @@ import { onNetworkError } from '../services/api';
 import AlertDialog from '../components/common/AlertDialog';
 import TabNavigator from './TabNavigator';
 import LoginScreen from '../screens/Auth/LoginScreen';
-import CategoriesScreen from '../screens/Categories/CategoriesScreen';
-import PaymentModesScreen from '../screens/PaymentModes/PaymentModesScreen';
-import IncomeTrackerScreen from '../screens/IncomeTracker/IncomeTrackerScreen';
-import ExpenseTrackerScreen from '../screens/ExpenseTracker/ExpenseTrackerScreen';
-import AssetPortfolioScreen from '../screens/AssetPortfolio/AssetPortfolioScreen';
-import AssetClassesScreen from '../screens/AssetClasses/AssetClassesScreen';
-import SavingsGoalsScreen from '../screens/SavingsGoals/SavingsGoalsScreen';
-import DailyPlansScreen from '../screens/DailyPlans/DailyPlansScreen';
-import VisitedPlacesScreen from '../screens/VisitedPlaces/VisitedPlacesScreen';
-import BooksLibraryScreen from '../screens/BooksLibrary/BooksLibraryScreen';
-import ProfileScreen from '../screens/Profile/ProfileScreen';
-import MasterDataScreen from '../screens/Masters/MasterDataScreen';
 import OnboardingScreen from '../screens/Onboarding/OnboardingScreen';
-import InterestLedgerScreen from '../screens/InterestLedger/InterestLedgerScreen';
-import { colors } from '../theme';
 
 const Stack = createNativeStackNavigator();
 
 export default function RootNavigator() {
   const { token, ready, onboardingSeen } = useAuth();
-  const { isDark } = useThemeMode();
+  const { isDark, colors: palette } = useThemeMode();
   const baseTheme = isDark ? DarkTheme : DefaultTheme;
-  const navTheme = { ...baseTheme, colors: { ...baseTheme.colors, background: colors.bg } };
+  const navTheme = { ...baseTheme, colors: { ...baseTheme.colors, background: palette.bg } };
   const navigationRef = useNavigationContainerRef();
   const [exitVisible, setExitVisible] = useState(false);
   const [offlineVisible, setOfflineVisible] = useState(false);
@@ -68,26 +54,13 @@ export default function RootNavigator() {
         screenOptions={{
           headerShown: false,
           animation: 'slide_from_right',
-          contentStyle: { backgroundColor: colors.bg },
+          contentStyle: { backgroundColor: palette.bg },
         }}
       >
         {token ? (
           <>
             <Stack.Screen name="Tabs" component={TabNavigator} />
-            <Stack.Screen name="Categories" component={CategoriesScreen} />
-            <Stack.Screen name="PaymentModes" component={PaymentModesScreen} />
-            <Stack.Screen name="IncomeTracker" component={IncomeTrackerScreen} />
-            <Stack.Screen name="ExpenseTracker" component={ExpenseTrackerScreen} />
-            <Stack.Screen name="AssetPortfolio" component={AssetPortfolioScreen} />
-            <Stack.Screen name="AssetClasses" component={AssetClassesScreen} />
-            <Stack.Screen name="SavingsGoals" component={SavingsGoalsScreen} />
-            <Stack.Screen name="DailyPlans" component={DailyPlansScreen} />
-            <Stack.Screen name="VisitedPlaces" component={VisitedPlacesScreen} />
-            <Stack.Screen name="BooksLibrary" component={BooksLibraryScreen} />
-            <Stack.Screen name="Profile" component={ProfileScreen} />
-            <Stack.Screen name="MasterData" component={MasterDataScreen} />
             <Stack.Screen name="Onboarding" component={OnboardingScreen} />
-            <Stack.Screen name="InterestLedger" component={InterestLedgerScreen} />
           </>
         ) : onboardingSeen ? (
           <Stack.Screen name="Login" component={LoginScreen} />

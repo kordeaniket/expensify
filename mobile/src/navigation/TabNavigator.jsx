@@ -8,17 +8,43 @@ import IncomeTrackerScreen from '../screens/IncomeTracker/IncomeTrackerScreen';
 import ExpenseTrackerScreen from '../screens/ExpenseTracker/ExpenseTrackerScreen';
 import DailyPlansScreen from '../screens/DailyPlans/DailyPlansScreen';
 import MoreScreen from '../screens/More/MoreScreen';
+import CategoriesScreen from '../screens/Categories/CategoriesScreen';
+import PaymentModesScreen from '../screens/PaymentModes/PaymentModesScreen';
+import AssetPortfolioScreen from '../screens/AssetPortfolio/AssetPortfolioScreen';
+import AssetClassesScreen from '../screens/AssetClasses/AssetClassesScreen';
+import SavingsGoalsScreen from '../screens/SavingsGoals/SavingsGoalsScreen';
+import VisitedPlacesScreen from '../screens/VisitedPlaces/VisitedPlacesScreen';
+import BooksLibraryScreen from '../screens/BooksLibrary/BooksLibraryScreen';
+import ProfileScreen from '../screens/Profile/ProfileScreen';
+import MasterDataScreen from '../screens/Masters/MasterDataScreen';
+import InterestLedgerScreen from '../screens/InterestLedger/InterestLedgerScreen';
 import { AppText } from '../components/common';
 import { useThemeMode } from '../context/ThemeContext';
-import { colors } from '../theme';
 
 const Tab = createBottomTabNavigator();
+const MAIN_TABS = ['Dashboard', 'Income', 'Expenses', 'Plans', 'More'];
 const ICONS = {
   Dashboard: { active: 'home', inactive: 'home-outline' },
   Income: { active: 'cash', inactive: 'cash-outline' },
   Expenses: { active: 'receipt', inactive: 'receipt-outline' },
   Plans: { active: 'today', inactive: 'today-outline' },
   More: { active: 'grid', inactive: 'grid-outline' },
+};
+
+const PARENT_TAB = {
+  IncomeTracker: 'Income',
+  ExpenseTracker: 'Expenses',
+  DailyPlans: 'Plans',
+  Categories: 'More',
+  PaymentModes: 'More',
+  AssetPortfolio: 'More',
+  AssetClasses: 'More',
+  SavingsGoals: 'More',
+  VisitedPlaces: 'More',
+  BooksLibrary: 'More',
+  MasterData: 'More',
+  InterestLedger: 'More',
+  Profile: 'Dashboard',
 };
 
 function TabItem({ route, focused, onPress, palette }) {
@@ -63,18 +89,24 @@ function TabItem({ route, focused, onPress, palette }) {
 
 function CustomTabBar({ state, navigation }) {
   const { colors: palette } = useThemeMode();
+  const activeRouteName = state.routes[state.index]?.name;
+  const highlightedTab = MAIN_TABS.includes(activeRouteName)
+    ? activeRouteName
+    : PARENT_TAB[activeRouteName] || 'More';
+  const visibleRoutes = state.routes.filter((r) => MAIN_TABS.includes(r.name));
+
   return (
     <View style={[styles.outerWrap, { backgroundColor: palette.bg }]}>
       <View style={[styles.bar, { backgroundColor: palette.surface, borderColor: palette.border }]}>
-        {state.routes.map((route, index) => {
-          const focused = state.index === index;
+        {visibleRoutes.map((route) => {
+          const focused = route.name === highlightedTab;
           const onPress = () => {
             const event = navigation.emit({
               type: 'tabPress',
               target: route.key,
               canPreventDefault: true,
             });
-            if (!focused && !event.defaultPrevented) {
+            if (activeRouteName !== route.name && !event.defaultPrevented) {
               navigation.navigate(route.name);
             }
           };
@@ -89,6 +121,7 @@ function CustomTabBar({ state, navigation }) {
 export default function TabNavigator() {
   return (
     <Tab.Navigator
+      backBehavior="history"
       tabBar={(props) => <CustomTabBar {...props} />}
       screenOptions={{ headerShown: false, lazy: true }}
     >
@@ -97,13 +130,27 @@ export default function TabNavigator() {
       <Tab.Screen name="Expenses" component={ExpenseTrackerScreen} />
       <Tab.Screen name="Plans" component={DailyPlansScreen} />
       <Tab.Screen name="More" component={MoreScreen} />
+
+      {/* Secondary pages kept inside TabNavigator so bottom nav stays visible everywhere */}
+      <Tab.Screen name="Categories" component={CategoriesScreen} />
+      <Tab.Screen name="PaymentModes" component={PaymentModesScreen} />
+      <Tab.Screen name="IncomeTracker" component={IncomeTrackerScreen} />
+      <Tab.Screen name="ExpenseTracker" component={ExpenseTrackerScreen} />
+      <Tab.Screen name="AssetPortfolio" component={AssetPortfolioScreen} />
+      <Tab.Screen name="AssetClasses" component={AssetClassesScreen} />
+      <Tab.Screen name="SavingsGoals" component={SavingsGoalsScreen} />
+      <Tab.Screen name="DailyPlans" component={DailyPlansScreen} />
+      <Tab.Screen name="VisitedPlaces" component={VisitedPlacesScreen} />
+      <Tab.Screen name="BooksLibrary" component={BooksLibraryScreen} />
+      <Tab.Screen name="Profile" component={ProfileScreen} />
+      <Tab.Screen name="MasterData" component={MasterDataScreen} />
+      <Tab.Screen name="InterestLedger" component={InterestLedgerScreen} />
     </Tab.Navigator>
   );
 }
 
 const styles = StyleSheet.create({
   outerWrap: {
-    backgroundColor: colors.bg,
     paddingHorizontal: 12,
     paddingBottom: 8,
     paddingTop: 4,
@@ -111,9 +158,7 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: 24,
     height: 68,
     paddingHorizontal: 6,
@@ -135,7 +180,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: colors.bg,
   },
   inactiveCircle: {
     width: 36,
@@ -146,11 +190,9 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 10.5,
     fontWeight: '600',
-    color: colors.textMuted,
     marginTop: -2,
   },
   labelActive: {
-    color: colors.primary,
     fontWeight: '700',
   },
 });
