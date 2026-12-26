@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import AppText from './AppText';
 import Button from './Button';
+import { useThemeMode } from '../../context/ThemeContext';
 import { colors, radius } from '../../theme';
 
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
@@ -48,6 +49,7 @@ export default function DatePicker({
     return Number.isNaN(d.getTime()) ? new Date() : d;
   }, [value]);
 
+  const { colors: palette } = useThemeMode();
   const [open, setOpen] = useState(false);
   const [anchorDate, setAnchorDate] = useState(selected);
   const [activeIndex, setActiveIndex] = useState(CENTER_INDEX);
@@ -102,19 +104,28 @@ export default function DatePicker({
         </AppText>
       ) : null}
 
-      <Pressable onPress={openModal} style={styles.trigger}>
-        <AppText style={styles.triggerText}>
+      <Pressable
+        onPress={openModal}
+        style={[styles.trigger, { backgroundColor: palette.surface, borderColor: palette.border }]}
+      >
+        <AppText style={[styles.triggerText, { color: palette.text }]}>
           {value ? formatDisplay(selected) : placeholder}
         </AppText>
-        <Ionicons name="calendar-outline" size={18} color={colors.textMuted} />
+        <Ionicons name="calendar-outline" size={18} color={palette.textMuted} />
       </Pressable>
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
-          <Pressable style={styles.card} onPress={() => {}}>
+          <Pressable
+            style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}
+            onPress={() => {}}
+          >
             <View style={styles.header}>
-              <Pressable onPress={() => scrollToOffsetIndex(activeIndex - 1)} style={styles.navBtn}>
-                <Ionicons name="chevron-back" size={20} color={colors.text} />
+              <Pressable
+                onPress={() => scrollToOffsetIndex(activeIndex - 1)}
+                style={[styles.navBtn, { backgroundColor: palette.surfaceAlt }]}
+              >
+                <Ionicons name="chevron-back" size={20} color={palette.text} />
               </Pressable>
               <View style={styles.headerCenter}>
                 <AppText variant="h2" style={styles.monthTitle}>
@@ -122,8 +133,11 @@ export default function DatePicker({
                 </AppText>
                 <AppText variant="caption" style={styles.swipeHint}>Swipe left or right</AppText>
               </View>
-              <Pressable onPress={() => scrollToOffsetIndex(activeIndex + 1)} style={styles.navBtn}>
-                <Ionicons name="chevron-forward" size={20} color={colors.text} />
+              <Pressable
+                onPress={() => scrollToOffsetIndex(activeIndex + 1)}
+                style={[styles.navBtn, { backgroundColor: palette.surfaceAlt }]}
+              >
+                <Ionicons name="chevron-forward" size={20} color={palette.text} />
               </Pressable>
             </View>
 

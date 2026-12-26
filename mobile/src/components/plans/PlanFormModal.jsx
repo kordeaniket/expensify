@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText, Input, Button, Dropdown, DatePicker, ColorPicker, THEME_COLORS } from '../common';
 import useFetch from '../../hooks/useFetch';
 import { getMasters, createMaster } from '../../services/masterService';
+import { useThemeMode } from '../../context/ThemeContext';
 import { colors, radius } from '../../theme';
 
 const PRIORITIES = ['High', 'Medium', 'Low'];
@@ -22,6 +23,7 @@ const TIME_SLOTS = [
 ];
 
 export default function PlanFormModal({ visible, plan, defaultDate, onClose, onSubmit, saving }) {
+  const { colors: palette } = useThemeMode();
   const { data: catItems, reload: reloadCats } = useFetch(() => getMasters({ group: 'plan_category' }), [visible]);
   const categoryOptions = (catItems || []).map((c) => c.name);
 
@@ -92,11 +94,11 @@ export default function PlanFormModal({ visible, plan, defaultDate, onClose, onS
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.backdrop}
       >
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { backgroundColor: palette.bg, borderColor: palette.border }]}>
           <View style={styles.header}>
             <AppText variant="h2">{plan ? 'Edit Daily Plan' : 'Add Daily Plan'}</AppText>
             <Pressable onPress={onClose}>
-              <Ionicons name="close" size={24} color={colors.textMuted} />
+              <Ionicons name="close" size={24} color={palette.textMuted} />
             </Pressable>
           </View>
 
@@ -160,15 +162,15 @@ export default function PlanFormModal({ visible, plan, defaultDate, onClose, onS
                 onChangeText={setSubInput}
                 onSubmitEditing={addSubtask}
                 placeholder="Add step (e.g. Call vendor)"
-                placeholderTextColor={colors.textMuted}
-                style={styles.subInput}
+                placeholderTextColor={palette.textMuted}
+                style={[styles.subInput, { backgroundColor: palette.surface, color: palette.text, borderColor: palette.border }]}
                 returnKeyType="done"
               />
               <Button title="Add" variant="secondary" size="sm" onPress={addSubtask} />
             </View>
 
             {subtasks.length > 0 ? (
-              <View style={styles.subList}>
+              <View style={[styles.subList, { backgroundColor: palette.surface, borderColor: palette.border }]}>
                 {subtasks.map((s, idx) => (
                   <View key={`${s.title}-${idx}`} style={styles.subItem}>
                     <AppText style={styles.subItemText} numberOfLines={1}>• {s.title}</AppText>

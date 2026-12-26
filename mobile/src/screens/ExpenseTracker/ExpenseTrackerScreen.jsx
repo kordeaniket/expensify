@@ -24,6 +24,7 @@ import {
 } from '../../components/common';
 import useFetch from '../../hooks/useFetch';
 import useScrollToTop from '../../hooks/useScrollToTop';
+import { useThemeMode } from '../../context/ThemeContext';
 import {
   getTransactions,
   getExpenseSummary,
@@ -38,6 +39,7 @@ import { colors, radius } from '../../theme';
 
 export default function ExpenseTrackerScreen({ navigation }) {
   const listRef = useScrollToTop();
+  const { colors: palette } = useThemeMode();
   const [search, setSearch] = useState('');
   const [filterCat, setFilterCat] = useState('All');
 
@@ -183,30 +185,30 @@ export default function ExpenseTrackerScreen({ navigation }) {
   const listHeader = (
     <View>
 
-      <View style={styles.totalCard}>
+      <View style={[styles.totalCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
         <View style={styles.statTopRow}>
-          <AppText variant="caption" style={styles.statLabel}>Total Expenses</AppText>
+          <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>Total Expenses</AppText>
           {stats.topCategory ? (
             <View style={styles.topCatBadge}>
-              <AppText variant="caption" style={styles.topCatText}>
+              <AppText variant="caption" style={[styles.topCatText, { color: palette.danger }]}>
                 Top: {stats.topCategory.name}
               </AppText>
             </View>
           ) : null}
         </View>
-        <AppText variant="h1" style={styles.totalValue}>
+        <AppText variant="h1" style={[styles.totalValue, { color: palette.danger }]}>
           {formatCurrencyExact(stats.totalExpense)}
         </AppText>
       </View>
 
       <View style={styles.statRow}>
-        <View style={styles.statCard}>
-          <AppText variant="caption" style={styles.statLabel}>This Month</AppText>
-          <AppText style={styles.statValue}>{formatCurrencyExact(stats.thisMonthExpense)}</AppText>
+        <View style={[styles.statCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+          <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>This Month</AppText>
+          <AppText style={[styles.statValue, { color: palette.text }]}>{formatCurrencyExact(stats.thisMonthExpense)}</AppText>
         </View>
-        <View style={styles.statCard}>
-          <AppText variant="caption" style={styles.statLabel}>Today's Spend</AppText>
-          <AppText style={styles.statValue}>{formatCurrencyExact(stats.todayExpense)}</AppText>
+        <View style={[styles.statCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+          <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>Today's Spend</AppText>
+          <AppText style={[styles.statValue, { color: palette.text }]}>{formatCurrencyExact(stats.todayExpense)}</AppText>
         </View>
       </View>
 
@@ -226,9 +228,12 @@ export default function ExpenseTrackerScreen({ navigation }) {
             <Pressable
               key={cat}
               onPress={() => setFilterCat(cat)}
-              style={[styles.filterChip, active && styles.filterChipActive]}
+              style={[
+                styles.filterChip,
+                { backgroundColor: active ? palette.surfaceAlt : palette.surface, borderColor: active ? palette.primary : palette.border },
+              ]}
             >
-              <AppText variant="caption" style={[styles.filterText, active && styles.filterTextActive]}>
+              <AppText variant="caption" style={{ color: active ? palette.primary : palette.textMuted, fontWeight: active ? '700' : '500' }}>
                 {cat}
               </AppText>
             </Pressable>
@@ -238,8 +243,8 @@ export default function ExpenseTrackerScreen({ navigation }) {
 
       <View style={styles.logHeader}>
         <AppText variant="h2">Expense Log</AppText>
-        <View style={styles.countBadge}>
-          <AppText variant="caption" style={styles.countText}>
+        <View style={[styles.countBadge, { backgroundColor: palette.surfaceAlt }]}>
+          <AppText variant="caption" style={[styles.countText, { color: palette.primary }]}>
             {records.length} records
           </AppText>
         </View>
@@ -277,34 +282,34 @@ export default function ExpenseTrackerScreen({ navigation }) {
         }
         renderItem={({ item, index }) => (
           <FadeSlideIn delay={Math.min(index, 8) * 40}>
-            <View style={styles.logCard}>
+            <View style={[styles.logCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
             <View style={styles.logTop}>
               <View style={styles.snWrap}>
-                <View style={styles.snBadge}>
-                  <AppText variant="caption" style={styles.snText}>#{index + 1}</AppText>
+                <View style={[styles.snBadge, { backgroundColor: palette.surfaceAlt }]}>
+                  <AppText variant="caption" style={[styles.snText, { color: palette.primary }]}>#{index + 1}</AppText>
                 </View>
-                <AppText style={styles.itemTitle} numberOfLines={1}>
+                <AppText style={[styles.itemTitle, { color: palette.text }]} numberOfLines={1}>
                   {item.title || item.category}
                 </AppText>
               </View>
-              <AppText style={styles.amountText}>-{formatCurrencyExact(item.amount)}</AppText>
+              <AppText style={[styles.amountText, { color: palette.danger }]}>-{formatCurrencyExact(item.amount)}</AppText>
             </View>
 
             <View style={styles.metaRow}>
-              <View style={styles.pill}>
-                <Ionicons name="pricetag-outline" size={12} color={colors.primary} />
-                <AppText variant="caption" style={styles.pillText}>
+              <View style={[styles.pill, { backgroundColor: palette.surfaceAlt }]}>
+                <Ionicons name="pricetag-outline" size={12} color={palette.primary} />
+                <AppText variant="caption" style={[styles.pillText, { color: palette.text }]}>
                   {item.category}
                   {item.subcategory ? ` • ${item.subcategory}` : ''}
                 </AppText>
               </View>
-              <View style={styles.pill}>
-                <Ionicons name="card-outline" size={12} color={colors.accentTeal} />
-                <AppText variant="caption" style={styles.pillText}>{item.paymentMode || 'Cash'}</AppText>
+              <View style={[styles.pill, { backgroundColor: palette.surfaceAlt }]}>
+                <Ionicons name="card-outline" size={12} color={palette.accentTeal} />
+                <AppText variant="caption" style={[styles.pillText, { color: palette.text }]}>{item.paymentMode || 'Cash'}</AppText>
               </View>
-              <View style={styles.pill}>
-                <Ionicons name="calendar-outline" size={12} color={colors.textMuted} />
-                <AppText variant="caption" style={styles.pillText}>{formatDate(item.date)}</AppText>
+              <View style={[styles.pill, { backgroundColor: palette.surfaceAlt }]}>
+                <Ionicons name="calendar-outline" size={12} color={palette.textMuted} />
+                <AppText variant="caption" style={[styles.pillText, { color: palette.text }]}>{formatDate(item.date)}</AppText>
               </View>
             </View>
 
@@ -331,11 +336,11 @@ export default function ExpenseTrackerScreen({ navigation }) {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={styles.modalBackdrop}
         >
-          <View style={styles.modalSheet}>
+          <View style={[styles.modalSheet, { backgroundColor: palette.bg, borderColor: palette.border }]}>
             <View style={styles.modalHeader}>
               <AppText variant="h2">{editingId ? 'Edit Expense' : 'Add Expense'}</AppText>
               <Pressable onPress={() => setModalVisible(false)}>
-                <Ionicons name="close" size={24} color={colors.textMuted} />
+                <Ionicons name="close" size={24} color={palette.textMuted} />
               </Pressable>
             </View>
 

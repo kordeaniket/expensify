@@ -18,6 +18,7 @@ import LoanActionModal from '../../components/loans/LoanActionModal';
 import LoanLedgerModal from '../../components/loans/LoanLedgerModal';
 import useFetch from '../../hooks/useFetch';
 import useScrollToTop from '../../hooks/useScrollToTop';
+import { useThemeMode } from '../../context/ThemeContext';
 import {
   getLoanClients,
   getLoanSummary,
@@ -38,6 +39,7 @@ const STATUS_TABS = [
 
 export default function InterestLedgerScreen({ navigation }) {
   const listRef = useScrollToTop();
+  const { isDark } = useThemeMode();
   const [statusFilter, setStatusFilter] = useState('All');
   const [search, setSearch] = useState('');
 
@@ -165,7 +167,7 @@ export default function InterestLedgerScreen({ navigation }) {
 
   const listHeader = (
     <View>
-      <LinearGradient colors={['#272042', '#1A1A2E']} style={styles.heroCard}>
+      <LinearGradient colors={isDark ? ['#272042', '#1A1A2E'] : ['#FFFFFF', '#EEF2FF']} style={styles.heroCard}>
         <View style={styles.heroTop}>
           <View>
             <AppText variant="caption" style={styles.heroEyebrow}>

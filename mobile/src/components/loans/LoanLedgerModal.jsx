@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Modal, View, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText, AlertDialog } from '../common';
+import { useThemeMode } from '../../context/ThemeContext';
 import { formatCurrencyExact, formatDate } from '../../utils/format';
 import { colors, radius } from '../../theme';
 
@@ -18,6 +19,7 @@ export default function LoanLedgerModal({
   onDeleteEntry,
   apiError,
 }) {
+  const { colors: palette } = useThemeMode();
   const [deleteTargetId, setDeleteTargetId] = useState(null);
 
   if (!client) return null;
@@ -25,7 +27,7 @@ export default function LoanLedgerModal({
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { backgroundColor: palette.bg, borderColor: palette.border }]}>
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
               <AppText variant="h2" numberOfLines={1}>{client.clientName} — Ledger</AppText>
@@ -34,7 +36,7 @@ export default function LoanLedgerModal({
               </AppText>
             </View>
             <Pressable onPress={onClose} hitSlop={8}>
-              <Ionicons name="close" size={24} color={colors.textMuted} />
+              <Ionicons name="close" size={24} color={palette.textMuted} />
             </Pressable>
           </View>
 
@@ -45,7 +47,7 @@ export default function LoanLedgerModal({
             </View>
           ) : null}
 
-          <View style={styles.summaryStrip}>
+          <View style={[styles.summaryStrip, { backgroundColor: palette.surface, borderColor: palette.border }]}>
             <View style={styles.summaryCol}>
               <AppText variant="caption">Given</AppText>
               <AppText style={styles.summaryVal}>{formatCurrencyExact(client.totalPrincipalGiven)}</AppText>
@@ -77,7 +79,7 @@ export default function LoanLedgerModal({
               client.ledger.map((entry) => {
                 const meta = ENTRY_META[entry.entryType] || ENTRY_META.interest_received;
                 return (
-                  <View key={entry._id} style={styles.ledgerRow}>
+                  <View key={entry._id} style={[styles.ledgerRow, { backgroundColor: palette.surface, borderColor: palette.border }]}>
                     <View style={{ flex: 1, marginRight: 8 }}>
                       <AppText style={[styles.ledgerType, { color: meta.color }]}>
                         {meta.label}

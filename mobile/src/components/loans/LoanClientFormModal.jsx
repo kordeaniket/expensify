@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText, Input, Button, Dropdown, DatePicker, SegmentPills } from '../common';
 import useFetch from '../../hooks/useFetch';
 import { getPaymentModes, createPaymentMode } from '../../services/paymentModeService';
+import { useThemeMode } from '../../context/ThemeContext';
 import { colors, radius } from '../../theme';
 
 const RATE_TYPES = [
@@ -25,6 +26,7 @@ const STATUS_OPTIONS = [
 ];
 
 export default function LoanClientFormModal({ visible, client, onClose, onSubmit, saving, apiError }) {
+  const { colors: palette } = useThemeMode();
   const { data: modesData, reload: reloadModes } = useFetch(getPaymentModes, [visible]);
   const modeOptions = useMemo(() => (modesData || []).map((m) => m.name), [modesData]);
 
@@ -115,11 +117,11 @@ export default function LoanClientFormModal({ visible, client, onClose, onSubmit
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.backdrop}
       >
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { backgroundColor: palette.bg, borderColor: palette.border }]}>
           <View style={styles.header}>
             <AppText variant="h2">{client ? 'Edit Lending Client' : 'Add Lending Client'}</AppText>
             <Pressable onPress={onClose} hitSlop={8}>
-              <Ionicons name="close" size={24} color={colors.textMuted} />
+              <Ionicons name="close" size={24} color={palette.textMuted} />
             </Pressable>
           </View>
 

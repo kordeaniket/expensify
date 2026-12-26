@@ -9,6 +9,7 @@ import ExpenseTrackerScreen from '../screens/ExpenseTracker/ExpenseTrackerScreen
 import DailyPlansScreen from '../screens/DailyPlans/DailyPlansScreen';
 import MoreScreen from '../screens/More/MoreScreen';
 import { AppText } from '../components/common';
+import { useThemeMode } from '../context/ThemeContext';
 import { colors } from '../theme';
 
 const Tab = createBottomTabNavigator();
@@ -20,7 +21,7 @@ const ICONS = {
   More: { active: 'grid', inactive: 'grid-outline' },
 };
 
-function TabItem({ route, focused, onPress }) {
+function TabItem({ route, focused, onPress, palette }) {
   const anim = useRef(new Animated.Value(focused ? 1 : 0)).current;
 
   useEffect(() => {
@@ -40,18 +41,18 @@ function TabItem({ route, focused, onPress }) {
     <Pressable onPress={onPress} style={styles.tabBtn}>
       <Animated.View style={[styles.iconWrap, { transform: [{ translateY }, { scale }] }]}>
         {focused ? (
-          <LinearGradient colors={colors.fabGradient} style={styles.activeCircle}>
+          <LinearGradient colors={palette.fabGradient} style={[styles.activeCircle, { borderColor: palette.bg }]}>
             <Ionicons name={iconSet.active} size={20} color="#FFFFFF" />
           </LinearGradient>
         ) : (
           <View style={styles.inactiveCircle}>
-            <Ionicons name={iconSet.inactive} size={21} color={colors.textMuted} />
+            <Ionicons name={iconSet.inactive} size={21} color={palette.textMuted} />
           </View>
         )}
       </Animated.View>
       <AppText
         variant="caption"
-        style={[styles.label, focused && styles.labelActive]}
+        style={[styles.label, { color: focused ? palette.primary : palette.textMuted }, focused && styles.labelActive]}
         numberOfLines={1}
       >
         {route.name}
@@ -61,9 +62,10 @@ function TabItem({ route, focused, onPress }) {
 }
 
 function CustomTabBar({ state, navigation }) {
+  const { colors: palette } = useThemeMode();
   return (
-    <View style={styles.outerWrap}>
-      <View style={styles.bar}>
+    <View style={[styles.outerWrap, { backgroundColor: palette.bg }]}>
+      <View style={[styles.bar, { backgroundColor: palette.surface, borderColor: palette.border }]}>
         {state.routes.map((route, index) => {
           const focused = state.index === index;
           const onPress = () => {
@@ -77,7 +79,7 @@ function CustomTabBar({ state, navigation }) {
             }
           };
 
-          return <TabItem key={route.key} route={route} focused={focused} onPress={onPress} />;
+          return <TabItem key={route.key} route={route} focused={focused} onPress={onPress} palette={palette} />;
         })}
       </View>
     </View>

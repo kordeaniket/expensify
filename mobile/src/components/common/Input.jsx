@@ -2,7 +2,8 @@ import React from 'react';
 import { View, TextInput, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import AppText from './AppText';
-import { colors, radius } from '../../theme';
+import { useThemeMode } from '../../context/ThemeContext';
+import { radius } from '../../theme';
 
 export default function Input({
   label,
@@ -14,30 +15,36 @@ export default function Input({
   style,
   ...rest
 }) {
+  const { colors: palette } = useThemeMode();
   return (
     <View style={[styles.wrap, containerStyle]}>
       {label ? (
-        <AppText variant="caption" style={styles.label}>
+        <AppText variant="caption" style={[styles.label, { color: palette.textMuted }]}>
           {label}
         </AppText>
       ) : null}
-      <View style={[styles.inputBox, error && styles.inputError]}>
+      <View
+        style={[
+          styles.inputBox,
+          { backgroundColor: palette.surface, borderColor: error ? palette.danger : palette.border },
+        ]}
+      >
         {leftIcon ? (
-          <Ionicons name={leftIcon} size={18} color={colors.textMuted} style={styles.leftIcon} />
+          <Ionicons name={leftIcon} size={18} color={palette.textMuted} style={styles.leftIcon} />
         ) : null}
         <TextInput
-          placeholderTextColor={colors.textMuted}
-          style={[styles.input, style]}
+          placeholderTextColor={palette.textMuted}
+          style={[styles.input, { color: palette.text }, style]}
           {...rest}
         />
         {rightIcon ? (
           <Pressable onPress={onRightPress} hitSlop={8}>
-            <Ionicons name={rightIcon} size={18} color={colors.textMuted} />
+            <Ionicons name={rightIcon} size={18} color={palette.textMuted} />
           </Pressable>
         ) : null}
       </View>
       {error ? (
-        <AppText variant="caption" style={styles.errorText}>
+        <AppText variant="caption" style={[styles.errorText, { color: palette.danger }]}>
           {error}
         </AppText>
       ) : null}
@@ -50,33 +57,25 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   label: {
-    color: colors.textMuted,
     fontWeight: '600',
     marginBottom: 6,
   },
   inputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.border,
     paddingHorizontal: 14,
-  },
-  inputError: {
-    borderColor: colors.danger,
   },
   leftIcon: {
     marginRight: 10,
   },
   input: {
     flex: 1,
-    color: colors.text,
     paddingVertical: 13,
     fontSize: 14,
   },
   errorText: {
-    color: colors.danger,
     marginTop: 4,
   },
 });

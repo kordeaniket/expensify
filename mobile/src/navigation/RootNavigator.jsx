@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { BackHandler } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
-import { NavigationContainer, DarkTheme, useNavigationContainerRef } from '@react-navigation/native';
+import { NavigationContainer, DarkTheme, DefaultTheme, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../context/AuthContext';
+import { useThemeMode } from '../context/ThemeContext';
 import { onNetworkError } from '../services/api';
 import AlertDialog from '../components/common/AlertDialog';
 import TabNavigator from './TabNavigator';
@@ -25,10 +26,12 @@ import InterestLedgerScreen from '../screens/InterestLedger/InterestLedgerScreen
 import { colors } from '../theme';
 
 const Stack = createNativeStackNavigator();
-const navTheme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: colors.bg } };
 
 export default function RootNavigator() {
   const { token, ready, onboardingSeen } = useAuth();
+  const { isDark } = useThemeMode();
+  const baseTheme = isDark ? DarkTheme : DefaultTheme;
+  const navTheme = { ...baseTheme, colors: { ...baseTheme.colors, background: colors.bg } };
   const navigationRef = useNavigationContainerRef();
   const [exitVisible, setExitVisible] = useState(false);
   const [offlineVisible, setOfflineVisible] = useState(false);

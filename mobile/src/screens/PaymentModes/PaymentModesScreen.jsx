@@ -24,6 +24,7 @@ import {
 } from '../../components/common';
 import useFetch from '../../hooks/useFetch';
 import useScrollToTop from '../../hooks/useScrollToTop';
+import { useThemeMode } from '../../context/ThemeContext';
 import {
   getPaymentModes,
   createPaymentMode,
@@ -45,6 +46,7 @@ const iconForType = (modeType) => MODE_TYPES.find((m) => m.label === modeType)?.
 
 export default function PaymentModesScreen({ navigation }) {
   const listRef = useScrollToTop();
+  const { colors: palette } = useThemeMode();
   const { data: modes, loading, reload } = useFetch(getPaymentModes);
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -155,7 +157,7 @@ export default function PaymentModesScreen({ navigation }) {
           )
         }
         renderItem={({ item }) => (
-          <View style={styles.modeCard}>
+          <View style={[styles.modeCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
             <View style={[styles.iconBadge, { backgroundColor: `${item.color || colors.accentTeal}22` }]}>
               <Ionicons
                 name={iconForType(item.modeType)}
@@ -184,11 +186,11 @@ export default function PaymentModesScreen({ navigation }) {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={styles.modalBackdrop}
         >
-          <View style={styles.modalSheet}>
+          <View style={[styles.modalSheet, { backgroundColor: palette.bg, borderColor: palette.border }]}>
             <View style={styles.modalHeader}>
               <AppText variant="h2">{editingId ? 'Edit Payment Mode' : 'Add Payment Mode'}</AppText>
               <Pressable onPress={() => setModalVisible(false)}>
-                <Ionicons name="close" size={24} color={colors.textMuted} />
+                <Ionicons name="close" size={24} color={palette.textMuted} />
               </Pressable>
             </View>
 

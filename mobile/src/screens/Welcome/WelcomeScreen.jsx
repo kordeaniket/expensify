@@ -9,6 +9,7 @@ import BarComparisonChart from '../../components/charts/BarComparisonChart';
 import TransactionItem from '../../components/transactions/TransactionItem';
 import useFetch from '../../hooks/useFetch';
 import useScrollToTop from '../../hooks/useScrollToTop';
+import { useThemeMode } from '../../context/ThemeContext';
 import { getDashboard } from '../../services/insightService';
 import { onDataMutated } from '../../services/api';
 import { formatCurrencyExact } from '../../utils/format';
@@ -28,6 +29,7 @@ const CHART_WIDTH = Dimensions.get('window').width - 64;
 
 export default function WelcomeScreen({ navigation }) {
   const scrollRef = useScrollToTop();
+  const { isDark, colors: palette } = useThemeMode();
   const [period, setPeriod] = useState('all');
   const { data, loading, reload } = useFetch(() => getDashboard({ period }), [period]);
 
@@ -60,7 +62,7 @@ export default function WelcomeScreen({ navigation }) {
         {loading && !data ? <Loader text="Loading dashboard..." /> : null}
 
         {/* Dynamic Period Filter Bar */}
-        <View style={styles.periodDock}>
+        <View style={[styles.periodDock, { backgroundColor: palette.surface, borderColor: palette.border }]}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.periodScroll}>
             {PERIODS.map((p) => {
               const active = period === p.key;
@@ -94,7 +96,7 @@ export default function WelcomeScreen({ navigation }) {
 
         {/* Net Worth & Cashflow Hero Card */}
         <FadeSlideIn delay={40}>
-          <LinearGradient colors={['#272042', '#1A1A2E']} style={styles.heroCard}>
+          <LinearGradient colors={isDark ? ['#272042', '#1A1A2E'] : ['#FFFFFF', '#EEF2FF']} style={[styles.heroCard, { borderColor: palette.border }]}>
           <View style={styles.heroTop}>
             <View>
               <AppText variant="caption" style={{ color: colors.primary, fontWeight: '700' }}>
@@ -136,7 +138,7 @@ export default function WelcomeScreen({ navigation }) {
 
         {/* Income vs Expense Monthly Bar Comparison */}
         <FadeSlideIn delay={100}>
-          <View style={styles.card}>
+          <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
             <View style={styles.cardHeader}>
               <AppText variant="h2">Income vs Expense</AppText>
               <AppText variant="caption">Last 6 months</AppText>
@@ -146,7 +148,7 @@ export default function WelcomeScreen({ navigation }) {
         </FadeSlideIn>
 
         {/* Expense Category Rings */}
-        <Pressable style={styles.card} onPress={() => navigation.navigate('ExpenseTracker')}>
+        <Pressable style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]} onPress={() => navigation.navigate('ExpenseTracker')}>
           <View style={styles.cardHeader}>
             <AppText variant="h2">Top Expense Categories</AppText>
             <AppText variant="caption" style={styles.linkText}>View All →</AppText>
@@ -169,7 +171,7 @@ export default function WelcomeScreen({ navigation }) {
 
         {/* Assets & Savings Goals Side-by-Side */}
         <View style={styles.dualRow}>
-          <Pressable style={styles.halfCard} onPress={() => navigation.navigate('AssetPortfolio')}>
+          <Pressable style={[styles.halfCard, { backgroundColor: palette.surface, borderColor: palette.border }]} onPress={() => navigation.navigate('AssetPortfolio')}>
             <View style={styles.halfTop}>
               <Ionicons name="briefcase-outline" size={18} color={colors.accentTeal} />
               <AppText variant="caption" style={styles.halfTitle}>Assets</AppText>
@@ -180,7 +182,7 @@ export default function WelcomeScreen({ navigation }) {
             <AppText variant="caption">{assets.count} holdings</AppText>
           </Pressable>
 
-          <Pressable style={styles.halfCard} onPress={() => navigation.navigate('SavingsGoals')}>
+          <Pressable style={[styles.halfCard, { backgroundColor: palette.surface, borderColor: palette.border }]} onPress={() => navigation.navigate('SavingsGoals')}>
             <View style={styles.halfTop}>
               <Ionicons name="disc-outline" size={18} color={colors.primary} />
               <AppText variant="caption" style={styles.halfTitle}>Savings Goals</AppText>
@@ -196,7 +198,7 @@ export default function WelcomeScreen({ navigation }) {
 
         {/* Today's Plans & Lifestyle */}
         <View style={styles.dualRow}>
-          <Pressable style={styles.halfCard} onPress={() => navigation.navigate('DailyPlans')}>
+          <Pressable style={[styles.halfCard, { backgroundColor: palette.surface, borderColor: palette.border }]} onPress={() => navigation.navigate('DailyPlans')}>
             <View style={styles.halfTop}>
               <Ionicons name="checkbox-outline" size={18} color={colors.accentPurple} />
               <AppText variant="caption" style={styles.halfTitle}>Today's Plans</AppText>
@@ -207,7 +209,7 @@ export default function WelcomeScreen({ navigation }) {
             <AppText variant="caption">{plans.percent}% completed</AppText>
           </Pressable>
 
-          <Pressable style={styles.halfCard} onPress={() => navigation.navigate('BooksLibrary')}>
+          <Pressable style={[styles.halfCard, { backgroundColor: palette.surface, borderColor: palette.border }]} onPress={() => navigation.navigate('BooksLibrary')}>
             <View style={styles.halfTop}>
               <Ionicons name="book-outline" size={18} color="#EC4899" />
               <AppText variant="caption" style={styles.halfTitle}>Books & Places</AppText>

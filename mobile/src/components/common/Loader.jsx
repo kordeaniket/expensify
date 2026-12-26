@@ -1,11 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Modal, Animated, Easing, StyleSheet } from 'react-native';
 import AppText from './AppText';
+import { useThemeMode } from '../../context/ThemeContext';
 import { colors, radius } from '../../theme';
 
 const SIZES = { small: 28, medium: 44, large: 60 };
 
 export default function Loader({ visible = true, text, size = 'medium', overlay = false }) {
+  const { colors: palette } = useThemeMode();
   const spin = useRef(new Animated.Value(0)).current;
   const pulse = useRef(new Animated.Value(0.85)).current;
 
@@ -50,7 +52,7 @@ export default function Loader({ visible = true, text, size = 'medium', overlay 
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
 
   const content = (
-    <View style={[styles.wrap, overlay && styles.overlayBox]}>
+    <View style={[styles.wrap, overlay && [styles.overlayBox, { backgroundColor: palette.surface, borderColor: palette.border }]]}>
       <View style={{ width: dim, height: dim, alignItems: 'center', justifyContent: 'center' }}>
         <Animated.View
           style={[

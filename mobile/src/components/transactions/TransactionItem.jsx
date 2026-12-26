@@ -1,22 +1,26 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import AppText from '../common/AppText';
+import { useThemeMode } from '../../context/ThemeContext';
 import { colors, radius } from '../../theme';
 import { formatCurrency, formatDate } from '../../utils/format';
 
 const accents = [colors.accentOrange, colors.accentTeal, colors.accentPurple];
 
 export default React.memo(function TransactionItem({ item, index = 0 }) {
+  const { colors: palette } = useThemeMode();
   const initial = (item.title || '?')[0].toUpperCase();
   return (
-    <View style={styles.row}>
-      <View style={styles.avatar}><AppText style={{ color: '#000', fontWeight: '700' }}>{initial}</AppText></View>
+    <View style={[styles.row, { backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border }]}>
+      <View style={[styles.avatar, { backgroundColor: palette.surfaceAlt }]}>
+        <AppText style={{ color: palette.text, fontWeight: '700' }}>{initial}</AppText>
+      </View>
       <View style={{ flex: 1, marginLeft: 12 }}>
-        <AppText style={{ fontWeight: '600' }}>{item.title}</AppText>
+        <AppText style={{ fontWeight: '600', color: palette.text }}>{item.title}</AppText>
         <AppText variant="caption">{formatDate(item.date)}</AppText>
       </View>
-      <View style={styles.amount}>
-        <AppText variant="caption" style={{ color: item.type === 'income' ? colors.success : colors.text }}>
+      <View style={[styles.amount, { borderColor: palette.border }]}>
+        <AppText variant="caption" style={{ color: item.type === 'income' ? palette.success : palette.text }}>
           {item.type === 'income' ? '+' : '-'}{formatCurrency(item.amount)}
         </AppText>
       </View>

@@ -3,7 +3,8 @@ import { Pressable, View, Animated, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import AppText from './AppText';
-import { colors, radius } from '../../theme';
+import { useThemeMode } from '../../context/ThemeContext';
+import { radius } from '../../theme';
 
 // variant: primary | secondary | danger | ghost
 export default function Button({
@@ -17,6 +18,7 @@ export default function Button({
   style,
   textStyle,
 }) {
+  const { colors: palette } = useThemeMode();
   const scale = useRef(new Animated.Value(1)).current;
   const isDisabled = disabled || loading;
   const padV = size === 'sm' ? 10 : 14;
@@ -33,7 +35,7 @@ export default function Button({
         <Ionicons
           name={icon}
           size={size === 'sm' ? 16 : 18}
-          color={variant === 'secondary' || variant === 'ghost' ? colors.text : '#FFFFFF'}
+          color={variant === 'secondary' || variant === 'ghost' ? palette.text : '#FFFFFF'}
           style={{ marginRight: 6 }}
         />
       ) : null}
@@ -41,8 +43,8 @@ export default function Button({
         style={[
           styles.txt,
           size === 'sm' && styles.txtSm,
-          variant === 'secondary' && styles.txtSecondary,
-          variant === 'ghost' && styles.txtGhost,
+          variant === 'secondary' && { color: palette.textMuted, fontWeight: '600' },
+          variant === 'ghost' && { color: palette.primary, fontWeight: '600' },
           textStyle,
         ]}
       >
@@ -62,7 +64,7 @@ export default function Button({
       >
         <Animated.View style={{ transform: [{ scale }] }}>
           <LinearGradient
-            colors={colors.fabGradient}
+            colors={palette.fabGradient}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={[styles.btn, { paddingVertical: padV, paddingHorizontal: padH }]}
@@ -86,8 +88,8 @@ export default function Button({
         style={[
           styles.btn,
           { paddingVertical: padV, paddingHorizontal: padH, transform: [{ scale }] },
-          variant === 'secondary' && styles.secondary,
-          variant === 'danger' && styles.danger,
+          variant === 'secondary' && { backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border },
+          variant === 'danger' && { backgroundColor: palette.danger },
           variant === 'ghost' && styles.ghost,
         ]}
       >
@@ -108,14 +110,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  secondary: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  danger: {
-    backgroundColor: colors.danger,
-  },
   ghost: {
     backgroundColor: 'transparent',
   },
@@ -129,13 +123,5 @@ const styles = StyleSheet.create({
   },
   txtSm: {
     fontSize: 13,
-  },
-  txtSecondary: {
-    color: colors.textMuted,
-    fontWeight: '600',
-  },
-  txtGhost: {
-    color: colors.primary,
-    fontWeight: '600',
   },
 });

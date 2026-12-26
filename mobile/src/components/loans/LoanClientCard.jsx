@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText, ScalePressable } from '../common';
+import { useThemeMode } from '../../context/ThemeContext';
 import { formatCurrencyExact, formatDate } from '../../utils/format';
 import { colors, radius } from '../../theme';
 
@@ -14,8 +15,9 @@ export default function LoanClientCard({
   onEdit,
   onDelete,
 }) {
+  const { colors: palette } = useThemeMode();
   const isSettled = client.status === 'Settled';
-  const accent = isSettled ? colors.success : colors.primary;
+  const accent = isSettled ? palette.success : palette.primary;
   const rateSuffix = client.rateType === 'yearly' ? '/ yr' : '/ mo';
   const repaidPct =
     client.totalPrincipalGiven > 0
@@ -23,7 +25,7 @@ export default function LoanClientCard({
       : 0;
 
   return (
-    <View style={[styles.card, { borderLeftColor: accent }]}>
+    <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border, borderLeftColor: accent }]}>
       <View style={styles.topRow}>
         <View style={styles.titleWrap}>
           <View style={[styles.avatar, { backgroundColor: `${accent}20` }]}>
@@ -60,40 +62,40 @@ export default function LoanClientCard({
       </View>
 
       <View style={styles.metricsGrid}>
-        <View style={styles.metricBox}>
+        <View style={[styles.metricBox, { backgroundColor: palette.surfaceAlt }]}>
           <AppText variant="caption" style={styles.metricLabel}>Given</AppText>
-          <AppText style={styles.metricVal} numberOfLines={1}>
+          <AppText style={[styles.metricVal, { color: palette.text }]} numberOfLines={1}>
             {formatCurrencyExact(client.totalPrincipalGiven)}
           </AppText>
         </View>
-        <View style={styles.metricBox}>
+        <View style={[styles.metricBox, { backgroundColor: palette.surfaceAlt }]}>
           <AppText variant="caption" style={styles.metricLabel}>Int. Earned</AppText>
-          <AppText style={[styles.metricVal, { color: colors.success }]} numberOfLines={1}>
+          <AppText style={[styles.metricVal, { color: palette.success }]} numberOfLines={1}>
             {formatCurrencyExact(client.totalInterestEarned)}
           </AppText>
         </View>
-        <View style={styles.metricBox}>
+        <View style={[styles.metricBox, { backgroundColor: palette.surfaceAlt }]}>
           <AppText variant="caption" style={styles.metricLabel}>Pend. Prin.</AppText>
-          <AppText style={[styles.metricVal, { color: colors.accentOrange }]} numberOfLines={1}>
+          <AppText style={[styles.metricVal, { color: palette.accentOrange }]} numberOfLines={1}>
             {formatCurrencyExact(client.pendingPrincipal)}
           </AppText>
         </View>
-        <View style={styles.metricBox}>
+        <View style={[styles.metricBox, { backgroundColor: palette.surfaceAlt }]}>
           <AppText variant="caption" style={styles.metricLabel}>Pend. Int.</AppText>
-          <AppText style={[styles.metricVal, { color: colors.danger }]} numberOfLines={1}>
+          <AppText style={[styles.metricVal, { color: palette.danger }]} numberOfLines={1}>
             {formatCurrencyExact(client.pendingInterest)}
           </AppText>
         </View>
       </View>
 
       <View style={styles.progressRow}>
-        <View style={styles.progressTrack}>
+        <View style={[styles.progressTrack, { backgroundColor: palette.surfaceAlt }]}>
           <View style={[styles.progressFill, { width: `${Math.max(repaidPct, 2)}%`, backgroundColor: accent }]} />
         </View>
         <AppText variant="caption" style={styles.progressLabel}>{repaidPct}% repaid</AppText>
       </View>
 
-      <View style={styles.quickActions}>
+      <View style={[styles.quickActions, { borderTopColor: palette.border }]}>
         <ScalePressable
           onPress={() => onCollectInterest(client)}
           style={[styles.quickBtn, { borderColor: `${colors.success}55`, backgroundColor: 'rgba(61, 220, 151, 0.12)' }]}
@@ -117,9 +119,9 @@ export default function LoanClientCard({
 
         <ScalePressable
           onPress={() => onOpenLedger(client)}
-          style={[styles.quickBtn, { borderColor: colors.border, backgroundColor: colors.surfaceAlt }]}
+          style={[styles.quickBtn, { borderColor: palette.border, backgroundColor: palette.surfaceAlt }]}
         >
-          <AppText variant="caption" style={[styles.quickText, { color: colors.primary }]}>Ledger</AppText>
+          <AppText variant="caption" style={[styles.quickText, { color: palette.primary }]}>Ledger</AppText>
         </ScalePressable>
       </View>
     </View>

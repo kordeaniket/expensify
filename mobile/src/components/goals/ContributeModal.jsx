@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Modal, View, Pressable, ScrollView, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText, Input, Button, SegmentPills } from '../common';
+import { useThemeMode } from '../../context/ThemeContext';
 import { formatCurrencyExact, formatDate } from '../../utils/format';
 import { colors, radius } from '../../theme';
 
@@ -12,6 +13,7 @@ const MODES = [
 ];
 
 export default function ContributeModal({ visible, goal, onClose, onSubmit, saving }) {
+  const { colors: palette } = useThemeMode();
   const [mode, setMode] = useState('deposit');
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
@@ -38,7 +40,7 @@ export default function ContributeModal({ visible, goal, onClose, onSubmit, savi
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.backdrop}
       >
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { backgroundColor: palette.bg, borderColor: palette.border }]}>
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
               <AppText variant="h2" numberOfLines={1}>{goal.title}</AppText>
@@ -47,7 +49,7 @@ export default function ContributeModal({ visible, goal, onClose, onSubmit, savi
               </AppText>
             </View>
             <Pressable onPress={onClose}>
-              <Ionicons name="close" size={24} color={colors.textMuted} />
+              <Ionicons name="close" size={24} color={palette.textMuted} />
             </Pressable>
           </View>
 

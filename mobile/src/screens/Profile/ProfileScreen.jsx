@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, ScrollView, Pressable, StyleSheet } from 'react-native';
+import { View, ScrollView, Pressable, Switch, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import ScreenContainer from '../../components/layout/ScreenContainer';
 import { Header, AppText, Input, Button, AlertDialog } from '../../components/common';
 import { useAuth } from '../../context/AuthContext';
+import { useThemeMode } from '../../context/ThemeContext';
 import useScrollToTop from '../../hooks/useScrollToTop';
 import { addFamilyMember, removeFamilyMember } from '../../services/authService';
 import { exportBackup, restoreBackup } from '../../services/backupService';
@@ -16,6 +17,7 @@ import { colors, radius } from '../../theme';
 export default function ProfileScreen({ navigation }) {
   const scrollRef = useScrollToTop();
   const { user, setUser, logout } = useAuth();
+  const { isDark, colors: palette, toggleTheme } = useThemeMode();
   const [memberName, setMemberName] = useState('');
   const [memberMobile, setMemberMobile] = useState('');
   const [saving, setSaving] = useState(false);
@@ -219,9 +221,9 @@ export default function ProfileScreen({ navigation }) {
     <ScreenContainer>
       <Header title="Profile" onLeft={navigation.canGoBack() ? () => navigation.goBack() : undefined} />
       <ScrollView ref={scrollRef} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.profileCard}>
+        <View style={[styles.profileCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
           <View style={styles.avatar}>
-            <Ionicons name="person" size={28} color={colors.primary} />
+            <Ionicons name="person" size={28} color={palette.primary} />
           </View>
           <View style={{ flex: 1 }}>
             <AppText variant="h2">{user?.name || 'User'}</AppText>
@@ -237,11 +239,11 @@ export default function ProfileScreen({ navigation }) {
           </View>
         </View>
 
-        <View style={styles.sectionCard}>
+        <View style={[styles.sectionCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
           <View style={styles.sectionHeader}>
             <AppText variant="h2">Family Members</AppText>
-            <View style={styles.countBadge}>
-              <AppText variant="caption" style={styles.countText}>{members.length} members</AppText>
+            <View style={[styles.countBadge, { backgroundColor: palette.surfaceAlt }]}>
+              <AppText variant="caption" style={[styles.countText, { color: palette.primary }]}>{members.length} members</AppText>
             </View>
           </View>
           <AppText variant="caption" style={styles.subText}>
@@ -270,7 +272,7 @@ export default function ProfileScreen({ navigation }) {
           ) : (
             <View style={styles.memberList}>
               {members.map((m) => (
-                <View key={m._id || m.mobile} style={styles.memberRow}>
+                <View key={m._id || m.mobile} style={[styles.memberRow, { backgroundColor: palette.surfaceAlt }]}>
                   <View>
                     <AppText style={styles.memberName}>{m.name}</AppText>
                     <AppText variant="caption">{m.mobile}</AppText>
@@ -284,10 +286,10 @@ export default function ProfileScreen({ navigation }) {
           )}
         </View>
 
-        <View style={styles.sectionCard}>
+        <View style={[styles.sectionCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
           <View style={styles.sectionHeader}>
             <AppText variant="h2">Google Drive Backup</AppText>
-            <Ionicons name="logo-google" size={18} color={colors.accentTeal} />
+            <Ionicons name="logo-google" size={18} color={palette.accentTeal} />
           </View>
           <AppText variant="caption" style={styles.subText}>
             Export all transactions, assets, goals, plans, and masters to Google Drive or restore from a saved backup file.
@@ -314,7 +316,7 @@ export default function ProfileScreen({ navigation }) {
           </View>
         </View>
 
-        <View style={styles.sectionCard}>
+        <View style={[styles.sectionCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
           <AppText variant="h2" style={{ marginBottom: 12 }}>Account & Preferences</AppText>
 
           <Pressable
@@ -341,29 +343,21 @@ export default function ProfileScreen({ navigation }) {
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </Pressable>
 
-          <Pressable
-            onPress={() =>
-              setAlertState({
-                visible: true,
-                type: 'info',
-                icon: 'settings-outline',
-                title: 'Settings',
-                message: `Currency: ${user?.currency || 'INR'}\nTheme: Dark Mode`,
-                confirmText: 'OK',
-                onConfirm: () => setAlertState({ visible: false }),
-              })
-            }
-            style={styles.menuRow}
-          >
+          <View style={styles.menuRow}>
             <View style={[styles.menuIcon, { backgroundColor: 'rgba(22, 197, 216, 0.16)' }]}>
-              <Ionicons name="settings-outline" size={18} color={colors.accentTeal} />
+              <Ionicons name={isDark ? 'moon-outline' : 'sunny-outline'} size={18} color={colors.accentTeal} />
             </View>
             <View style={{ flex: 1 }}>
-              <AppText style={styles.menuTitle}>Settings</AppText>
-              <AppText variant="caption">Currency ({user?.currency || 'INR'}), preferences</AppText>
+              <AppText style={styles.menuTitle}>Appearance</AppText>
+              <AppText variant="caption">{isDark ? 'Dark Mode' : 'Light Mode'} • Currency ({user?.currency || 'INR'})</AppText>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-          </Pressable>
+            <Switch
+              value={!isDark}
+              onValueChange={toggleTheme}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
 
           <Pressable
             onPress={() => navigation.navigate('Onboarding')}

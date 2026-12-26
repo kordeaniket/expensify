@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText, Input, Button, Dropdown, DatePicker } from '../common';
 import useFetch from '../../hooks/useFetch';
 import { getPaymentModes, createPaymentMode } from '../../services/paymentModeService';
+import { useThemeMode } from '../../context/ThemeContext';
 import { formatCurrencyExact } from '../../utils/format';
 import { colors, radius } from '../../theme';
 
@@ -31,6 +32,7 @@ export default function LoanActionModal({
   saving,
   apiError,
 }) {
+  const { colors: palette } = useThemeMode();
   const { data: modesData, reload: reloadModes } = useFetch(getPaymentModes, [visible]);
   const modeOptions = useMemo(() => (modesData || []).map((m) => m.name), [modesData]);
 
@@ -117,7 +119,7 @@ export default function LoanActionModal({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.backdrop}
       >
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { backgroundColor: palette.bg, borderColor: palette.border }]}>
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
               <AppText variant="h2" numberOfLines={1}>
@@ -128,7 +130,7 @@ export default function LoanActionModal({
               </AppText>
             </View>
             <Pressable onPress={onClose} hitSlop={8}>
-              <Ionicons name="close" size={24} color={colors.textMuted} />
+              <Ionicons name="close" size={24} color={palette.textMuted} />
             </Pressable>
           </View>
 

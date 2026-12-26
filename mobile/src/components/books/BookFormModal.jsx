@@ -12,11 +12,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText, Input, Button, Dropdown, ColorPicker, THEME_COLORS } from '../common';
 import useFetch from '../../hooks/useFetch';
 import { getMasters, createMaster } from '../../services/masterService';
+import { useThemeMode } from '../../context/ThemeContext';
 import { colors } from '../../theme';
 
 const STATUSES = ['Want to Read', 'Reading', 'Completed'];
 
 export default function BookFormModal({ visible, book, onClose, onSubmit, saving }) {
+  const { colors: palette } = useThemeMode();
   const { data: genreItems, reload: reloadGenres } = useFetch(() => getMasters({ group: 'book_genre' }), [visible]);
   const genreOptions = (genreItems || []).map((g) => g.name);
 
@@ -78,11 +80,11 @@ export default function BookFormModal({ visible, book, onClose, onSubmit, saving
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.backdrop}
       >
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { backgroundColor: palette.bg, borderColor: palette.border }]}>
           <View style={styles.header}>
             <AppText variant="h2">{book ? 'Edit Book' : 'Add Book'}</AppText>
             <Pressable onPress={onClose}>
-              <Ionicons name="close" size={24} color={colors.textMuted} />
+              <Ionicons name="close" size={24} color={palette.textMuted} />
             </Pressable>
           </View>
 

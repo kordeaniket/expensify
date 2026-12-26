@@ -3,6 +3,7 @@ import { Modal, View, Pressable, Animated, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import AppText from './AppText';
+import { useThemeMode } from '../../context/ThemeContext';
 import { colors, radius } from '../../theme';
 
 const VARIANTS = {
@@ -39,12 +40,18 @@ export default function AlertDialog({
     }
   }, [visible, opacity, scale]);
 
+  const { colors: palette } = useThemeMode();
   const variant = VARIANTS[type] || VARIANTS.info;
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onCancel || onConfirm}>
       <Animated.View style={[styles.backdrop, { opacity }]}>
-        <Animated.View style={[styles.card, { transform: [{ scale }] }]}>
+        <Animated.View
+          style={[
+            styles.card,
+            { backgroundColor: palette.surface, borderColor: palette.border, transform: [{ scale }] },
+          ]}
+        >
           <View style={[styles.iconBadge, { backgroundColor: `${variant.color}20` }]}>
             <Ionicons name={icon || variant.icon} size={28} color={variant.color} />
           </View>

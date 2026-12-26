@@ -25,6 +25,7 @@ import {
 } from '../../components/common';
 import useFetch from '../../hooks/useFetch';
 import useScrollToTop from '../../hooks/useScrollToTop';
+import { useThemeMode } from '../../context/ThemeContext';
 import {
   getCategories,
   createCategory,
@@ -40,6 +41,7 @@ const TYPE_OPTIONS = [
 
 export default function CategoriesScreen({ navigation }) {
   const listRef = useScrollToTop();
+  const { colors: palette } = useThemeMode();
   const [filterType, setFilterType] = useState('expense');
   const { data: categories, loading, reload } = useFetch(() => getCategories({ type: filterType }), [filterType]);
 
@@ -205,7 +207,7 @@ export default function CategoriesScreen({ navigation }) {
           )
         }
         renderItem={({ item }) => (
-          <View style={styles.catCard}>
+          <View style={[styles.catCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
             <View style={styles.catTop}>
               <View style={styles.catTitleRow}>
                 <View style={[styles.colorDot, { backgroundColor: item.color || colors.primary }]} />
@@ -243,11 +245,11 @@ export default function CategoriesScreen({ navigation }) {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={styles.modalBackdrop}
         >
-          <View style={styles.modalSheet}>
+          <View style={[styles.modalSheet, { backgroundColor: palette.bg, borderColor: palette.border }]}>
             <View style={styles.modalHeader}>
               <AppText variant="h2">{editingId ? 'Edit Category' : 'Add Category'}</AppText>
               <Pressable onPress={() => setModalVisible(false)}>
-                <Ionicons name="close" size={24} color={colors.textMuted} />
+                <Ionicons name="close" size={24} color={palette.textMuted} />
               </Pressable>
             </View>
 

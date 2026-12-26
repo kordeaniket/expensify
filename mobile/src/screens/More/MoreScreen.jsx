@@ -4,6 +4,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import ScreenContainer from '../../components/layout/ScreenContainer';
 import { Header, AppText, AlertDialog, FadeSlideIn, ScalePressable } from '../../components/common';
 import useScrollToTop from '../../hooks/useScrollToTop';
+import { useThemeMode } from '../../context/ThemeContext';
 import { colors, radius } from '../../theme';
 
 const MENU_SECTIONS = [
@@ -33,6 +34,7 @@ const MENU_SECTIONS = [
 
 export default function MoreScreen({ navigation }) {
   const scrollRef = useScrollToTop();
+  const { colors: palette } = useThemeMode();
   const [alertState, setAlertState] = useState({ visible: false });
 
   const handlePress = (item) => {
@@ -57,11 +59,11 @@ export default function MoreScreen({ navigation }) {
         {MENU_SECTIONS.map((section, sIdx) => (
           <FadeSlideIn key={section.title} delay={sIdx * 60} style={styles.section}>
             <View style={styles.sectionHeader}>
-              <AppText variant="caption" style={styles.sectionTitle}>
+              <AppText variant="caption" style={[styles.sectionTitle, { color: palette.textMuted }]}>
                 {section.title}
               </AppText>
-              <View style={styles.countPill}>
-                <AppText variant="caption" style={styles.countText}>
+              <View style={[styles.countPill, { backgroundColor: palette.surfaceAlt }]}>
+                <AppText variant="caption" style={[styles.countText, { color: palette.primary }]}>
                   {section.items.length}
                 </AppText>
               </View>
@@ -78,7 +80,10 @@ export default function MoreScreen({ navigation }) {
                     distance={10}
                     style={styles.tileWrap}
                   >
-                    <ScalePressable onPress={() => handlePress(item)} style={styles.card}>
+                    <ScalePressable
+                      onPress={() => handlePress(item)}
+                      style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}
+                    >
                       <View
                         style={[
                           styles.iconBadge,
@@ -90,7 +95,7 @@ export default function MoreScreen({ navigation }) {
                       >
                         <IconComponent name={item.icon} size={23} color={item.color} />
                       </View>
-                      <AppText style={styles.label} numberOfLines={2}>
+                      <AppText style={[styles.label, { color: palette.text }]} numberOfLines={2}>
                         {item.label}
                       </AppText>
                     </ScalePressable>
@@ -167,7 +172,6 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   label: {
-    color: colors.text,
     fontSize: 12.5,
     lineHeight: 16,
     fontWeight: '600',

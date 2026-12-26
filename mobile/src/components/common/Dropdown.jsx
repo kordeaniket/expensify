@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import AppText from './AppText';
+import { useThemeMode } from '../../context/ThemeContext';
 import { colors, radius } from '../../theme';
 
 export default function Dropdown({
@@ -25,6 +26,7 @@ export default function Dropdown({
   addLabel,
   containerStyle,
 }) {
+  const { colors: palette } = useThemeMode();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [addingMode, setAddingMode] = useState(false);
@@ -81,21 +83,24 @@ export default function Dropdown({
         </AppText>
       ) : null}
 
-      <Pressable onPress={() => setOpen(true)} style={styles.trigger}>
+      <Pressable
+        onPress={() => setOpen(true)}
+        style={[styles.trigger, { backgroundColor: palette.surface, borderColor: palette.border }]}
+      >
         <View style={styles.triggerLeft}>
           {selectedItem?.icon ? (
             <Ionicons
               name={selectedItem.icon}
               size={18}
-              color={selectedItem.color || colors.primary}
+              color={selectedItem.color || palette.primary}
               style={{ marginRight: 10 }}
             />
           ) : null}
-          <AppText style={[styles.triggerText, !selectedItem && styles.placeholder]}>
+          <AppText style={[styles.triggerText, { color: selectedItem ? palette.text : palette.textMuted }]}>
             {selectedItem ? selectedItem.label : placeholder}
           </AppText>
         </View>
-        <Ionicons name="chevron-down" size={18} color={colors.textMuted} />
+        <Ionicons name="chevron-down" size={18} color={palette.textMuted} />
       </Pressable>
 
       <Modal visible={open} transparent animationType="slide" onRequestClose={closeSheet}>
@@ -104,23 +109,23 @@ export default function Dropdown({
           style={{ flex: 1 }}
         >
           <Pressable style={styles.backdrop} onPress={closeSheet}>
-            <Pressable style={styles.sheet} onPress={() => {}}>
+            <Pressable style={[styles.sheet, { backgroundColor: palette.bg, borderColor: palette.border }]} onPress={() => {}}>
               <View style={styles.sheetHeader}>
                 <AppText variant="h2">{label || 'Select'}</AppText>
                 <Pressable onPress={closeSheet}>
-                  <Ionicons name="close" size={24} color={colors.textMuted} />
+                  <Ionicons name="close" size={24} color={palette.textMuted} />
                 </Pressable>
               </View>
 
               {searchable ? (
-                <View style={styles.searchBox}>
-                  <Ionicons name="search-outline" size={18} color={colors.textMuted} />
+                <View style={[styles.searchBox, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+                  <Ionicons name="search-outline" size={18} color={palette.textMuted} />
                   <TextInput
                     value={query}
                     onChangeText={setQuery}
                     placeholder="Search..."
-                    placeholderTextColor={colors.textMuted}
-                    style={styles.searchInput}
+                    placeholderTextColor={palette.textMuted}
+                    style={[styles.searchInput, { color: palette.text }]}
                   />
                 </View>
               ) : null}

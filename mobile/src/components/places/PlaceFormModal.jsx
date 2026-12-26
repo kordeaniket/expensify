@@ -13,9 +13,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText, Input, Button, Dropdown, DatePicker } from '../common';
 import useFetch from '../../hooks/useFetch';
 import { getMasters, createMaster } from '../../services/masterService';
+import { useThemeMode } from '../../context/ThemeContext';
 import { colors, radius } from '../../theme';
 
 export default function PlaceFormModal({ visible, place, onClose, onSubmit, saving }) {
+  const { colors: palette } = useThemeMode();
   const { data: catItems, reload: reloadCats } = useFetch(() => getMasters({ group: 'place_category' }), [visible]);
   const categoryOptions = (catItems || []).map((c) => c.name);
 
@@ -86,11 +88,11 @@ export default function PlaceFormModal({ visible, place, onClose, onSubmit, savi
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.backdrop}
       >
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { backgroundColor: palette.bg, borderColor: palette.border }]}>
           <View style={styles.header}>
             <AppText variant="h2">{place ? 'Edit Visited Place' : 'Add Visited Place'}</AppText>
             <Pressable onPress={onClose}>
-              <Ionicons name="close" size={24} color={colors.textMuted} />
+              <Ionicons name="close" size={24} color={palette.textMuted} />
             </Pressable>
           </View>
 

@@ -3,18 +3,29 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from './src/context/AuthContext';
+import { ThemeProvider, useThemeMode } from './src/context/ThemeContext';
 import RootNavigator from './src/navigation/RootNavigator';
-import { colors } from './src/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-export default function App() {
+function AppShell() {
+  const { isDark, colors: palette, themeReady } = useThemeMode();
+  if (!themeReady) return null;
+
   return (
-    <SafeAreaProvider style={{ flex: 1, backgroundColor: colors.bg }}>
+    <SafeAreaProvider style={{ flex: 1, backgroundColor: palette.bg }}>
       <AuthProvider>
-        <StatusBar style="light" />
+        <StatusBar style={isDark ? 'light' : 'dark'} />
         <RootNavigator />
       </AuthProvider>
     </SafeAreaProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <AppShell />
+    </ThemeProvider>
   );
 }

@@ -24,6 +24,7 @@ import {
 } from '../../components/common';
 import useFetch from '../../hooks/useFetch';
 import useScrollToTop from '../../hooks/useScrollToTop';
+import { useThemeMode } from '../../context/ThemeContext';
 import {
   getTransactions,
   getIncomeSummary,
@@ -38,6 +39,7 @@ import { colors, radius } from '../../theme';
 
 export default function IncomeTrackerScreen({ navigation }) {
   const listRef = useScrollToTop();
+  const { colors: palette } = useThemeMode();
   const txns = useFetch(() => getTransactions({ type: 'income', limit: 100 }));
   const summary = useFetch(getIncomeSummary);
   const cats = useFetch(() => getCategories({ type: 'income' }));
@@ -152,31 +154,31 @@ export default function IncomeTrackerScreen({ navigation }) {
   const listHeader = (
     <View>
 
-      <View style={styles.totalCard}>
+      <View style={[styles.totalCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
         <View style={styles.statTopRow}>
-          <AppText variant="caption" style={styles.statLabel}>Total Income Logged</AppText>
-          <MaterialCommunityIcons name="piggy-bank-outline" size={20} color={colors.success} />
+          <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>Total Income Logged</AppText>
+          <MaterialCommunityIcons name="piggy-bank-outline" size={20} color={palette.success} />
         </View>
-        <AppText variant="h1" style={styles.totalValue}>
+        <AppText variant="h1" style={[styles.totalValue, { color: palette.success }]}>
           {formatCurrencyExact(stats.totalIncome)}
         </AppText>
       </View>
 
       <View style={styles.statRow}>
-        <View style={styles.statCard}>
-          <AppText variant="caption" style={styles.statLabel}>This Month's Earnings</AppText>
-          <AppText style={styles.statValue}>{formatCurrencyExact(stats.thisMonthIncome)}</AppText>
+        <View style={[styles.statCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+          <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>This Month's Earnings</AppText>
+          <AppText style={[styles.statValue, { color: palette.text }]}>{formatCurrencyExact(stats.thisMonthIncome)}</AppText>
         </View>
-        <View style={styles.statCard}>
-          <AppText variant="caption" style={styles.statLabel}>Total Salary Credited</AppText>
-          <AppText style={styles.statValue}>{formatCurrencyExact(stats.totalSalary)}</AppText>
+        <View style={[styles.statCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+          <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>Total Salary Credited</AppText>
+          <AppText style={[styles.statValue, { color: palette.text }]}>{formatCurrencyExact(stats.totalSalary)}</AppText>
         </View>
       </View>
 
       <View style={styles.logHeader}>
         <AppText variant="h2">Income Log</AppText>
-        <View style={styles.countBadge}>
-          <AppText variant="caption" style={styles.countText}>
+        <View style={[styles.countBadge, { backgroundColor: palette.surfaceAlt }]}>
+          <AppText variant="caption" style={[styles.countText, { color: palette.primary }]}>
             {stats.count || records.length} records
           </AppText>
         </View>
@@ -214,25 +216,25 @@ export default function IncomeTrackerScreen({ navigation }) {
         }
         renderItem={({ item, index }) => (
           <FadeSlideIn delay={Math.min(index, 8) * 40}>
-            <View style={styles.logCard}>
+            <View style={[styles.logCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
             <View style={styles.logTop}>
               <View style={styles.snWrap}>
-                <View style={styles.snBadge}>
-                  <AppText variant="caption" style={styles.snText}>#{index + 1}</AppText>
+                <View style={[styles.snBadge, { backgroundColor: palette.surfaceAlt }]}>
+                  <AppText variant="caption" style={[styles.snText, { color: palette.primary }]}>#{index + 1}</AppText>
                 </View>
                 <AppText variant="caption">{formatDate(item.date)}</AppText>
               </View>
-              <AppText style={styles.amountText}>+{formatCurrencyExact(item.amount)}</AppText>
+              <AppText style={[styles.amountText, { color: palette.success }]}>+{formatCurrencyExact(item.amount)}</AppText>
             </View>
 
             <View style={styles.metaRow}>
-              <View style={styles.pill}>
-                <Ionicons name="pricetag-outline" size={12} color={colors.primary} />
-                <AppText variant="caption" style={styles.pillText}>{item.category}</AppText>
+              <View style={[styles.pill, { backgroundColor: palette.surfaceAlt }]}>
+                <Ionicons name="pricetag-outline" size={12} color={palette.primary} />
+                <AppText variant="caption" style={[styles.pillText, { color: palette.text }]}>{item.category}</AppText>
               </View>
-              <View style={styles.pill}>
-                <Ionicons name="card-outline" size={12} color={colors.accentTeal} />
-                <AppText variant="caption" style={styles.pillText}>{item.receivedIn || 'Card'}</AppText>
+              <View style={[styles.pill, { backgroundColor: palette.surfaceAlt }]}>
+                <Ionicons name="card-outline" size={12} color={palette.accentTeal} />
+                <AppText variant="caption" style={[styles.pillText, { color: palette.text }]}>{item.receivedIn || 'Card'}</AppText>
               </View>
             </View>
 
@@ -259,11 +261,11 @@ export default function IncomeTrackerScreen({ navigation }) {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={styles.modalBackdrop}
         >
-          <View style={styles.modalSheet}>
+          <View style={[styles.modalSheet, { backgroundColor: palette.bg, borderColor: palette.border }]}>
             <View style={styles.modalHeader}>
               <AppText variant="h2">{editingId ? 'Edit Income' : 'Add Income'}</AppText>
               <Pressable onPress={() => setModalVisible(false)}>
-                <Ionicons name="close" size={24} color={colors.textMuted} />
+                <Ionicons name="close" size={24} color={palette.textMuted} />
               </Pressable>
             </View>
 

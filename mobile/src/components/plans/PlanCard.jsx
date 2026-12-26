@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText } from '../common';
+import { useThemeMode } from '../../context/ThemeContext';
 import { formatCurrencyExact } from '../../utils/format';
 import { colors, radius } from '../../theme';
 
@@ -12,22 +13,29 @@ const PRIORITY_COLORS = {
 };
 
 export default function PlanCard({ plan, onToggle, onToggleSubtask, onEdit, onDelete }) {
-  const accent = plan.color || colors.accentPurple;
-  const priorityColor = PRIORITY_COLORS[plan.priority] || colors.primary;
+  const { colors: palette } = useThemeMode();
+  const accent = plan.color || palette.accentPurple;
+  const priorityColor = PRIORITY_COLORS[plan.priority] || palette.primary;
   const doneSubs = (plan.subtasks || []).filter((s) => s.done).length;
   const totalSubs = plan.subtasks?.length || 0;
 
   return (
-    <View style={[styles.card, { borderLeftColor: accent }, plan.isCompleted && styles.cardDone]}>
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: palette.surface, borderColor: palette.border, borderLeftColor: accent },
+        plan.isCompleted && styles.cardDone,
+      ]}
+    >
       <View style={styles.topRow}>
         <Pressable onPress={() => onToggle(plan)} style={styles.checkWrap} hitSlop={8}>
-          <View style={[styles.checkbox, plan.isCompleted && styles.checkboxDone]}>
-            {plan.isCompleted ? <Ionicons name="checkmark" size={15} color={colors.bg} /> : null}
+          <View style={[styles.checkbox, { borderColor: palette.primary }, plan.isCompleted && styles.checkboxDone]}>
+            {plan.isCompleted ? <Ionicons name="checkmark" size={15} color="#FFFFFF" /> : null}
           </View>
         </Pressable>
 
         <View style={{ flex: 1 }}>
-          <AppText style={[styles.title, plan.isCompleted && styles.titleDone]} numberOfLines={2}>
+          <AppText style={[styles.title, { color: plan.isCompleted ? palette.textMuted : palette.text }, plan.isCompleted && styles.titleDone]} numberOfLines={2}>
             {plan.title}
           </AppText>
           {plan.description ? (
@@ -39,23 +47,23 @@ export default function PlanCard({ plan, onToggle, onToggleSubtask, onEdit, onDe
 
         <View style={styles.actions}>
           <Pressable onPress={() => onEdit(plan)} style={styles.iconBtn}>
-            <Ionicons name="create-outline" size={18} color={colors.textMuted} />
+            <Ionicons name="create-outline" size={18} color={palette.textMuted} />
           </Pressable>
           <Pressable onPress={() => onDelete(plan)} style={styles.iconBtn}>
-            <Ionicons name="trash-outline" size={18} color={colors.danger} />
+            <Ionicons name="trash-outline" size={18} color={palette.danger} />
           </Pressable>
         </View>
       </View>
 
       <View style={styles.metaRow}>
-        <View style={styles.pill}>
-          <Ionicons name="time-outline" size={12} color={colors.accentTeal} />
-          <AppText variant="caption" style={styles.pillText}>{plan.timeSlot || '09:00 AM'}</AppText>
+        <View style={[styles.pill, { backgroundColor: palette.surfaceAlt }]}>
+          <Ionicons name="time-outline" size={12} color={palette.accentTeal} />
+          <AppText variant="caption" style={[styles.pillText, { color: palette.text }]}>{plan.timeSlot || '09:00 AM'}</AppText>
         </View>
 
-        <View style={styles.pill}>
+        <View style={[styles.pill, { backgroundColor: palette.surfaceAlt }]}>
           <Ionicons name="folder-outline" size={12} color={accent} />
-          <AppText variant="caption" style={styles.pillText}>{plan.category || 'Work'}</AppText>
+          <AppText variant="caption" style={[styles.pillText, { color: palette.text }]}>{plan.category || 'Work'}</AppText>
         </View>
 
         <View style={[styles.pill, { backgroundColor: `${priorityColor}20` }]}>
@@ -65,9 +73,9 @@ export default function PlanCard({ plan, onToggle, onToggleSubtask, onEdit, onDe
         </View>
 
         {plan.estimatedBudget > 0 ? (
-          <View style={styles.pill}>
-            <Ionicons name="wallet-outline" size={12} color={colors.primary} />
-            <AppText variant="caption" style={styles.pillText}>
+          <View style={[styles.pill, { backgroundColor: palette.surfaceAlt }]}>
+            <Ionicons name="wallet-outline" size={12} color={palette.primary} />
+            <AppText variant="caption" style={[styles.pillText, { color: palette.text }]}>
               {formatCurrencyExact(plan.estimatedBudget)}
             </AppText>
           </View>
@@ -75,8 +83,8 @@ export default function PlanCard({ plan, onToggle, onToggleSubtask, onEdit, onDe
       </View>
 
       {totalSubs > 0 ? (
-        <View style={styles.subBox}>
-          <AppText variant="caption" style={styles.subHeader}>
+        <View style={[styles.subBox, { borderTopColor: palette.border }]}>
+          <AppText variant="caption" style={[styles.subHeader, { color: palette.textMuted }]}>
             Checklist ({doneSubs}/{totalSubs})
           </AppText>
           {plan.subtasks.map((sub) => (
@@ -88,9 +96,9 @@ export default function PlanCard({ plan, onToggle, onToggleSubtask, onEdit, onDe
               <Ionicons
                 name={sub.done ? 'checkbox' : 'square-outline'}
                 size={17}
-                color={sub.done ? colors.success : colors.textMuted}
+                color={sub.done ? palette.success : palette.textMuted}
               />
-              <AppText style={[styles.subText, sub.done && styles.subTextDone]} numberOfLines={1}>
+              <AppText style={[styles.subText, { color: sub.done ? palette.textMuted : palette.text }, sub.done && styles.subTextDone]} numberOfLines={1}>
                 {sub.title}
               </AppText>
             </Pressable>

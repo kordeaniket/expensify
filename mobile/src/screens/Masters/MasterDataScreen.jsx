@@ -24,6 +24,7 @@ import {
 } from '../../components/common';
 import useFetch from '../../hooks/useFetch';
 import useScrollToTop from '../../hooks/useScrollToTop';
+import { useThemeMode } from '../../context/ThemeContext';
 import { getMasters, createMaster, updateMaster, deleteMaster, seedDefaultMasters } from '../../services/masterService';
 import { colors, radius } from '../../theme';
 
@@ -36,6 +37,7 @@ const MASTER_GROUPS = [
 
 export default function MasterDataScreen({ navigation }) {
   const listRef = useScrollToTop();
+  const { colors: palette } = useThemeMode();
   const [group, setGroup] = useState('goal_category');
   const { data: items, loading, reload } = useFetch(() => getMasters({ group }), [group]);
 
@@ -199,7 +201,7 @@ export default function MasterDataScreen({ navigation }) {
           )
         }
         renderItem={({ item }) => (
-          <View style={styles.card}>
+          <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
             <View style={[styles.colorDot, { backgroundColor: item.color || colors.primary }]} />
             <AppText style={styles.name}>{item.name}</AppText>
             <View style={styles.actions}>
@@ -219,11 +221,11 @@ export default function MasterDataScreen({ navigation }) {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={styles.modalBackdrop}
         >
-          <View style={styles.modalSheet}>
+          <View style={[styles.modalSheet, { backgroundColor: palette.bg, borderColor: palette.border }]}>
             <View style={styles.modalHeader}>
               <AppText variant="h2">{editingId ? `Edit ${activeGroupLabel}` : `Add ${activeGroupLabel}`}</AppText>
               <Pressable onPress={() => setModalVisible(false)}>
-                <Ionicons name="close" size={24} color={colors.textMuted} />
+                <Ionicons name="close" size={24} color={palette.textMuted} />
               </Pressable>
             </View>
 

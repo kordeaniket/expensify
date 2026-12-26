@@ -18,6 +18,7 @@ import PlanCard from '../../components/plans/PlanCard';
 import PlanFormModal from '../../components/plans/PlanFormModal';
 import useFetch from '../../hooks/useFetch';
 import useScrollToTop from '../../hooks/useScrollToTop';
+import { useThemeMode } from '../../context/ThemeContext';
 import {
   getDailyPlans,
   getDailyPlanSummary,
@@ -42,6 +43,7 @@ const sameDay = (a, b) =>
 
 export default function DailyPlansScreen({ navigation }) {
   const listRef = useScrollToTop();
+  const { colors: palette } = useThemeMode();
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [statusFilter, setStatusFilter] = useState('All');
   const [search, setSearch] = useState('');
@@ -166,21 +168,21 @@ export default function DailyPlansScreen({ navigation }) {
 
   const listHeader = (
     <View>
-      <View style={styles.calendarCard}>
+      <View style={[styles.calendarCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
         <View style={styles.calendarTop}>
           <View style={{ flex: 1, marginRight: 8 }}>
             <DatePicker value={selectedDate} onChange={setSelectedDate} containerStyle={{ marginBottom: 0 }} />
           </View>
           {!isTodaySelected ? (
             <Pressable onPress={() => setSelectedDate(new Date())} style={styles.todayBtn}>
-              <AppText variant="caption" style={styles.todayText}>Today</AppText>
+              <AppText variant="caption" style={[styles.todayText, { color: palette.primary }]}>Today</AppText>
             </Pressable>
           ) : null}
-          <Pressable onPress={() => shiftWeek(-7)} style={styles.weekArrow}>
-            <Ionicons name="chevron-back" size={18} color={colors.text} />
+          <Pressable onPress={() => shiftWeek(-7)} style={[styles.weekArrow, { backgroundColor: palette.surfaceAlt }]}>
+            <Ionicons name="chevron-back" size={18} color={palette.text} />
           </Pressable>
-          <Pressable onPress={() => shiftWeek(7)} style={styles.weekArrow}>
-            <Ionicons name="chevron-forward" size={18} color={colors.text} />
+          <Pressable onPress={() => shiftWeek(7)} style={[styles.weekArrow, { backgroundColor: palette.surfaceAlt }]}>
+            <Ionicons name="chevron-forward" size={18} color={palette.text} />
           </Pressable>
         </View>
 
@@ -196,53 +198,53 @@ export default function DailyPlansScreen({ navigation }) {
                 scaleTo={0.92}
                 style={styles.dayCol}
               >
-                <AppText variant="caption" style={[styles.dayWeek, active && styles.dayWeekActive]}>
+                <AppText variant="caption" style={[styles.dayWeek, { color: active ? palette.primary : palette.textMuted }, active && styles.dayWeekActive]}>
                   {WEEKDAYS[d.getDay()]}
                 </AppText>
                 {active ? (
-                  <LinearGradient colors={colors.fabGradient} style={styles.dayCircleActive}>
+                  <LinearGradient colors={palette.fabGradient} style={styles.dayCircleActive}>
                     <AppText style={styles.dayNumActive}>{d.getDate()}</AppText>
                   </LinearGradient>
                 ) : (
-                  <View style={[styles.dayCircle, isToday && styles.dayCircleToday]}>
-                    <AppText style={[styles.dayNum, isToday && { color: colors.primary }]}>
+                  <View style={[styles.dayCircle, isToday && { borderWidth: 1, borderColor: palette.primary }]}>
+                    <AppText style={[styles.dayNum, { color: isToday ? palette.primary : palette.text }]}>
                       {d.getDate()}
                     </AppText>
                   </View>
                 )}
-                <View style={[styles.todayDot, isToday && { opacity: 1 }]} />
+                <View style={[styles.todayDot, { backgroundColor: palette.primary }, isToday && { opacity: 1 }]} />
               </ScalePressable>
             );
           })}
         </View>
       </View>
 
-      <View style={styles.progressCard}>
+      <View style={[styles.progressCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
         <View style={styles.progressTop}>
           <View>
-            <AppText variant="caption" style={styles.statLabel}>Daily Progress</AppText>
+            <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>Daily Progress</AppText>
             <AppText variant="h2">
               {stats.completed} of {stats.total} Completed
             </AppText>
           </View>
           <View style={styles.pctBadge}>
-            <AppText style={styles.pctText}>{stats.completionPercent}%</AppText>
+            <AppText style={[styles.pctText, { color: palette.accentPurple }]}>{stats.completionPercent}%</AppText>
           </View>
         </View>
 
-        <View style={styles.track}>
-          <View style={[styles.fill, { width: `${Math.max(stats.completionPercent, 2)}%` }]} />
+        <View style={[styles.track, { backgroundColor: palette.surfaceAlt }]}>
+          <View style={[styles.fill, { width: `${Math.max(stats.completionPercent, 2)}%`, backgroundColor: palette.accentPurple }]} />
         </View>
 
         <View style={styles.statRow}>
           <AppText variant="caption">
-            Pending: <AppText variant="caption" style={styles.bold}>{stats.pending}</AppText>
+            Pending: <AppText variant="caption" style={{ color: palette.text, fontWeight: '700' }}>{stats.pending}</AppText>
           </AppText>
           <AppText variant="caption">
-            High Priority: <AppText variant="caption" style={{ color: colors.danger, fontWeight: '700' }}>{stats.highPriorityPending}</AppText>
+            High Priority: <AppText variant="caption" style={{ color: palette.danger, fontWeight: '700' }}>{stats.highPriorityPending}</AppText>
           </AppText>
           <AppText variant="caption">
-            Budget: <AppText variant="caption" style={{ color: colors.primary, fontWeight: '700' }}>{formatCurrencyExact(stats.plannedBudget)}</AppText>
+            Budget: <AppText variant="caption" style={{ color: palette.primary, fontWeight: '700' }}>{formatCurrencyExact(stats.plannedBudget)}</AppText>
           </AppText>
         </View>
       </View>

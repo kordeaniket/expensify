@@ -25,6 +25,7 @@ import {
 } from '../../components/common';
 import useFetch from '../../hooks/useFetch';
 import useScrollToTop from '../../hooks/useScrollToTop';
+import { useThemeMode } from '../../context/ThemeContext';
 import {
   getAssets,
   getAssetSummary,
@@ -40,6 +41,7 @@ const PALETTE = [colors.accentTeal, colors.primary, colors.accentPurple, colors.
 
 export default function AssetPortfolioScreen({ navigation }) {
   const listRef = useScrollToTop();
+  const { isDark, colors: palette } = useThemeMode();
   const [filterClass, setFilterClass] = useState('All');
   const [search, setSearch] = useState('');
 
@@ -177,13 +179,13 @@ export default function AssetPortfolioScreen({ navigation }) {
 
   const listHeader = (
     <View>
-      <LinearGradient colors={['#122B3B', '#1A1A2E']} style={styles.heroCard}>
+      <LinearGradient colors={isDark ? ['#122B3B', '#1A1A2E'] : ['#FFFFFF', '#ECFEFF']} style={styles.heroCard}>
         <View style={styles.heroTop}>
           <View>
             <AppText variant="caption" style={styles.heroEyebrow}>
               TOTAL PORTFOLIO VALUE
             </AppText>
-            <AppText variant="h1" style={styles.totalValue}>
+            <AppText variant="h1" style={[styles.totalValue, { color: isDark ? '#FFFFFF' : colors.text }]}>
               {formatCurrencyExact(stats.totalValue)}
             </AppText>
           </View>
@@ -211,7 +213,7 @@ export default function AssetPortfolioScreen({ navigation }) {
       </LinearGradient>
 
       {stats.breakdown?.length > 0 ? (
-        <View style={styles.breakdownCard}>
+        <View style={[styles.breakdownCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
           <View style={styles.breakdownHeader}>
             <AppText variant="h2" style={{ fontSize: 15 }}>Portfolio Allocation</AppText>
             <AppText variant="caption">{stats.breakdown.length} classes</AppText>
@@ -311,7 +313,7 @@ export default function AssetPortfolioScreen({ navigation }) {
 
           return (
             <FadeSlideIn delay={Math.min(index, 8) * 40}>
-              <View style={[styles.assetCard, { borderLeftColor: accent }]}>
+              <View style={[styles.assetCard, { backgroundColor: palette.surface, borderColor: palette.border, borderLeftColor: accent }]}>
                 <View style={styles.assetTop}>
                   <View style={styles.snWrap}>
                     <View style={[styles.assetIconBadge, { backgroundColor: `${accent}20` }]}>
@@ -356,11 +358,11 @@ export default function AssetPortfolioScreen({ navigation }) {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={styles.modalBackdrop}
         >
-          <View style={styles.modalSheet}>
+          <View style={[styles.modalSheet, { backgroundColor: palette.bg, borderColor: palette.border }]}>
             <View style={styles.modalHeader}>
               <AppText variant="h2">{editingId ? 'Edit Asset' : 'Add Asset'}</AppText>
               <Pressable onPress={() => setModalVisible(false)}>
-                <Ionicons name="close" size={24} color={colors.textMuted} />
+                <Ionicons name="close" size={24} color={palette.textMuted} />
               </Pressable>
             </View>
 

@@ -23,6 +23,7 @@ import {
 } from '../../components/common';
 import useFetch from '../../hooks/useFetch';
 import useScrollToTop from '../../hooks/useScrollToTop';
+import { useThemeMode } from '../../context/ThemeContext';
 import {
   getAssetClasses,
   createAssetClass,
@@ -33,6 +34,7 @@ import { colors, radius } from '../../theme';
 
 export default function AssetClassesScreen({ navigation }) {
   const listRef = useScrollToTop();
+  const { colors: palette } = useThemeMode();
   const { data: assetClasses, loading, reload } = useFetch(getAssetClasses);
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -141,7 +143,7 @@ export default function AssetClassesScreen({ navigation }) {
           )
         }
         renderItem={({ item }) => (
-          <View style={styles.card}>
+          <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
             <View style={[styles.colorDot, { backgroundColor: item.color || colors.accentTeal }]} />
             <AppText style={styles.name}>{item.name}</AppText>
             <View style={styles.actions}>
@@ -161,11 +163,11 @@ export default function AssetClassesScreen({ navigation }) {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={styles.modalBackdrop}
         >
-          <View style={styles.modalSheet}>
+          <View style={[styles.modalSheet, { backgroundColor: palette.bg, borderColor: palette.border }]}>
             <View style={styles.modalHeader}>
               <AppText variant="h2">{editingId ? 'Edit Asset Class' : 'Add Asset Class'}</AppText>
               <Pressable onPress={() => setModalVisible(false)}>
-                <Ionicons name="close" size={24} color={colors.textMuted} />
+                <Ionicons name="close" size={24} color={palette.textMuted} />
               </Pressable>
             </View>
 
