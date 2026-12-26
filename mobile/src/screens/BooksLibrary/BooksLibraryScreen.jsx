@@ -7,6 +7,7 @@ import BookCard from '../../components/books/BookCard';
 import BookFormModal from '../../components/books/BookFormModal';
 import useFetch from '../../hooks/useFetch';
 import useScrollToTop from '../../hooks/useScrollToTop';
+import { useThemeMode } from '../../context/ThemeContext';
 import {
   getBooks,
   getBookSummary,
@@ -27,6 +28,7 @@ const STATUS_TABS = [
 
 export default function BooksLibraryScreen({ navigation }) {
   const listRef = useScrollToTop();
+  const { colors: palette } = useThemeMode();
   const [statusFilter, setStatusFilter] = useState('All');
   const [search, setSearch] = useState('');
 
@@ -127,16 +129,16 @@ export default function BooksLibraryScreen({ navigation }) {
   const listHeader = (
     <View>
       <View style={styles.statRow}>
-        <View style={styles.statCard}>
-          <AppText variant="caption" style={styles.statLabel}>Books in Library</AppText>
+        <View style={[styles.statCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+          <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>Books in Library</AppText>
           <AppText style={[styles.statValue, { color: '#EC4899' }]}>{stats.totalBooks}</AppText>
           <AppText variant="caption">
             {stats.readingCount} reading • {stats.completedCount} done
           </AppText>
         </View>
-        <View style={styles.statCard}>
-          <AppText variant="caption" style={styles.statLabel}>Pages Read</AppText>
-          <AppText style={[styles.statValue, { color: colors.primary }]}>
+        <View style={[styles.statCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+          <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>Pages Read</AppText>
+          <AppText style={[styles.statValue, { color: palette.primary }]}>
             {stats.totalPagesRead.toLocaleString('en-IN')}
           </AppText>
           <AppText variant="caption">{stats.wantToReadCount} in wishlist</AppText>

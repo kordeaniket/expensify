@@ -205,9 +205,12 @@ export default function AssetPortfolioScreen({ navigation }) {
               {stats.topClass ? `${stats.topClass.name}` : 'None yet'}
             </AppText>
           </View>
-          <ScalePressable onPress={() => navigation.navigate('AssetClasses')} style={styles.managePill}>
-            <Ionicons name="layers-outline" size={14} color={colors.accentTeal} />
-            <AppText variant="caption" style={styles.manageText}>Asset Classes</AppText>
+          <ScalePressable
+            onPress={() => navigation.navigate('AssetClasses')}
+            style={[styles.managePill, { backgroundColor: palette.surfaceAlt, borderColor: palette.border }]}
+          >
+            <Ionicons name="layers-outline" size={14} color={palette.accentTeal} />
+            <AppText variant="caption" style={[styles.manageText, { color: palette.text }]}>Asset Classes</AppText>
           </ScalePressable>
         </View>
       </LinearGradient>
@@ -261,9 +264,12 @@ export default function AssetPortfolioScreen({ navigation }) {
             <Pressable
               key={cls}
               onPress={() => setFilterClass(cls)}
-              style={[styles.filterChip, active && styles.filterChipActive]}
+              style={[
+                styles.filterChip,
+                { backgroundColor: active ? palette.surfaceAlt : palette.surface, borderColor: active ? palette.primary : palette.border },
+              ]}
             >
-              <AppText variant="caption" style={[styles.filterText, active && styles.filterTextActive]}>
+              <AppText variant="caption" style={{ color: active ? palette.primary : palette.textMuted, fontWeight: active ? '700' : '500' }}>
                 {cls}
               </AppText>
             </Pressable>

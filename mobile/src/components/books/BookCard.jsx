@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText, Button } from '../common';
+import { useThemeMode } from '../../context/ThemeContext';
 import { formatCurrencyExact } from '../../utils/format';
 import { colors, radius } from '../../theme';
 
@@ -12,8 +13,9 @@ const STATUS_COLORS = {
 };
 
 export default function BookCard({ book, onBumpPage, onToggleFavorite, onEdit, onDelete }) {
+  const { colors: palette } = useThemeMode();
   const accent = book.color || '#EC4899';
-  const statusColor = STATUS_COLORS[book.status] || colors.primary;
+  const statusColor = STATUS_COLORS[book.status] || palette.primary;
   const pct =
     book.totalPages > 0
       ? Math.min(100, Math.round((book.currentPage / book.totalPages) * 100))
@@ -22,14 +24,14 @@ export default function BookCard({ book, onBumpPage, onToggleFavorite, onEdit, o
         : 0;
 
   return (
-    <View style={[styles.card, { borderLeftColor: accent }]}>
+    <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border, borderLeftColor: accent }]}>
       <View style={styles.topRow}>
         <View style={styles.titleWrap}>
           <View style={[styles.iconBadge, { backgroundColor: `${accent}20` }]}>
             <Ionicons name="book-outline" size={20} color={accent} />
           </View>
           <View style={{ flex: 1 }}>
-            <AppText style={styles.title} numberOfLines={1}>{book.title}</AppText>
+            <AppText style={[styles.title, { color: palette.text }]} numberOfLines={1}>{book.title}</AppText>
             {book.author ? (
               <AppText variant="caption" numberOfLines={1}>by {book.author}</AppText>
             ) : null}
@@ -41,14 +43,14 @@ export default function BookCard({ book, onBumpPage, onToggleFavorite, onEdit, o
             <Ionicons
               name={book.isFavorite ? 'heart' : 'heart-outline'}
               size={20}
-              color={book.isFavorite ? colors.danger : colors.textMuted}
+              color={book.isFavorite ? palette.danger : palette.textMuted}
             />
           </Pressable>
           <Pressable onPress={() => onEdit(book)} style={styles.iconBtn}>
-            <Ionicons name="create-outline" size={18} color={colors.textMuted} />
+            <Ionicons name="create-outline" size={18} color={palette.textMuted} />
           </Pressable>
           <Pressable onPress={() => onDelete(book)} style={styles.iconBtn}>
-            <Ionicons name="trash-outline" size={18} color={colors.danger} />
+            <Ionicons name="trash-outline" size={18} color={palette.danger} />
           </Pressable>
         </View>
       </View>
@@ -59,17 +61,17 @@ export default function BookCard({ book, onBumpPage, onToggleFavorite, onEdit, o
             {book.status}
           </AppText>
         </View>
-        <View style={styles.pill}>
-          <AppText variant="caption" style={styles.pillText}>{book.genre || 'Finance'}</AppText>
+        <View style={[styles.pill, { backgroundColor: palette.surfaceAlt }]}>
+          <AppText variant="caption" style={{ color: palette.text, fontSize: 11 }}>{book.genre || 'Finance'}</AppText>
         </View>
         {book.price > 0 ? (
-          <View style={styles.pill}>
-            <AppText variant="caption" style={styles.pillText}>{formatCurrencyExact(book.price)}</AppText>
+          <View style={[styles.pill, { backgroundColor: palette.surfaceAlt }]}>
+            <AppText variant="caption" style={{ color: palette.text, fontSize: 11 }}>{formatCurrencyExact(book.price)}</AppText>
           </View>
         ) : null}
         <View style={styles.starsInline}>
-          <Ionicons name="star" size={13} color={colors.primary} />
-          <AppText variant="caption" style={styles.ratingText}>{book.rating || 5}</AppText>
+          <Ionicons name="star" size={13} color={palette.primary} />
+          <AppText variant="caption" style={[styles.ratingText, { color: palette.primary }]}>{book.rating || 5}</AppText>
         </View>
       </View>
 
@@ -83,7 +85,7 @@ export default function BookCard({ book, onBumpPage, onToggleFavorite, onEdit, o
               {pct}%
             </AppText>
           </View>
-          <View style={styles.track}>
+          <View style={[styles.track, { backgroundColor: palette.surfaceAlt }]}>
             <View style={[styles.fill, { width: `${Math.max(pct, 2)}%`, backgroundColor: accent }]} />
           </View>
         </View>
@@ -96,7 +98,7 @@ export default function BookCard({ book, onBumpPage, onToggleFavorite, onEdit, o
       ) : null}
 
       {book.status !== 'Completed' && book.totalPages > 0 ? (
-        <View style={styles.footerRow}>
+        <View style={[styles.footerRow, { borderTopColor: palette.border }]}>
           <AppText variant="caption">
             {Math.max(0, book.totalPages - book.currentPage)} pages left
           </AppText>

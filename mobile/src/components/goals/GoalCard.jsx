@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText, Button } from '../common';
+import { useThemeMode } from '../../context/ThemeContext';
 import { formatCurrencyExact, formatDate } from '../../utils/format';
 import { colors, radius } from '../../theme';
 
@@ -12,7 +13,8 @@ const PRIORITY_COLORS = {
 };
 
 export default function GoalCard({ goal, onContribute, onEdit, onDelete }) {
-  const accent = goal.color || colors.primary;
+  const { colors: palette } = useThemeMode();
+  const accent = goal.color || palette.primary;
   const pct = goal.targetAmount > 0
     ? Math.min(100, Math.round((goal.savedAmount / goal.targetAmount) * 100))
     : 0;
@@ -28,18 +30,18 @@ export default function GoalCard({ goal, onContribute, onEdit, onDelete }) {
     suggestedMonthly = remaining / monthsLeft;
   }
 
-  const priorityColor = PRIORITY_COLORS[goal.priority] || colors.primary;
+  const priorityColor = PRIORITY_COLORS[goal.priority] || palette.primary;
 
   return (
-    <View style={[styles.card, isCompleted && styles.cardDone]}>
+    <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }, isCompleted && styles.cardDone]}>
       <View style={styles.topRow}>
         <View style={styles.titleWrap}>
           <View style={[styles.dot, { backgroundColor: accent }]} />
           <View style={{ flex: 1 }}>
-            <AppText style={styles.title} numberOfLines={1}>{goal.title}</AppText>
+            <AppText style={[styles.title, { color: palette.text }]} numberOfLines={1}>{goal.title}</AppText>
             <View style={styles.badgeRow}>
-              <View style={styles.catPill}>
-                <AppText variant="caption" style={styles.catText}>{goal.category}</AppText>
+              <View style={[styles.catPill, { backgroundColor: palette.surfaceAlt }]}>
+                <AppText variant="caption" style={{ color: palette.text, fontSize: 11 }}>{goal.category}</AppText>
               </View>
               <View style={[styles.priorityPill, { backgroundColor: `${priorityColor}20` }]}>
                 <AppText variant="caption" style={{ color: priorityColor, fontWeight: '700' }}>
@@ -48,8 +50,8 @@ export default function GoalCard({ goal, onContribute, onEdit, onDelete }) {
               </View>
               {isCompleted ? (
                 <View style={styles.donePill}>
-                  <Ionicons name="checkmark-circle" size={12} color={colors.success} />
-                  <AppText variant="caption" style={styles.doneText}>Completed</AppText>
+                  <Ionicons name="checkmark-circle" size={12} color={palette.success} />
+                  <AppText variant="caption" style={[styles.doneText, { color: palette.success }]}>Completed</AppText>
                 </View>
               ) : null}
             </View>
@@ -58,10 +60,10 @@ export default function GoalCard({ goal, onContribute, onEdit, onDelete }) {
 
         <View style={styles.actions}>
           <Pressable onPress={() => onEdit(goal)} style={styles.iconBtn}>
-            <Ionicons name="create-outline" size={18} color={colors.textMuted} />
+            <Ionicons name="create-outline" size={18} color={palette.textMuted} />
           </Pressable>
           <Pressable onPress={() => onDelete(goal)} style={styles.iconBtn}>
-            <Ionicons name="trash-outline" size={18} color={colors.danger} />
+            <Ionicons name="trash-outline" size={18} color={palette.danger} />
           </Pressable>
         </View>
       </View>
@@ -73,17 +75,17 @@ export default function GoalCard({ goal, onContribute, onEdit, onDelete }) {
         <AppText variant="caption">of {formatCurrencyExact(goal.targetAmount)} ({pct}%)</AppText>
       </View>
 
-      <View style={styles.track}>
-        <View style={[styles.fill, { width: `${Math.max(pct, 2)}%`, backgroundColor: isCompleted ? colors.success : accent }]} />
+      <View style={[styles.track, { backgroundColor: palette.surfaceAlt }]}>
+        <View style={[styles.fill, { width: `${Math.max(pct, 2)}%`, backgroundColor: isCompleted ? palette.success : accent }]} />
       </View>
 
       <View style={styles.insightsRow}>
         {!isCompleted ? (
           <AppText variant="caption">
-            Left: <AppText variant="caption" style={styles.bold}>{formatCurrencyExact(remaining)}</AppText>
+            Left: <AppText variant="caption" style={{ color: palette.text, fontWeight: '700' }}>{formatCurrencyExact(remaining)}</AppText>
           </AppText>
         ) : (
-          <AppText variant="caption" style={{ color: colors.success, fontWeight: '600' }}>
+          <AppText variant="caption" style={{ color: palette.success, fontWeight: '600' }}>
             Goal reached!
           </AppText>
         )}
@@ -103,7 +105,7 @@ export default function GoalCard({ goal, onContribute, onEdit, onDelete }) {
         </AppText>
       ) : null}
 
-      <View style={styles.footerRow}>
+      <View style={[styles.footerRow, { borderTopColor: palette.border }]}>
         <AppText variant="caption">
           {goal.contributions?.length || 0} contributions
         </AppText>

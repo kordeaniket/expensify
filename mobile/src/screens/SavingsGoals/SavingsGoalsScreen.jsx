@@ -16,6 +16,7 @@ import GoalFormModal from '../../components/goals/GoalFormModal';
 import ContributeModal from '../../components/goals/ContributeModal';
 import useFetch from '../../hooks/useFetch';
 import useScrollToTop from '../../hooks/useScrollToTop';
+import { useThemeMode } from '../../context/ThemeContext';
 import {
   getSavingsGoals,
   getSavingsGoalSummary,
@@ -35,6 +36,7 @@ const STATUS_TABS = [
 
 export default function SavingsGoalsScreen({ navigation }) {
   const listRef = useScrollToTop();
+  const { colors: palette } = useThemeMode();
   const [statusFilter, setStatusFilter] = useState('All');
   const goals = useFetch(() => getSavingsGoals({ status: statusFilter }), [statusFilter]);
   const summary = useFetch(getSavingsGoalSummary);
@@ -166,21 +168,21 @@ export default function SavingsGoalsScreen({ navigation }) {
 
   const listHeader = (
     <View>
-      <View style={styles.summaryCard}>
+      <View style={[styles.summaryCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
         <View style={styles.summaryTop}>
           <View>
-            <AppText variant="caption" style={styles.statLabel}>Total Saved Across Goals</AppText>
-            <AppText variant="h1" style={styles.totalSaved}>
+            <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>Total Saved Across Goals</AppText>
+            <AppText variant="h1" style={[styles.totalSaved, { color: palette.primary }]}>
               {formatCurrencyExact(stats.totalSaved)}
             </AppText>
           </View>
           <View style={styles.pctBadge}>
-            <AppText style={styles.pctText}>{stats.overallPercent}%</AppText>
+            <AppText style={[styles.pctText, { color: palette.primary }]}>{stats.overallPercent}%</AppText>
           </View>
         </View>
 
-        <View style={styles.track}>
-          <View style={[styles.fill, { width: `${Math.max(stats.overallPercent, 2)}%` }]} />
+        <View style={[styles.track, { backgroundColor: palette.surfaceAlt }]}>
+          <View style={[styles.fill, { width: `${Math.max(stats.overallPercent, 2)}%`, backgroundColor: palette.primary }]} />
         </View>
 
         <View style={styles.summaryFooter}>

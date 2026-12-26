@@ -7,6 +7,7 @@ import PlaceCard from '../../components/places/PlaceCard';
 import PlaceFormModal from '../../components/places/PlaceFormModal';
 import useFetch from '../../hooks/useFetch';
 import useScrollToTop from '../../hooks/useScrollToTop';
+import { useThemeMode } from '../../context/ThemeContext';
 import {
   getVisitedPlaces,
   getVisitedPlaceSummary,
@@ -21,6 +22,7 @@ import { colors, radius } from '../../theme';
 
 export default function VisitedPlacesScreen({ navigation }) {
   const listRef = useScrollToTop();
+  const { colors: palette } = useThemeMode();
   const [filterKey, setFilterKey] = useState('All');
   const [search, setSearch] = useState('');
 
@@ -126,14 +128,14 @@ export default function VisitedPlacesScreen({ navigation }) {
   const listHeader = (
     <View>
       <View style={styles.statRow}>
-        <View style={styles.statCard}>
-          <AppText variant="caption" style={styles.statLabel}>Places Visited</AppText>
-          <AppText style={[styles.statValue, { color: colors.accentOrange }]}>{stats.totalPlaces}</AppText>
+        <View style={[styles.statCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+          <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>Places Visited</AppText>
+          <AppText style={[styles.statValue, { color: palette.accentOrange }]}>{stats.totalPlaces}</AppText>
           <AppText variant="caption">{stats.countriesCount} countries • ★ {stats.avgRating}</AppText>
         </View>
-        <View style={styles.statCard}>
-          <AppText variant="caption" style={styles.statLabel}>Total Trip Spend</AppText>
-          <AppText style={[styles.statValue, { color: colors.primary }]}>
+        <View style={[styles.statCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+          <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>Total Trip Spend</AppText>
+          <AppText style={[styles.statValue, { color: palette.primary }]}>
             {formatCurrencyExact(stats.totalSpent)}
           </AppText>
           <AppText variant="caption">{stats.favoritesCount} favorites</AppText>
@@ -156,9 +158,12 @@ export default function VisitedPlacesScreen({ navigation }) {
             <Pressable
               key={cat}
               onPress={() => setFilterKey(cat)}
-              style={[styles.filterChip, active && styles.filterChipActive]}
+              style={[
+                styles.filterChip,
+                { backgroundColor: active ? palette.surfaceAlt : palette.surface, borderColor: active ? palette.primary : palette.border },
+              ]}
             >
-              <AppText variant="caption" style={[styles.filterText, active && styles.filterTextActive]}>
+              <AppText variant="caption" style={{ color: active ? palette.primary : palette.textMuted, fontWeight: active ? '700' : '500' }}>
                 {cat}
               </AppText>
             </Pressable>
