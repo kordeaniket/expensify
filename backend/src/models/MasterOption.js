@@ -13,6 +13,7 @@ const masterOptionSchema = new mongoose.Schema(
         'document_type',
         'company_doc_type',
         'company_name',
+        'diet_meal_type',
       ],
       required: true,
       index: true,

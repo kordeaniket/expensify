@@ -36,6 +36,7 @@ const MASTER_GROUPS = [
   { label: 'Document Types (Personal)', value: 'document_type' },
   { label: 'Company Document Types', value: 'company_doc_type' },
   { label: 'Companies', value: 'company_name' },
+  { label: 'Diet Meal Types', value: 'diet_meal_type' },
 ];
 
 export default function MasterDataScreen({ navigation }) {

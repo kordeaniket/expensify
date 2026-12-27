@@ -23,6 +23,7 @@ import masterOptionRoutes from './routes/masterOption.routes.js';
 import backupRoutes from './routes/backup.routes.js';
 import loanClientRoutes from './routes/loanClient.routes.js';
 import documentRoutes from './routes/document.routes.js';
+import dietRoutes from './routes/diet.routes.js';
 
 const app = express();
 app.use(helmet());
@@ -54,6 +55,7 @@ app.use('/api/masters', masterOptionRoutes);
 app.use('/api/backup', backupRoutes);
 app.use('/api/loans', loanClientRoutes);
 app.use('/api/documents', documentRoutes);
+app.use('/api/diet', dietRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

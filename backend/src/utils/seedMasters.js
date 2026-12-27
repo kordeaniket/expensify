@@ -96,6 +96,14 @@ export const DEFAULT_MASTER_OPTIONS = [
   { group: 'company_doc_type', name: 'Form 16 / Tax', color: '#F26B3A' },
   { group: 'company_doc_type', name: 'Appraisal Letter', color: '#14B8A6' },
   { group: 'company_doc_type', name: 'ID Card', color: '#64748B' },
+  // Diet Meal Types
+  { group: 'diet_meal_type', name: 'Breakfast', color: '#F2B93B' },
+  { group: 'diet_meal_type', name: 'Pre-Workout', color: '#F26B3A' },
+  { group: 'diet_meal_type', name: 'Mid-Morning', color: '#16C5D8' },
+  { group: 'diet_meal_type', name: 'Lunch', color: '#3DDC97' },
+  { group: 'diet_meal_type', name: 'Evening Snack', color: '#EC4899' },
+  { group: 'diet_meal_type', name: 'Post-Workout', color: '#8B5CF6' },
+  { group: 'diet_meal_type', name: 'Dinner', color: '#3B82F6' },
 ];
 
 export async function seedDefaultMastersForUser(userId) {

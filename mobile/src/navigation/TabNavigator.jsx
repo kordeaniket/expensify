@@ -13,6 +13,7 @@ import DailyPlansScreen from '../screens/DailyPlans/DailyPlansScreen';
 import VisitedPlacesScreen from '../screens/VisitedPlaces/VisitedPlacesScreen';
 import BooksLibraryScreen from '../screens/BooksLibrary/BooksLibraryScreen';
 import DocumentsScreen from '../screens/Documents/DocumentsScreen';
+import DietScreen from '../screens/Diet/DietScreen';
 import MoreScreen from '../screens/More/MoreScreen';
 import CategoriesScreen from '../screens/Categories/CategoriesScreen';
 import PaymentModesScreen from '../screens/PaymentModes/PaymentModesScreen';
@@ -36,6 +37,7 @@ const MAIN_TABS = [
   'Places',
   'Books',
   'Docs',
+  'Diet',
   'More',
 ];
 
@@ -50,6 +52,7 @@ const ICONS = {
   Places: { active: 'location', inactive: 'location-outline' },
   Books: { active: 'book', inactive: 'book-outline' },
   Docs: { active: 'folder', inactive: 'folder-outline' },
+  Diet: { active: 'nutrition', inactive: 'nutrition-outline' },
   More: { active: 'grid', inactive: 'grid-outline' },
 };
 
@@ -63,6 +66,7 @@ const PARENT_TAB = {
   VisitedPlaces: 'Places',
   BooksLibrary: 'Books',
   Documents: 'Docs',
+  DietManagement: 'Diet',
   Categories: 'More',
   PaymentModes: 'More',
   AssetClasses: 'More',
@@ -175,6 +179,7 @@ export default function TabNavigator() {
       <Tab.Screen name="Places" component={VisitedPlacesScreen} />
       <Tab.Screen name="Books" component={BooksLibraryScreen} />
       <Tab.Screen name="Docs" component={DocumentsScreen} />
+      <Tab.Screen name="Diet" component={DietScreen} />
       <Tab.Screen name="More" component={MoreScreen} />
 
       {/* Route aliases & Master/Profile screens kept inside TabNavigator so bottom bar stays visible */}
@@ -187,6 +192,7 @@ export default function TabNavigator() {
       <Tab.Screen name="VisitedPlaces" component={VisitedPlacesScreen} />
       <Tab.Screen name="BooksLibrary" component={BooksLibraryScreen} />
       <Tab.Screen name="Documents" component={DocumentsScreen} />
+      <Tab.Screen name="DietManagement" component={DietScreen} />
       <Tab.Screen name="Categories" component={CategoriesScreen} />
       <Tab.Screen name="PaymentModes" component={PaymentModesScreen} />
       <Tab.Screen name="AssetClasses" component={AssetClassesScreen} />

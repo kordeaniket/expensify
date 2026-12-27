@@ -10,6 +10,8 @@ import Book from '../models/Book.js';
 import MasterOption from '../models/MasterOption.js';
 import LoanClient from '../models/LoanClient.js';
 import Document from '../models/Document.js';
+import DietPlan from '../models/DietPlan.js';
+import DietGoal from '../models/DietGoal.js';
 import asyncHandler from '../utils/asyncHandler.js';
 
 const stripIds = (items = [], userId) =>
@@ -30,6 +32,8 @@ export const exportBackup = asyncHandler(async (req, res) => {
     masters,
     loanClients,
     documents,
+    dietPlans,
+    dietGoals,
   ] = await Promise.all([
     Transaction.find({ user: userId }).lean(),
     Category.find({ user: userId }).lean(),
@@ -43,6 +47,8 @@ export const exportBackup = asyncHandler(async (req, res) => {
     MasterOption.find({ user: userId }).lean(),
     LoanClient.find({ user: userId }).lean(),
     Document.find({ user: userId }).select('+fileData').lean(),
+    DietPlan.find({ user: userId }).lean(),
+    DietGoal.find({ user: userId }).lean(),
   ]);
 
   const data = {
@@ -58,6 +64,8 @@ export const exportBackup = asyncHandler(async (req, res) => {
     masters,
     loanClients,
     documents,
+    dietPlans,
+    dietGoals,
   };
 
   const totalRecords = Object.values(data).reduce((sum, arr) => sum + arr.length, 0);
@@ -91,6 +99,8 @@ export const restoreBackup = asyncHandler(async (req, res) => {
     [MasterOption, data.masters],
     [LoanClient, data.loanClients],
     [Document, data.documents],
+    [DietPlan, data.dietPlans],
+    [DietGoal, data.dietGoals],
   ];
 
   let restoredCount = 0;
@@ -122,6 +132,8 @@ export const resetTransactionalData = asyncHandler(async (req, res) => {
     Book.deleteMany({ user: userId }),
     LoanClient.deleteMany({ user: userId }),
     Document.deleteMany({ user: userId }),
+    DietPlan.deleteMany({ user: userId }),
+    DietGoal.deleteMany({ user: userId }),
   ]);
 
   const deletedCount = results.reduce((sum, r) => sum + (r?.deletedCount || 0), 0);
