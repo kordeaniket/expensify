@@ -38,9 +38,9 @@ import { getMasters, createMaster } from '../../services/masterService';
 import { radius } from '../../theme';
 
 const SCOPE_TABS = [
-  { label: 'All', value: 'all' },
-  { label: 'Personal', value: 'personal' },
-  { label: 'Company', value: 'company' },
+  { label: 'All', key: 'all' },
+  { label: 'Personal', key: 'personal' },
+  { label: 'Company', key: 'company' },
 ];
 
 export default function DocumentsScreen({ navigation }) {
@@ -299,15 +299,16 @@ export default function DocumentsScreen({ navigation }) {
         </View>
 
         {/* Scope Filter */}
-        <SegmentPills
-          options={SCOPE_TABS}
-          value={scopeTab}
-          onChange={(val) => {
-            setScopeTab(val);
-            if (val !== 'company') setSelectedCompany('All');
-          }}
-          style={{ marginBottom: 12 }}
-        />
+        <View style={{ marginBottom: 12 }}>
+          <SegmentPills
+            options={SCOPE_TABS}
+            active={scopeTab}
+            onChange={(val) => {
+              setScopeTab(val);
+              if (val !== 'company') setSelectedCompany('All');
+            }}
+          />
+        </View>
 
         {/* Search */}
         <View style={[styles.searchBox, { backgroundColor: palette.surface, borderColor: palette.border }]}>

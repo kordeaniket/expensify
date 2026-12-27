@@ -27,8 +27,8 @@ import { radius } from '../../theme';
 const MAX_FILE_BYTES = 2 * 1024 * 1024; // 2 MB
 
 const SCOPE_OPTIONS = [
-  { label: 'Personal', value: 'personal' },
-  { label: 'Company', value: 'company' },
+  { label: 'Personal', key: 'personal' },
+  { label: 'Company', key: 'company' },
 ];
 
 export default function DocumentFormModal({
@@ -198,15 +198,16 @@ export default function DocumentFormModal({
             <AppText variant="caption" style={[styles.label, { color: palette.textMuted }]}>
               Document Category
             </AppText>
-            <SegmentPills
-              options={SCOPE_OPTIONS}
-              value={scope}
-              onChange={(next) => {
-                setScope(next);
-                setDocType('');
-              }}
-              style={{ marginBottom: 14 }}
-            />
+            <View style={{ marginBottom: 14 }}>
+              <SegmentPills
+                options={SCOPE_OPTIONS}
+                active={scope}
+                onChange={(next) => {
+                  setScope(next);
+                  setDocType('');
+                }}
+              />
+            </View>
 
             {scope === 'company' ? (
               <Dropdown
