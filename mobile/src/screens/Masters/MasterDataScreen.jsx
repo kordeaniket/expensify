@@ -33,6 +33,9 @@ const MASTER_GROUPS = [
   { label: 'Plan Categories', value: 'plan_category' },
   { label: 'Place Categories', value: 'place_category' },
   { label: 'Book Genres', value: 'book_genre' },
+  { label: 'Document Types (Personal)', value: 'document_type' },
+  { label: 'Company Document Types', value: 'company_doc_type' },
+  { label: 'Companies', value: 'company_name' },
 ];
 
 export default function MasterDataScreen({ navigation }) {
@@ -203,13 +206,13 @@ export default function MasterDataScreen({ navigation }) {
         renderItem={({ item }) => (
           <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
             <View style={[styles.colorDot, { backgroundColor: item.color || colors.primary }]} />
-            <AppText style={styles.name}>{item.name}</AppText>
+            <AppText style={[styles.name, { color: palette.text }]}>{item.name}</AppText>
             <View style={styles.actions}>
               <Pressable onPress={() => openEdit(item)} style={styles.actionBtn}>
-                <Ionicons name="create-outline" size={18} color={colors.textMuted} />
+                <Ionicons name="create-outline" size={18} color={palette.textMuted} />
               </Pressable>
               <Pressable onPress={() => handleDelete(item)} style={styles.actionBtn}>
-                <Ionicons name="trash-outline" size={18} color={colors.danger} />
+                <Ionicons name="trash-outline" size={18} color={palette.danger} />
               </Pressable>
             </View>
           </View>

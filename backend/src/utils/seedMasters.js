@@ -74,6 +74,28 @@ export const DEFAULT_MASTER_OPTIONS = [
   { group: 'book_genre', name: 'Technology', color: '#16C5D8' },
   { group: 'book_genre', name: 'Biography', color: '#F26B3A' },
   { group: 'book_genre', name: 'Fiction', color: '#EC4899' },
+  // Personal Document Types
+  { group: 'document_type', name: 'Aadhaar Card', color: '#F26B3A' },
+  { group: 'document_type', name: 'PAN Card', color: '#3B82F6' },
+  { group: 'document_type', name: 'Driving License', color: '#3DDC97' },
+  { group: 'document_type', name: 'Passport', color: '#8B5CF6' },
+  { group: 'document_type', name: 'Voter ID', color: '#16C5D8' },
+  { group: 'document_type', name: 'Ration Card', color: '#F2B93B' },
+  { group: 'document_type', name: 'Birth Certificate', color: '#EC4899' },
+  { group: 'document_type', name: 'Education Certificate', color: '#6366F1' },
+  { group: 'document_type', name: 'Insurance Policy', color: '#14B8A6' },
+  { group: 'document_type', name: 'Vehicle RC', color: '#F97316' },
+  // Company Document Types
+  { group: 'company_doc_type', name: 'Offer Letter', color: '#3B82F6' },
+  { group: 'company_doc_type', name: 'Appointment Letter', color: '#6366F1' },
+  { group: 'company_doc_type', name: 'Joining Letter', color: '#16C5D8' },
+  { group: 'company_doc_type', name: 'Salary Slip', color: '#3DDC97' },
+  { group: 'company_doc_type', name: 'Bank Statement', color: '#F2B93B' },
+  { group: 'company_doc_type', name: 'Experience Letter', color: '#8B5CF6' },
+  { group: 'company_doc_type', name: 'Relieving Letter', color: '#EC4899' },
+  { group: 'company_doc_type', name: 'Form 16 / Tax', color: '#F26B3A' },
+  { group: 'company_doc_type', name: 'Appraisal Letter', color: '#14B8A6' },
+  { group: 'company_doc_type', name: 'ID Card', color: '#64748B' },
 ];
 
 export async function seedDefaultMastersForUser(userId) {

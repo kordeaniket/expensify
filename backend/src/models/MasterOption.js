@@ -5,7 +5,15 @@ const masterOptionSchema = new mongoose.Schema(
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     group: {
       type: String,
-      enum: ['goal_category', 'plan_category', 'place_category', 'book_genre'],
+      enum: [
+        'goal_category',
+        'plan_category',
+        'place_category',
+        'book_genre',
+        'document_type',
+        'company_doc_type',
+        'company_name',
+      ],
       required: true,
       index: true,
     },

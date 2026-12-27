@@ -22,12 +22,13 @@ import bookRoutes from './routes/book.routes.js';
 import masterOptionRoutes from './routes/masterOption.routes.js';
 import backupRoutes from './routes/backup.routes.js';
 import loanClientRoutes from './routes/loanClient.routes.js';
+import documentRoutes from './routes/document.routes.js';
 
 const app = express();
 app.use(helmet());
 app.use(cors());
 app.use(compression());
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '4mb' }));
 app.use(morgan('dev'));
 app.use(rateLimit({ windowMs: 60 * 1000, max: 200 }));
 
@@ -52,6 +53,7 @@ app.use('/api/books', bookRoutes);
 app.use('/api/masters', masterOptionRoutes);
 app.use('/api/backup', backupRoutes);
 app.use('/api/loans', loanClientRoutes);
+app.use('/api/documents', documentRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
