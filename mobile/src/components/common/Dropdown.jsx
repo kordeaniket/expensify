@@ -78,7 +78,7 @@ export default function Dropdown({
   return (
     <View style={[styles.wrap, containerStyle]}>
       {label ? (
-        <AppText variant="caption" style={styles.label}>
+        <AppText variant="caption" style={[styles.label, { color: palette.textMuted }]}>
           {label}
         </AppText>
       ) : null}
@@ -105,7 +105,7 @@ export default function Dropdown({
 
       <Modal visible={open} transparent animationType="slide" onRequestClose={closeSheet}>
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior="padding"
           style={{ flex: 1 }}
         >
           <Pressable style={styles.backdrop} onPress={closeSheet}>
@@ -136,7 +136,7 @@ export default function Dropdown({
                 style={{ maxHeight: 300 }}
                 keyboardShouldPersistTaps="handled"
                 ListEmptyComponent={
-                  <AppText variant="caption" style={styles.empty}>
+                  <AppText variant="caption" style={[styles.empty, { color: palette.textMuted }]}>
                     No options found
                   </AppText>
                 }
@@ -145,37 +145,43 @@ export default function Dropdown({
                   return (
                     <Pressable
                       onPress={() => handleSelect(item)}
-                      style={[styles.option, active && styles.optionActive]}
+                      style={[styles.option, active && { backgroundColor: palette.surfaceAlt }]}
                     >
                       <View style={styles.optionLeft}>
                         {item.icon ? (
                           <Ionicons
                             name={item.icon}
                             size={18}
-                            color={active ? colors.primary : colors.textMuted}
+                            color={active ? palette.primary : palette.textMuted}
                             style={{ marginRight: 10 }}
                           />
                         ) : null}
-                        <AppText style={[styles.optionText, active && styles.optionTextActive]}>
+                        <AppText
+                          style={[
+                            styles.optionText,
+                            { color: active ? palette.primary : palette.text },
+                            active && styles.optionTextActive,
+                          ]}
+                        >
                           {item.label}
                         </AppText>
                       </View>
-                      {active ? <Ionicons name="checkmark" size={18} color={colors.primary} /> : null}
+                      {active ? <Ionicons name="checkmark" size={18} color={palette.primary} /> : null}
                     </Pressable>
                   );
                 }}
                 ListFooterComponent={
                   onAddNew ? (
                     addingMode ? (
-                      <View style={styles.addBox}>
+                      <View style={[styles.addBox, { backgroundColor: palette.surface, borderColor: palette.primary }]}>
                         <TextInput
                           value={newItemText}
                           onChangeText={setNewItemText}
                           onSubmitEditing={handleConfirmAdd}
                           placeholder={`Enter ${label ? label.toLowerCase() : 'item'} name...`}
-                          placeholderTextColor={colors.textMuted}
+                          placeholderTextColor={palette.textMuted}
                           autoFocus
-                          style={styles.addInput}
+                          style={[styles.addInput, { color: palette.text }]}
                         />
                         <Pressable
                           onPress={() => {
@@ -184,17 +190,17 @@ export default function Dropdown({
                           }}
                           style={styles.addCancelBtn}
                         >
-                          <Ionicons name="close" size={18} color={colors.textMuted} />
+                          <Ionicons name="close" size={18} color={palette.textMuted} />
                         </Pressable>
                         <Pressable
                           onPress={handleConfirmAdd}
                           disabled={addingLoading}
-                          style={styles.addSaveBtn}
+                          style={[styles.addSaveBtn, { backgroundColor: palette.primary }]}
                         >
                           {addingLoading ? (
-                            <ActivityIndicator size="small" color={colors.bg} />
+                            <ActivityIndicator size="small" color={palette.bg} />
                           ) : (
-                            <AppText variant="caption" style={styles.addSaveText}>Add</AppText>
+                            <AppText variant="caption" style={[styles.addSaveText, { color: palette.bg }]}>Add</AppText>
                           )}
                         </Pressable>
                       </View>
@@ -204,10 +210,16 @@ export default function Dropdown({
                           setAddingMode(true);
                           if (query.trim()) setNewItemText(query.trim());
                         }}
-                        style={styles.addTrigger}
+                        style={[
+                          styles.addTrigger,
+                          {
+                            borderColor: palette.primary,
+                            backgroundColor: `${palette.primary}14`,
+                          },
+                        ]}
                       >
-                        <Ionicons name="add-circle-outline" size={20} color={colors.primary} />
-                        <AppText style={styles.addTriggerText}>{addButtonLabel}</AppText>
+                        <Ionicons name="add-circle-outline" size={20} color={palette.primary} />
+                        <AppText style={[styles.addTriggerText, { color: palette.primary }]}>{addButtonLabel}</AppText>
                       </Pressable>
                     )
                   ) : null

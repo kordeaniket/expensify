@@ -114,7 +114,7 @@ export default function LoanClientFormModal({ visible, client, onClose, onSubmit
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
         style={styles.backdrop}
       >
         <View style={[styles.sheet, { backgroundColor: palette.bg, borderColor: palette.border }]}>

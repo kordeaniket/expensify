@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, ScrollView, Pressable, Switch, StyleSheet } from 'react-native';
+import { View, ScrollView, Pressable, Switch, KeyboardAvoidingView, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
@@ -262,7 +262,8 @@ export default function ProfileScreen({ navigation }) {
   return (
     <ScreenContainer>
       <Header title="Profile" onLeft={navigation.canGoBack() ? () => navigation.goBack() : undefined} />
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={[styles.profileCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
           <View style={styles.avatar}>
             <Ionicons name="person" size={28} color={palette.primary} />
@@ -435,6 +436,7 @@ export default function ProfileScreen({ navigation }) {
 
         <Button title="Logout" variant="danger" icon="log-out-outline" onPress={handleLogout} />
       </ScrollView>
+      </KeyboardAvoidingView>
 
       <AlertDialog {...alertState} />
     </ScreenContainer>

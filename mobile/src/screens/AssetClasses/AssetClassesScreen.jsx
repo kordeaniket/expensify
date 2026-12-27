@@ -160,7 +160,7 @@ export default function AssetClassesScreen({ navigation }) {
 
       <Modal visible={modalVisible} animationType="slide" transparent onRequestClose={() => setModalVisible(false)}>
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior="padding"
           style={styles.modalBackdrop}
         >
           <View style={[styles.modalSheet, { backgroundColor: palette.bg, borderColor: palette.border }]}>

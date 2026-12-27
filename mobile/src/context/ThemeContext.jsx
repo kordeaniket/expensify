@@ -6,13 +6,13 @@ const ThemeContext = createContext();
 export const useThemeMode = () => useContext(ThemeContext);
 
 export function ThemeProvider({ children }) {
-  const [mode, setMode] = useState('dark');
+  const [mode, setMode] = useState('light');
   const [themeReady, setThemeReady] = useState(false);
 
   useEffect(() => {
     AsyncStorage.getItem('themeMode')
       .then((saved) => {
-        const next = saved === 'light' ? 'light' : 'dark';
+        const next = saved === 'dark' ? 'dark' : 'light';
         syncThemeTypography(next);
         setMode(next);
       })
@@ -21,7 +21,7 @@ export function ThemeProvider({ children }) {
   }, []);
 
   const setThemeMode = async (nextMode) => {
-    const resolved = nextMode === 'light' ? 'light' : 'dark';
+    const resolved = nextMode === 'dark' ? 'dark' : 'light';
     syncThemeTypography(resolved);
     setMode(resolved);
     await AsyncStorage.setItem('themeMode', resolved).catch(() => {});

@@ -34,7 +34,7 @@ export const lightColors = {
   fabGradient: ['#F59E42', '#F0432E'],
 };
 
-export const colors = { ...darkColors };
+export const colors = { ...lightColors };
 
 export const applyThemeColors = (mode) => {
   if (Object.isFrozen(colors)) return;
