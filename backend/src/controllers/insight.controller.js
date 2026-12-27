@@ -5,6 +5,11 @@ import SavingsGoal from '../models/SavingsGoal.js';
 import DailyPlan from '../models/DailyPlan.js';
 import VisitedPlace from '../models/VisitedPlace.js';
 import Book from '../models/Book.js';
+import LoanClient from '../models/LoanClient.js';
+import Document from '../models/Document.js';
+import DietPlan from '../models/DietPlan.js';
+import DietGoal from '../models/DietGoal.js';
+import Trade from '../models/Trade.js';
 import asyncHandler from '../utils/asyncHandler.js';
 
 const uid = (req) => new mongoose.Types.ObjectId(req.userId);
@@ -32,7 +37,7 @@ export const categories = asyncHandler(async (req, res) => {
 
 // GET /api/insights/trend?range=daily|monthly|yearly&type=income|expense
 export const trend = asyncHandler(async (req, res) => {
-  const { range = 'daily', type = 'expense' } = req.quvery;
+  const { range = 'daily', type = 'expense' } = req.query;
   const fmt = { daily: '%Y-%m-%d', monthly: '%Y-%m', yearly: '%Y' }[range] || '%Y-%m-%d';
   const rows = await Transaction.aggregate([
     { $match: { user: uid(req), type } },
@@ -87,6 +92,10 @@ export const dashboard = asyncHandler(async (req, res) => {
   const dateFilter = bounds ? { date: { $gte: bounds.start, $lt: bounds.end } } : {};
   const planDateFilter = bounds ? { date: { $gte: bounds.start, $lt: bounds.end } } : { date: { $gte: dayStart, $lt: dayEnd } };
   const placeDateFilter = bounds ? { visitDate: { $gte: bounds.start, $lt: bounds.end } } : {};
+  const todayIso = now.toISOString().slice(0, 10);
+  const tradeDateFilter = bounds
+    ? { entryDate: { $gte: bounds.start.toISOString().slice(0, 10), $lt: bounds.end.toISOString().slice(0, 10) } }
+    : {};
 
   const [
     cashflowRows,
@@ -98,6 +107,11 @@ export const dashboard = asyncHandler(async (req, res) => {
     placeStats,
     bookStats,
     recentTxns,
+    loanClients,
+    docStats,
+    dietMeals,
+    dietGoal,
+    tradeList,
   ] = await Promise.all([
     Transaction.aggregate([
       { $match: { user: userId, ...dateFilter } },
@@ -167,6 +181,22 @@ export const dashboard = asyncHandler(async (req, res) => {
       },
     ]),
     Transaction.find({ user: userId, ...dateFilter }).sort({ date: -1, createdAt: -1 }).limit(5).lean(),
+    LoanClient.find({ user: userId }).lean(),
+    Document.aggregate([
+      { $match: { user: userId } },
+      {
+        $group: {
+          _id: null,
+          total: { $sum: 1 },
+          personal: { $sum: { $cond: [{ $eq: ['$scope', 'personal'] }, 1, 0] } },
+          company: { $sum: { $cond: [{ $eq: ['$scope', 'company'] }, 1, 0] } },
+          pinned: { $sum: { $cond: ['$isPinned', 1, 0] } },
+        },
+      },
+    ]),
+    DietPlan.find({ user: userId, planMode: 'daily', date: todayIso }).lean(),
+    DietGoal.findOne({ user: userId }).lean(),
+    Trade.find({ user: userId, ...tradeDateFilter }).lean(),
   ]);
 
   const income = cashflowRows.find((r) => r._id === 'income')?.total || 0;
@@ -189,9 +219,43 @@ export const dashboard = asyncHandler(async (req, res) => {
   const p = planStats[0] || {};
   const pl = placeStats[0] || {};
   const bk = bookStats[0] || {};
+  const ds = docStats[0] || {};
+
+  // Lending / Interest Ledger stats
+  let totalPrincipalOut = 0;
+  let totalInterestEarned = 0;
+  loanClients.forEach((client) => {
+    const ledger = client.ledger || [];
+    const given = ledger
+      .filter((e) => e.type === 'principal_given')
+      .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const repaid = ledger
+      .filter((e) => e.type === 'principal_received')
+      .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const intEarned = ledger
+      .filter((e) => e.type === 'interest_received')
+      .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    totalPrincipalOut += Math.max(0, given - repaid);
+    totalInterestEarned += intEarned;
+  });
+
+  // Diet stats (today)
+  const dietDone = dietMeals.filter((m) => m.completed);
+  const caloriesConsumed = Math.round(dietDone.reduce((s, m) => s + (Number(m.calories) || 0), 0));
+  const targetCalories = dietGoal?.targetCalories || 2000;
+  const waterEntry = (dietGoal?.waterLogs || []).find((w) => w.date === todayIso);
+  const waterGlasses = waterEntry?.glasses || 0;
+  const targetWaterGlasses = dietGoal?.targetWaterGlasses || 8;
+
+  // Trade stats
+  const closedTrades = tradeList.filter((t) => t.status === 'Closed');
+  const openTrades = tradeList.filter((t) => t.status === 'Open');
+  const tradeWins = closedTrades.filter((t) => (Number(t.netPnl) || 0) > 0).length;
+  const tradeNetPnl = +closedTrades.reduce((s, t) => s + (Number(t.netPnl) || 0), 0).toFixed(2);
+  const tradeWinRate = closedTrades.length > 0 ? +((tradeWins / closedTrades.length) * 100).toFixed(1) : 0;
 
   res.json({
-    cashflow: { income, expense, balance, savingsRate, netWorth: balance + totalAssets },
+    cashflow: { income, expense, balance, savingsRate, netWorth: totalAssets },
     assets: {
       totalValue: totalAssets,
       count: assetCount,
@@ -200,6 +264,33 @@ export const dashboard = asyncHandler(async (req, res) => {
         total: r.total,
         percent: totalAssets > 0 ? Math.round((r.total / totalAssets) * 100) : 0,
       })),
+    },
+    loans: {
+      clientCount: loanClients.length,
+      principalOutstanding: +totalPrincipalOut.toFixed(2),
+      interestEarned: +totalInterestEarned.toFixed(2),
+    },
+    trades: {
+      total: tradeList.length,
+      open: openTrades.length,
+      closed: closedTrades.length,
+      netPnl: tradeNetPnl,
+      winRate: tradeWinRate,
+    },
+    diet: {
+      totalMeals: dietMeals.length,
+      completedMeals: dietDone.length,
+      caloriesConsumed,
+      targetCalories,
+      percent: targetCalories > 0 ? Math.min(100, Math.round((caloriesConsumed / targetCalories) * 100)) : 0,
+      waterGlasses,
+      targetWaterGlasses,
+    },
+    documents: {
+      total: ds.total || 0,
+      personal: ds.personal || 0,
+      company: ds.company || 0,
+      pinned: ds.pinned || 0,
     },
     goals: {
       totalSaved: g.totalSaved || 0,
