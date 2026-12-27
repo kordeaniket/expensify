@@ -104,6 +104,22 @@ export const DEFAULT_MASTER_OPTIONS = [
   { group: 'diet_meal_type', name: 'Evening Snack', color: '#EC4899' },
   { group: 'diet_meal_type', name: 'Post-Workout', color: '#8B5CF6' },
   { group: 'diet_meal_type', name: 'Dinner', color: '#3B82F6' },
+  // Indian Stock Market Trade Strategies
+  { group: 'trade_strategy', name: 'Breakout', color: '#3DDC97' },
+  { group: 'trade_strategy', name: 'Support / Resistance', color: '#3B82F6' },
+  { group: 'trade_strategy', name: 'Moving Average', color: '#8B5CF6' },
+  { group: 'trade_strategy', name: 'VWAP / ORB', color: '#F2B93B' },
+  { group: 'trade_strategy', name: 'Price Action', color: '#16C5D8' },
+  { group: 'trade_strategy', name: 'Option Buying', color: '#F26B3A' },
+  { group: 'trade_strategy', name: 'Option Selling', color: '#EC4899' },
+  { group: 'trade_strategy', name: 'Pullback / Retest', color: '#14B8A6' },
+  // Indian Brokers
+  { group: 'trade_broker', name: 'Zerodha', color: '#3B82F6' },
+  { group: 'trade_broker', name: 'Groww', color: '#3DDC97' },
+  { group: 'trade_broker', name: 'Angel One', color: '#F26B3A' },
+  { group: 'trade_broker', name: 'Upstox', color: '#8B5CF6' },
+  { group: 'trade_broker', name: 'Dhan', color: '#16C5D8' },
+  { group: 'trade_broker', name: 'ICICI Direct', color: '#F2B93B' },
 ];
 
 export async function seedDefaultMastersForUser(userId) {

@@ -14,6 +14,8 @@ const masterOptionSchema = new mongoose.Schema(
         'company_doc_type',
         'company_name',
         'diet_meal_type',
+        'trade_strategy',
+        'trade_broker',
       ],
       required: true,
       index: true,

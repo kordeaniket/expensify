@@ -37,6 +37,8 @@ const MASTER_GROUPS = [
   { label: 'Company Document Types', value: 'company_doc_type' },
   { label: 'Companies', value: 'company_name' },
   { label: 'Diet Meal Types', value: 'diet_meal_type' },
+  { label: 'Trade Strategies', value: 'trade_strategy' },
+  { label: 'Trade Brokers', value: 'trade_broker' },
 ];
 
 export default function MasterDataScreen({ navigation }) {
