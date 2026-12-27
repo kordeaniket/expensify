@@ -164,14 +164,7 @@ export default function WelcomeScreen({ navigation }) {
         onRight={() => navigation.navigate('Profile')}
       />
 
-      <ScrollView
-        ref={scrollRef}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={palette.primary} />}
-      >
-        {loading && !data ? <Loader text="Loading dashboard..." /> : null}
-
+      <View style={styles.pinnedTop}>
         {/* Dynamic Period Filter Bar */}
         <View style={[styles.periodDock, { backgroundColor: palette.surface, borderColor: palette.border }]}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.periodScroll}>
@@ -206,51 +199,58 @@ export default function WelcomeScreen({ navigation }) {
         </View>
 
         {/* Net Worth & Cashflow Hero Card */}
-        <FadeSlideIn delay={30}>
-          <LinearGradient
-            colors={isDark ? ['#272042', '#1A1A2E'] : ['#FFFFFF', '#EEF2FF']}
-            style={[styles.heroCard, { borderColor: palette.border }]}
-          >
-            <View style={styles.heroTop}>
-              <View style={{ flex: 1 }}>
-                <AppText variant="caption" style={{ color: palette.primary, fontWeight: '700', letterSpacing: 0.6 }}>
-                  TOTAL NET WORTH • {activePeriodLabel.toUpperCase()}
-                </AppText>
-                <AppText variant="h1" style={[styles.netWorth, { color: palette.text }]}>
-                  {formatCurrencyExact(assets.totalValue)}
-                </AppText>
-              </View>
-              <View style={[styles.rateBadge, { backgroundColor: `${palette.success}22` }]}>
-                <AppText variant="caption" style={{ color: palette.success, fontWeight: '700' }}>
-                  {cashflow.savingsRate}% Saved
-                </AppText>
-              </View>
+        <LinearGradient
+          colors={isDark ? ['#272042', '#1A1A2E'] : ['#FFFFFF', '#EEF2FF']}
+          style={[styles.heroCard, { borderColor: palette.border }]}
+        >
+          <View style={styles.heroTop}>
+            <View style={{ flex: 1 }}>
+              <AppText variant="caption" style={{ color: palette.primary, fontWeight: '700', letterSpacing: 0.6 }}>
+                TOTAL NET WORTH • {activePeriodLabel.toUpperCase()}
+              </AppText>
+              <AppText variant="h1" style={[styles.netWorth, { color: palette.text }]}>
+                {formatCurrencyExact(assets.totalValue)}
+              </AppText>
             </View>
-
-            <View style={[styles.heroDivider, { backgroundColor: palette.border }]} />
-
-            <View style={styles.cashRow}>
-              <Pressable style={styles.cashCol} onPress={() => navigation.navigate('IncomeTracker')}>
-                <AppText variant="caption" style={{ color: palette.textMuted }}>Income</AppText>
-                <AppText style={[styles.cashAmt, { color: palette.success }]} numberOfLines={1}>
-                  +{formatCurrency(cashflow.income)}
-                </AppText>
-              </Pressable>
-              <Pressable style={styles.cashCol} onPress={() => navigation.navigate('ExpenseTracker')}>
-                <AppText variant="caption" style={{ color: palette.textMuted }}>Expenses</AppText>
-                <AppText style={[styles.cashAmt, { color: palette.danger }]} numberOfLines={1}>
-                  -{formatCurrency(cashflow.expense)}
-                </AppText>
-              </Pressable>
-              <View style={styles.cashCol}>
-                <AppText variant="caption" style={{ color: palette.textMuted }}>Balance</AppText>
-                <AppText style={[styles.cashAmt, { color: palette.text }]} numberOfLines={1}>
-                  {formatCurrency(cashflow.balance)}
-                </AppText>
-              </View>
+            <View style={[styles.rateBadge, { backgroundColor: `${palette.success}22` }]}>
+              <AppText variant="caption" style={{ color: palette.success, fontWeight: '700' }}>
+                {cashflow.savingsRate}% Saved
+              </AppText>
             </View>
-          </LinearGradient>
-        </FadeSlideIn>
+          </View>
+
+          <View style={[styles.heroDivider, { backgroundColor: palette.border }]} />
+
+          <View style={styles.cashRow}>
+            <Pressable style={styles.cashCol} onPress={() => navigation.navigate('IncomeTracker')}>
+              <AppText variant="caption" style={{ color: palette.textMuted }}>Income</AppText>
+              <AppText style={[styles.cashAmt, { color: palette.success }]} numberOfLines={1}>
+                +{formatCurrency(cashflow.income)}
+              </AppText>
+            </Pressable>
+            <Pressable style={styles.cashCol} onPress={() => navigation.navigate('ExpenseTracker')}>
+              <AppText variant="caption" style={{ color: palette.textMuted }}>Expenses</AppText>
+              <AppText style={[styles.cashAmt, { color: palette.danger }]} numberOfLines={1}>
+                -{formatCurrency(cashflow.expense)}
+              </AppText>
+            </Pressable>
+            <View style={styles.cashCol}>
+              <AppText variant="caption" style={{ color: palette.textMuted }}>Balance</AppText>
+              <AppText style={[styles.cashAmt, { color: palette.text }]} numberOfLines={1}>
+                {formatCurrency(cashflow.balance)}
+              </AppText>
+            </View>
+          </View>
+        </LinearGradient>
+      </View>
+
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={palette.primary} />}
+      >
+        {loading && !data ? <Loader text="Loading dashboard..." /> : null}
 
         {/* Section 1: Wealth, Trading & Lending */}
         <FadeSlideIn delay={70}>
@@ -433,8 +433,13 @@ export default function WelcomeScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  pinnedTop: {
+    paddingHorizontal: 16,
+    paddingBottom: 6,
+  },
   content: {
     paddingHorizontal: 16,
+    paddingTop: 6,
     paddingBottom: 32,
   },
   periodDock: {
@@ -472,7 +477,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     padding: 16,
-    marginBottom: 16,
+    marginBottom: 8,
   },
   heroTop: {
     flexDirection: 'row',
