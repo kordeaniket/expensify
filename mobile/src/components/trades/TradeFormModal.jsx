@@ -47,8 +47,23 @@ const DEFAULT_STRATEGIES = [
 
 const DEFAULT_BROKERS = ['Zerodha', 'Groww', 'Angel One', 'Upstox', 'Dhan', 'ICICI Direct'];
 
-function todayIso() {
+function toIsoDate(val) {
+  if (!val) return new Date().toISOString().slice(0, 10);
+  if (val instanceof Date && !Number.isNaN(val.getTime())) {
+    const y = val.getFullYear();
+    const m = String(val.getMonth() + 1).padStart(2, '0');
+    const d = String(val.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  const s = String(val);
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const parsed = new Date(s);
+  if (!Number.isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
   return new Date().toISOString().slice(0, 10);
+}
+
+function todayIso() {
+  return toIsoDate(new Date());
 }
 
 export default function TradeFormModal({
@@ -189,8 +204,8 @@ export default function TradeFormModal({
       stopLoss: Number(stopLoss) || 0,
       targetPrice: Number(targetPrice) || 0,
       brokerage: Number(brokerage) || 0,
-      entryDate,
-      exitDate: status === 'Closed' ? exitDate || entryDate : '',
+      entryDate: toIsoDate(entryDate),
+      exitDate: status === 'Closed' ? toIsoDate(exitDate || entryDate) : '',
       strategy: strategy.trim(),
       broker: broker.trim(),
       emotion,
@@ -291,11 +306,11 @@ export default function TradeFormModal({
 
             <View style={styles.row2}>
               <View style={{ flex: 1 }}>
-                <DatePicker label="Entry Date" value={entryDate} onChange={setEntryDate} />
+                <DatePicker label="Entry Date" value={entryDate} onChange={(val) => setEntryDate(toIsoDate(val))} />
               </View>
               {status === 'Closed' ? (
                 <View style={{ flex: 1 }}>
-                  <DatePicker label="Exit Date" value={exitDate} onChange={setExitDate} />
+                  <DatePicker label="Exit Date" value={exitDate} onChange={(val) => setExitDate(toIsoDate(val))} />
                 </View>
               ) : null}
             </View>

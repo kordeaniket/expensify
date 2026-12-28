@@ -12,8 +12,23 @@ import { AppText, Input, Button, DatePicker } from '../common';
 import { useThemeMode } from '../../context/ThemeContext';
 import { formatCurrency as formatINR } from '../../utils/format';
 
-function todayIso() {
+function toIsoDate(val) {
+  if (!val) return new Date().toISOString().slice(0, 10);
+  if (val instanceof Date && !Number.isNaN(val.getTime())) {
+    const y = val.getFullYear();
+    const m = String(val.getMonth() + 1).padStart(2, '0');
+    const d = String(val.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  const s = String(val);
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const parsed = new Date(s);
+  if (!Number.isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
   return new Date().toISOString().slice(0, 10);
+}
+
+function todayIso() {
+  return toIsoDate(new Date());
 }
 
 export default function CloseTradeModal({ visible, trade, onConfirm, onClose, saving }) {
@@ -76,7 +91,7 @@ export default function CloseTradeModal({ visible, trade, onConfirm, onClose, sa
               placeholder="0.00"
             />
 
-            <DatePicker label="Exit Date" value={exitDate} onChange={setExitDate} />
+            <DatePicker label="Exit Date" value={exitDate} onChange={(val) => setExitDate(toIsoDate(val))} />
 
             <Input
               label="Mistake / Lesson (Optional)"
@@ -107,7 +122,7 @@ export default function CloseTradeModal({ visible, trade, onConfirm, onClose, sa
                 onPress={() =>
                   onConfirm({
                     exitPrice: Number(exitPrice) || 0,
-                    exitDate,
+                    exitDate: toIsoDate(exitDate),
                     brokerage: Number(brokerage) || 0,
                     mistake: mistake.trim(),
                   })

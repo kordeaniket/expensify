@@ -6,6 +6,35 @@ import { useThemeMode } from '../../context/ThemeContext';
 import { formatCurrency as formatINR } from '../../utils/format';
 import { radius } from '../../theme';
 
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function formatTradeDate(val) {
+  if (!val) return '';
+  const s = String(val).trim();
+  const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (isoMatch) {
+    const [, y, m, d] = isoMatch;
+    const mon = MONTHS_SHORT[Number(m) - 1] || m;
+    return `${d} ${mon} ${y}`;
+  }
+  const parsed = new Date(s);
+  if (Number.isNaN(parsed.getTime())) return s;
+  const dd = String(parsed.getDate()).padStart(2, '0');
+  const mon = MONTHS_SHORT[parsed.getMonth()] || '';
+  return `${dd} ${mon} ${parsed.getFullYear()}`;
+}
+
+function formatTradeTime(val) {
+  if (!val) return '';
+  const d = new Date(val);
+  if (Number.isNaN(d.getTime())) return '';
+  let hours = d.getHours();
+  const mins = String(d.getMinutes()).padStart(2, '0');
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12 || 12;
+  return `${hours}:${mins} ${ampm}`;
+}
+
 export default function TradeCard({ item, onCloseTrade, onEdit, onDelete }) {
   const { colors: palette } = useThemeMode();
   const isBuy = item.direction === 'BUY';
@@ -13,6 +42,11 @@ export default function TradeCard({ item, onCloseTrade, onEdit, onDelete }) {
   const netPnl = Number(item.netPnl) || 0;
   const pnlColor = !isClosed ? palette.primary : netPnl > 0 ? palette.success : netPnl < 0 ? palette.danger : palette.textMuted;
   const dirColor = isBuy ? palette.success : palette.danger;
+
+  const entryLabel = formatTradeDate(item.entryDate);
+  const exitLabel = formatTradeDate(item.exitDate);
+  const showRange = isClosed && exitLabel && exitLabel !== entryLabel;
+  const timeLabel = formatTradeTime(item.createdAt);
 
   return (
     <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
@@ -102,10 +136,13 @@ export default function TradeCard({ item, onCloseTrade, onEdit, onDelete }) {
 
         {/* Tags */}
         <View style={styles.tagsRow}>
-          <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 11 }}>
-            {item.entryDate}
-            {isClosed && item.exitDate && item.exitDate !== item.entryDate ? ` → ${item.exitDate}` : ''}
-          </AppText>
+          <View style={styles.dateRow}>
+            <Ionicons name="calendar-outline" size={12} color={palette.textMuted} />
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 11, fontWeight: '600' }}>
+              {showRange ? `${entryLabel} → ${exitLabel}` : entryLabel}
+              {!showRange && timeLabel ? ` • ${timeLabel}` : ''}
+            </AppText>
+          </View>
           {item.strategy ? (
             <View style={[styles.tagChip, { backgroundColor: `${palette.accentTeal}1A` }]}>
               <AppText variant="caption" style={{ color: palette.accentTeal, fontSize: 10.5, fontWeight: '700' }}>
@@ -254,6 +291,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     marginTop: 8,
+  },
+  dateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   tagChip: {
     borderRadius: radius.pill,
