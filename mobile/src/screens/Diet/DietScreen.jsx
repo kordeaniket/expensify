@@ -43,27 +43,55 @@ const MODE_TABS = [
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const JS_DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-function todayIso() {
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function toIsoDate(val) {
+  if (!val) return new Date().toISOString().slice(0, 10);
+  if (val instanceof Date && !Number.isNaN(val.getTime())) {
+    const y = val.getFullYear();
+    const m = String(val.getMonth() + 1).padStart(2, '0');
+    const d = String(val.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  const s = String(val);
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const parsed = new Date(s);
+  if (!Number.isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
   return new Date().toISOString().slice(0, 10);
 }
 
+function todayIso() {
+  return toIsoDate(new Date());
+}
+
 function shiftDate(dateStr, deltaDays) {
-  const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) return todayIso();
+  const parts = String(dateStr || '').split('-').map(Number);
+  const d = parts.length === 3 && !parts.some(Number.isNaN)
+    ? new Date(parts[0], parts[1] - 1, parts[2])
+    : new Date();
   d.setDate(d.getDate() + deltaDays);
-  return d.toISOString().slice(0, 10);
+  return toIsoDate(d);
 }
 
 function formatReadableDate(dateStr) {
-  const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) return dateStr;
-  return d.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+  const parts = String(dateStr || '').split('-').map(Number);
+  const d = parts.length === 3 && !parts.some(Number.isNaN)
+    ? new Date(parts[0], parts[1] - 1, parts[2])
+    : new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return String(dateStr || '');
+  const wd = JS_DAY_SHORT[d.getDay()] || '';
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mon = MONTHS_SHORT[d.getMonth()] || '';
+  return `${wd}, ${dd} ${mon} ${d.getFullYear()}`;
 }
 
 function getDayShort(dateStr) {
-  const d = new Date(dateStr);
+  const parts = String(dateStr || '').split('-').map(Number);
+  const d = parts.length === 3 && !parts.some(Number.isNaN)
+    ? new Date(parts[0], parts[1] - 1, parts[2])
+    : new Date(dateStr);
   if (Number.isNaN(d.getTime())) return 'Mon';
-  return JS_DAY_SHORT[d.getDay()];
+  return JS_DAY_SHORT[d.getDay()] || 'Mon';
 }
 
 function MacroBar({ label, value, target, color, palette }) {
@@ -127,22 +155,33 @@ export default function DietScreen({ navigation }) {
     reloadSummary();
   };
 
-  const goals = summary?.goals || {
-    goalType: 'Healthy Living',
-    targetCalories: 2000,
-    targetProtein: 80,
-    targetCarbs: 220,
-    targetFats: 60,
-    targetWaterGlasses: 8,
+  const safeSummary = summary && typeof summary === 'object' ? summary : {};
+  const rawGoals = safeSummary.goals && typeof safeSummary.goals === 'object' ? safeSummary.goals : {};
+  const goals = {
+    goalType: rawGoals.goalType || 'Healthy Living',
+    targetCalories: Number(rawGoals.targetCalories) || 2000,
+    targetProtein: Number(rawGoals.targetProtein) || 80,
+    targetCarbs: Number(rawGoals.targetCarbs) || 220,
+    targetFats: Number(rawGoals.targetFats) || 60,
+    targetWaterGlasses: Math.max(1, Number(rawGoals.targetWaterGlasses) || 8),
+    currentWeight: Number(rawGoals.currentWeight) || 0,
+    targetWeight: Number(rawGoals.targetWeight) || 0,
   };
-  const consumed = summary?.consumed || { calories: 0, protein: 0, carbs: 0, fats: 0 };
+  const rawConsumed = safeSummary.consumed && typeof safeSummary.consumed === 'object' ? safeSummary.consumed : {};
+  const consumed = {
+    calories: Number(rawConsumed.calories) || 0,
+    protein: Number(rawConsumed.protein) || 0,
+    carbs: Number(rawConsumed.carbs) || 0,
+    fats: Number(rawConsumed.fats) || 0,
+  };
   const calPct = goals.targetCalories > 0
     ? Math.min(100, Math.round((consumed.calories / goals.targetCalories) * 100))
     : 0;
   const calRemaining = Math.max(0, Math.round(goals.targetCalories - consumed.calories));
-  const waterGlasses = summary?.waterGlasses || 0;
+  const waterGlasses = Number(safeSummary.waterGlasses) || 0;
   const waterTarget = goals.targetWaterGlasses || 8;
-  const mealList = meals || [];
+  const mealList = Array.isArray(meals) ? meals : [];
+  const safeMealTypes = Array.isArray(mealTypeMasters) ? mealTypeMasters : [];
 
   const weeklyTotals = useMemo(() => {
     return mealList.reduce(
@@ -538,7 +577,7 @@ export default function DietScreen({ navigation }) {
         defaultMode={mode}
         defaultDate={date}
         defaultDay={selectedDay}
-        mealTypeMasters={mealTypeMasters || []}
+        mealTypeMasters={safeMealTypes}
         onAddMealType={handleAddMealType}
         onSave={handleSaveMeal}
         onClose={() => setMealModalVisible(false)}

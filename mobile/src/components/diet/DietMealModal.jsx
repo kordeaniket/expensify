@@ -38,6 +38,19 @@ const DEFAULT_MEAL_TYPES = [
   'Dinner',
 ];
 
+const toIsoDate = (val) => {
+  if (!val) return new Date().toISOString().slice(0, 10);
+  if (val instanceof Date && !Number.isNaN(val.getTime())) {
+    const y = val.getFullYear();
+    const m = String(val.getMonth() + 1).padStart(2, '0');
+    const d = String(val.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  const s = String(val);
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  return new Date().toISOString().slice(0, 10);
+};
+
 export default function DietMealModal({
   visible,
   editing,
@@ -101,7 +114,7 @@ export default function DietMealModal({
 
   const mealOptions = (() => {
     const names = new Set(DEFAULT_MEAL_TYPES);
-    (mealTypeMasters || []).forEach((m) => m?.name && names.add(m.name));
+    (Array.isArray(mealTypeMasters) ? mealTypeMasters : []).forEach((m) => m?.name && names.add(m.name));
     return Array.from(names).map((n) => ({ label: n, value: n }));
   })();
 
@@ -112,7 +125,7 @@ export default function DietMealModal({
     }
     onSave({
       planMode,
-      date: planMode === 'daily' ? date : '',
+      date: planMode === 'daily' ? toIsoDate(date) : '',
       dayOfWeek: planMode === 'weekly' ? dayOfWeek : '',
       mealType: mealType || 'Breakfast',
       title: title.trim(),
@@ -146,7 +159,7 @@ export default function DietMealModal({
             ) : null}
 
             {planMode === 'daily' ? (
-              <DatePicker label="Date" value={date} onChange={setDate} />
+              <DatePicker label="Date" value={date} onChange={(val) => setDate(toIsoDate(val))} />
             ) : (
               <View style={{ marginBottom: 12 }}>
                 <AppText variant="caption" style={[styles.label, { color: palette.textMuted }]}>
