@@ -181,7 +181,7 @@ export default function OnboardingScreen({ navigation }) {
   return (
     <ScreenContainer>
       <View style={styles.topBar}>
-        <AppText variant="caption" style={styles.brand}>EXPENSIFY</AppText>
+        <AppText variant="caption" style={styles.brand}>FINLIFE</AppText>
         <Pressable onPress={finish} hitSlop={10}>
           <AppText variant="caption" style={styles.skipText}>
             {isLast ? '' : 'Skip'}

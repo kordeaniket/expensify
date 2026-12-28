@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Expensify",
+    "name": "FinLife",
     "slug": "expensify",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -9,7 +9,7 @@
     "splash": {
       "image": "./assets/icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0F0F1E"
+      "backgroundColor": "#0F172A"
     },
     "ios": {
       "supportsTablet": false
@@ -21,7 +21,7 @@
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0F0F1E"
+        "backgroundColor": "#0F172A"
       },
       "package": "com.aniketkorde13.expensify"
     },
