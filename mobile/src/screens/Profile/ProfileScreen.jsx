@@ -38,7 +38,7 @@ export default function ProfileScreen({ navigation }) {
     try {
       const backup = await exportBackup();
       const dateStr = new Date().toISOString().slice(0, 10);
-      const fileUri = `${FileSystem.cacheDirectory}expensify-backup-${dateStr}.json`;
+      const fileUri = `${FileSystem.cacheDirectory}finlife-backup-${dateStr}.json`;
       await FileSystem.writeAsStringAsync(fileUri, JSON.stringify(backup, null, 2), {
         encoding: FileSystem.EncodingType.UTF8,
       });
@@ -95,7 +95,7 @@ export default function ProfileScreen({ navigation }) {
       });
       const parsed = JSON.parse(content);
       if (!parsed?.data) {
-        throw new Error('Selected file is not a valid Expensify backup.');
+        throw new Error('Selected file is not a valid FinLife backup.');
       }
 
       setAlertState({

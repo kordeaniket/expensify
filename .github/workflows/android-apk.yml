@@ -1,4 +1,4 @@
-name: Build Android APK (Expensify)
+name: Build Android APK (FinLife)
 
 on:
   workflow_dispatch:
@@ -59,7 +59,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: expensify-apk
+          name: finlife-apk
           path: mobile/android/app/build/outputs/apk/release/app-release.apk
           retention-days: 30
           if-no-files-found: error
