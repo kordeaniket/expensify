@@ -180,8 +180,12 @@ export const dashboard = asyncHandler(async (req, res) => {
         },
       },
     ]),
-    Transaction.find({ user: userId, ...dateFilter }).sort({ date: -1, createdAt: -1 }).limit(5).lean(),
-    LoanClient.find({ user: userId }).lean(),
+    Transaction.find({ user: userId, ...dateFilter })
+      .sort({ date: -1, createdAt: -1 })
+      .limit(5)
+      .select('type amount category subcategory date note paymentMode receivedIn')
+      .lean(),
+    LoanClient.find({ user: userId }).select('ledger').lean(),
     Document.aggregate([
       { $match: { user: userId } },
       {
@@ -194,9 +198,15 @@ export const dashboard = asyncHandler(async (req, res) => {
         },
       },
     ]),
-    DietPlan.find({ user: userId, planMode: 'daily', date: todayIso }).lean(),
-    DietGoal.findOne({ user: userId }).lean(),
-    Trade.find({ user: userId, ...tradeDateFilter }).lean(),
+    DietPlan.find({ user: userId, planMode: 'daily', date: todayIso })
+      .select('completed calories')
+      .lean(),
+    DietGoal.findOne({ user: userId })
+      .select('targetCalories targetWaterGlasses waterLogs')
+      .lean(),
+    Trade.find({ user: userId, ...tradeDateFilter })
+      .select('symbol direction exchange status grossPnl brokerage netPnl roiPercent investedValue entryDate exitDate createdAt')
+      .lean(),
   ]);
 
   const income = cashflowRows.find((r) => r._id === 'income')?.total || 0;

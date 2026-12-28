@@ -1,27 +1,35 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { onDataMutated } from '../services/api';
 
-const cache = new Map();
+const STALE_TIME_MS = 30 * 1000; // 30s smart TTL prevents redundant refetches on quick tab switches
+const cache = new Map(); // key -> { value, ts }
+const inFlight = new Map(); // key -> Promise (deduplicates concurrent identical requests)
 
 export const clearFetchCache = () => {
   cache.clear();
+  inFlight.clear();
 };
 
 onDataMutated(() => {
   cache.clear();
 });
 
-// Stale-while-revalidate + auto-refresh on screen focus
-export default function useFetch(fn, deps = []) {
-  const key = `${fn.toString()}::${JSON.stringify(deps)}`;
-  const cached = cache.get(key);
+// Fast stale-while-revalidate + request deduplication + smart focus refresh
+export default function useFetch(fn, deps = [], options = {}) {
+  const staleTime = options.staleTime ?? STALE_TIME_MS;
+  const fnSig = useMemo(() => fn.toString(), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const depsKey = JSON.stringify(deps);
+  const key = `${fnSig}::${depsKey}`;
 
-  const [data, setData] = useState(cached !== undefined ? cached : null);
-  const [loading, setLoading] = useState(cached === undefined);
+  const entry = cache.get(key);
+  const [data, setData] = useState(entry ? entry.value : null);
+  const [loading, setLoading] = useState(!entry);
   const [error, setError] = useState(null);
+
   const mounted = useRef(true);
-  const lastRunRef = useRef(0);
+  const fnRef = useRef(fn);
+  fnRef.current = fn;
 
   useEffect(() => {
     mounted.current = true;
@@ -30,41 +38,76 @@ export default function useFetch(fn, deps = []) {
     };
   }, []);
 
-  const run = useCallback(async () => {
-    lastRunRef.current = Date.now();
-    if (cache.get(key) === undefined) {
-      setLoading(true);
-    }
-    try {
-      const res = await fn();
-      cache.set(key, res);
-      if (mounted.current) {
-        setData(res);
-        setError(null);
+  const run = useCallback(
+    async (force = false) => {
+      const hit = cache.get(key);
+      const isFresh = hit && Date.now() - hit.ts < staleTime;
+
+      if (!force && isFresh) {
+        if (mounted.current) {
+          setData(hit.value);
+          setLoading(false);
+          setError(null);
+        }
+        return hit.value;
       }
-    } catch (e) {
-      if (mounted.current) setError(e);
-    } finally {
-      if (mounted.current) setLoading(false);
-    }
-  }, deps); // eslint-disable-line
+
+      if (!hit && mounted.current) {
+        setLoading(true);
+      }
+
+      let pending = inFlight.get(key);
+      if (!pending || force) {
+        pending = Promise.resolve()
+          .then(() => fnRef.current())
+          .then((res) => {
+            cache.set(key, { value: res, ts: Date.now() });
+            return res;
+          })
+          .finally(() => {
+            if (inFlight.get(key) === pending) {
+              inFlight.delete(key);
+            }
+          });
+        inFlight.set(key, pending);
+      }
+
+      try {
+        const res = await pending;
+        if (mounted.current) {
+          setData(res);
+          setError(null);
+        }
+        return res;
+      } catch (e) {
+        if (mounted.current) setError(e);
+        return undefined;
+      } finally {
+        if (mounted.current) setLoading(false);
+      }
+    },
+    [key, staleTime]
+  );
+
+  const reload = useCallback(() => run(true), [run]);
 
   useEffect(() => {
     const hit = cache.get(key);
-    if (hit !== undefined) {
-      setData(hit);
+    if (hit) {
+      setData(hit.value);
       setLoading(false);
     }
-    run();
-  }, [run, key]);
+    run(false);
+  }, [key, run]);
 
   useFocusEffect(
     useCallback(() => {
-      if (Date.now() - lastRunRef.current > 400) {
-        run();
+      const hit = cache.get(key);
+      if (!hit || Date.now() - hit.ts >= staleTime) {
+        run(false);
       }
-    }, [run])
+    }, [key, run, staleTime])
   );
 
-  return { data, loading, error, reload: run };
+  return { data, loading, error, reload };
 }

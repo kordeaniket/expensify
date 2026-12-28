@@ -10,6 +10,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import ScreenContainer from '../../components/layout/ScreenContainer';
 import {
   Header,
@@ -39,7 +40,7 @@ import { colors, radius } from '../../theme';
 
 export default function IncomeTrackerScreen({ navigation }) {
   const listRef = useScrollToTop();
-  const { colors: palette } = useThemeMode();
+  const { colors: palette, isDark } = useThemeMode();
   const txns = useFetch(() => getTransactions({ type: 'income', limit: 100 }));
   const summary = useFetch(getIncomeSummary);
   const cats = useFetch(() => getCategories({ type: 'income' }));
@@ -153,35 +154,70 @@ export default function IncomeTrackerScreen({ navigation }) {
 
   const listHeader = (
     <View>
-
-      <View style={[styles.totalCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+      <LinearGradient
+        colors={isDark ? ['#0F2E28', '#171C30'] : ['#ECFDF5', '#FFFFFF']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[
+          styles.heroCard,
+          { borderColor: isDark ? 'rgba(61, 220, 151, 0.25)' : 'rgba(5, 150, 105, 0.2)' },
+        ]}
+      >
         <View style={styles.statTopRow}>
-          <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>Total Income Logged</AppText>
-          <MaterialCommunityIcons name="piggy-bank-outline" size={20} color={palette.success} />
+          <View style={styles.heroTitleRow}>
+            <View style={[styles.heroIconPill, { backgroundColor: `${palette.success}22` }]}>
+              <MaterialCommunityIcons name="piggy-bank-outline" size={16} color={palette.success} />
+            </View>
+            <AppText variant="caption" style={[styles.heroLabel, { color: palette.textMuted }]}>
+              TOTAL INCOME LOGGED
+            </AppText>
+          </View>
+          <View style={[styles.countBadge, { backgroundColor: `${palette.success}1C` }]}>
+            <AppText variant="caption" style={{ color: palette.success, fontWeight: '700', fontSize: 11 }}>
+              {stats.count || records.length} records
+            </AppText>
+          </View>
         </View>
+
         <AppText variant="h1" style={[styles.totalValue, { color: palette.success }]}>
           {formatCurrencyExact(stats.totalIncome)}
         </AppText>
-      </View>
 
-      <View style={styles.statRow}>
-        <View style={[styles.statCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
-          <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>This Month's Earnings</AppText>
-          <AppText style={[styles.statValue, { color: palette.text }]}>{formatCurrencyExact(stats.thisMonthIncome)}</AppText>
+        <View
+          style={[
+            styles.heroDivider,
+            { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' },
+          ]}
+        />
+
+        <View style={styles.heroBottomRow}>
+          <View style={styles.heroStatCol}>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 11 }}>
+              This Month
+            </AppText>
+            <AppText style={[styles.heroStatVal, { color: palette.text }]} numberOfLines={1}>
+              {formatCurrencyExact(stats.thisMonthIncome)}
+            </AppText>
+          </View>
+          <View
+            style={[
+              styles.heroVertSep,
+              { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' },
+            ]}
+          />
+          <View style={[styles.heroStatCol, { paddingLeft: 12 }]}>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 11 }}>
+              Salary Credited
+            </AppText>
+            <AppText style={[styles.heroStatVal, { color: palette.text }]} numberOfLines={1}>
+              {formatCurrencyExact(stats.totalSalary)}
+            </AppText>
+          </View>
         </View>
-        <View style={[styles.statCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
-          <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>Total Salary Credited</AppText>
-          <AppText style={[styles.statValue, { color: palette.text }]}>{formatCurrencyExact(stats.totalSalary)}</AppText>
-        </View>
-      </View>
+      </LinearGradient>
 
       <View style={styles.logHeader}>
-        <AppText variant="h2">Income Log</AppText>
-        <View style={[styles.countBadge, { backgroundColor: palette.surfaceAlt }]}>
-          <AppText variant="caption" style={[styles.countText, { color: palette.primary }]}>
-            {stats.count || records.length} records
-          </AppText>
-        </View>
+        <AppText style={[styles.logTitle, { color: palette.text }]}>Income Log</AppText>
       </View>
     </View>
   );
@@ -215,44 +251,45 @@ export default function IncomeTrackerScreen({ navigation }) {
           )
         }
         renderItem={({ item, index }) => (
-          <FadeSlideIn delay={Math.min(index, 8) * 40}>
-            <View style={[styles.logCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
-            <View style={styles.logTop}>
-              <View style={styles.snWrap}>
-                <View style={[styles.snBadge, { backgroundColor: palette.surfaceAlt }]}>
-                  <AppText variant="caption" style={[styles.snText, { color: palette.primary }]}>#{index + 1}</AppText>
-                </View>
-                <AppText variant="caption">{formatDate(item.date)}</AppText>
-              </View>
-              <AppText style={[styles.amountText, { color: palette.success }]}>+{formatCurrencyExact(item.amount)}</AppText>
+          <View
+            style={[
+              styles.logRow,
+              {
+                backgroundColor: palette.surface,
+                borderColor: palette.border,
+              },
+              index === 0 && styles.logRowFirst,
+              index === records.length - 1 && styles.logRowLast,
+            ]}
+          >
+            <View style={[styles.rowIcon, { backgroundColor: `${palette.success}18` }]}>
+              <Ionicons name="arrow-down-outline" size={16} color={palette.success} />
             </View>
 
-            <View style={styles.metaRow}>
-              <View style={[styles.pill, { backgroundColor: palette.surfaceAlt }]}>
-                <Ionicons name="pricetag-outline" size={12} color={palette.primary} />
-                <AppText variant="caption" style={[styles.pillText, { color: palette.text }]}>{item.category}</AppText>
-              </View>
-              <View style={[styles.pill, { backgroundColor: palette.surfaceAlt }]}>
-                <Ionicons name="card-outline" size={12} color={palette.accentTeal} />
-                <AppText variant="caption" style={[styles.pillText, { color: palette.text }]}>{item.receivedIn || 'Card'}</AppText>
-              </View>
+            <View style={styles.rowMid}>
+              <AppText style={[styles.rowTitle, { color: palette.text }]} numberOfLines={1}>
+                {item.category}
+              </AppText>
+              <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 11 }} numberOfLines={1}>
+                {formatDate(item.date)} • {item.receivedIn || 'Card'}
+                {item.note ? ` • ${item.note}` : ''}
+              </AppText>
             </View>
 
-            <View style={styles.logBottom}>
-              <AppText variant="caption" style={styles.noteText} numberOfLines={2}>
-                {item.note || 'No notes added'}
+            <View style={styles.rowRight}>
+              <AppText style={[styles.amountText, { color: palette.success }]}>
+                +{formatCurrencyExact(item.amount)}
               </AppText>
               <View style={styles.actions}>
-                <Pressable onPress={() => openEdit(item)} style={styles.actionBtn}>
-                  <Ionicons name="create-outline" size={18} color={colors.textMuted} />
+                <Pressable onPress={() => openEdit(item)} hitSlop={6} style={styles.actionBtn}>
+                  <Ionicons name="create-outline" size={16} color={palette.textMuted} />
                 </Pressable>
-                <Pressable onPress={() => handleDelete(item)} style={styles.actionBtn}>
-                  <Ionicons name="trash-outline" size={18} color={colors.danger} />
+                <Pressable onPress={() => handleDelete(item)} hitSlop={6} style={styles.actionBtn}>
+                  <Ionicons name="trash-outline" size={16} color={palette.danger} />
                 </Pressable>
               </View>
             </View>
-            </View>
-          </FadeSlideIn>
+          </View>
         )}
       />
 
@@ -352,61 +389,74 @@ const styles = StyleSheet.create({
   subtitle: {
     lineHeight: 19,
   },
-  totalCard: {
-    backgroundColor: colors.surface,
+  heroCard: {
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: 16,
-    marginBottom: 10,
+    borderRadius: 18,
+    padding: 15,
+    marginBottom: 16,
+  },
+  heroTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  heroIconPill: {
+    width: 28,
+    height: 28,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.7,
   },
   statTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 6,
-  },
-  statLabel: {
-    color: colors.textMuted,
-    fontWeight: '600',
+    marginBottom: 8,
   },
   totalValue: {
-    color: colors.success,
-    fontSize: 28,
+    fontSize: 27,
+    fontWeight: '800',
   },
-  statRow: {
+  heroDivider: {
+    height: 1,
+    marginVertical: 12,
+  },
+  heroBottomRow: {
     flexDirection: 'row',
-    gap: 10,
-    marginBottom: 18,
+    alignItems: 'center',
   },
-  statCard: {
+  heroStatCol: {
     flex: 1,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: 14,
   },
-  statValue: {
-    fontSize: 16,
+  heroVertSep: {
+    width: 1,
+    height: 30,
+  },
+  heroStatVal: {
+    fontSize: 14.5,
     fontWeight: '700',
-    marginTop: 6,
+    marginTop: 2,
   },
   logHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 8,
+    paddingHorizontal: 2,
+  },
+  logTitle: {
+    fontSize: 15,
+    fontWeight: '700',
   },
   countBadge: {
-    backgroundColor: colors.surfaceAlt,
     borderRadius: radius.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  countText: {
-    color: colors.primary,
-    fontWeight: '600',
+    paddingHorizontal: 9,
+    paddingVertical: 3,
   },
   emptyBox: {
     alignItems: 'center',
@@ -418,74 +468,54 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginBottom: 4,
   },
-  logCard: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: 14,
-    marginBottom: 10,
-  },
-  logTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  snWrap: {
+  logRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    paddingVertical: 11,
+    paddingHorizontal: 12,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderBottomWidth: 1,
+    gap: 10,
   },
-  snBadge: {
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: 6,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
+  logRowFirst: {
+    borderTopWidth: 1,
+    borderTopLeftRadius: radius.md,
+    borderTopRightRadius: radius.md,
   },
-  snText: {
-    color: colors.primary,
+  logRowLast: {
+    borderBottomLeftRadius: radius.md,
+    borderBottomRightRadius: radius.md,
+  },
+  rowIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rowMid: {
+    flex: 1,
+    gap: 2,
+  },
+  rowTitle: {
+    fontSize: 14,
     fontWeight: '700',
+  },
+  rowRight: {
+    alignItems: 'flex-end',
+    gap: 3,
   },
   amountText: {
-    color: colors.success,
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  metaRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 8,
-  },
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  pillText: {
-    color: colors.text,
-    fontSize: 12,
-  },
-  logBottom: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  noteText: {
-    flex: 1,
-    marginRight: 8,
+    fontSize: 13.5,
+    fontWeight: '800',
   },
   actions: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 10,
   },
   actionBtn: {
-    padding: 4,
+    padding: 2,
   },
   modalBackdrop: {
     flex: 1,

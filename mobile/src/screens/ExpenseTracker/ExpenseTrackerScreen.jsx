@@ -10,6 +10,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import ScreenContainer from '../../components/layout/ScreenContainer';
 import {
   Header,
@@ -39,7 +40,7 @@ import { colors, radius } from '../../theme';
 
 export default function ExpenseTrackerScreen({ navigation }) {
   const listRef = useScrollToTop();
-  const { colors: palette } = useThemeMode();
+  const { colors: palette, isDark } = useThemeMode();
   const [search, setSearch] = useState('');
   const [filterCat, setFilterCat] = useState('All');
 
@@ -184,33 +185,69 @@ export default function ExpenseTrackerScreen({ navigation }) {
 
   const listHeader = (
     <View>
-
-      <View style={[styles.totalCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+      <LinearGradient
+        colors={isDark ? ['#2F1522', '#171C30'] : ['#FFF1F2', '#FFFFFF']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[
+          styles.heroCard,
+          { borderColor: isDark ? 'rgba(255, 92, 92, 0.28)' : 'rgba(225, 29, 72, 0.18)' },
+        ]}
+      >
         <View style={styles.statTopRow}>
-          <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>Total Expenses</AppText>
+          <View style={styles.heroTitleRow}>
+            <View style={[styles.heroIconPill, { backgroundColor: `${palette.danger}20` }]}>
+              <Ionicons name="receipt-outline" size={15} color={palette.danger} />
+            </View>
+            <AppText variant="caption" style={[styles.heroLabel, { color: palette.textMuted }]}>
+              TOTAL EXPENSES
+            </AppText>
+          </View>
           {stats.topCategory ? (
-            <View style={styles.topCatBadge}>
-              <AppText variant="caption" style={[styles.topCatText, { color: palette.danger }]}>
+            <View style={[styles.topCatBadge, { backgroundColor: `${palette.danger}1C` }]}>
+              <AppText variant="caption" style={{ color: palette.danger, fontWeight: '700', fontSize: 11 }}>
                 Top: {stats.topCategory.name}
               </AppText>
             </View>
           ) : null}
         </View>
+
         <AppText variant="h1" style={[styles.totalValue, { color: palette.danger }]}>
           {formatCurrencyExact(stats.totalExpense)}
         </AppText>
-      </View>
 
-      <View style={styles.statRow}>
-        <View style={[styles.statCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
-          <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>This Month</AppText>
-          <AppText style={[styles.statValue, { color: palette.text }]}>{formatCurrencyExact(stats.thisMonthExpense)}</AppText>
+        <View
+          style={[
+            styles.heroDivider,
+            { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' },
+          ]}
+        />
+
+        <View style={styles.heroBottomRow}>
+          <View style={styles.heroStatCol}>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 11 }}>
+              This Month
+            </AppText>
+            <AppText style={[styles.heroStatVal, { color: palette.text }]} numberOfLines={1}>
+              {formatCurrencyExact(stats.thisMonthExpense)}
+            </AppText>
+          </View>
+          <View
+            style={[
+              styles.heroVertSep,
+              { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' },
+            ]}
+          />
+          <View style={[styles.heroStatCol, { paddingLeft: 12 }]}>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 11 }}>
+              Today's Spend
+            </AppText>
+            <AppText style={[styles.heroStatVal, { color: palette.text }]} numberOfLines={1}>
+              {formatCurrencyExact(stats.todayExpense)}
+            </AppText>
+          </View>
         </View>
-        <View style={[styles.statCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
-          <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>Today's Spend</AppText>
-          <AppText style={[styles.statValue, { color: palette.text }]}>{formatCurrencyExact(stats.todayExpense)}</AppText>
-        </View>
-      </View>
+      </LinearGradient>
 
       <Input
         value={search}
@@ -281,53 +318,45 @@ export default function ExpenseTrackerScreen({ navigation }) {
           )
         }
         renderItem={({ item, index }) => (
-          <FadeSlideIn delay={Math.min(index, 8) * 40}>
-            <View style={[styles.logCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
-            <View style={styles.logTop}>
-              <View style={styles.snWrap}>
-                <View style={[styles.snBadge, { backgroundColor: palette.surfaceAlt }]}>
-                  <AppText variant="caption" style={[styles.snText, { color: palette.primary }]}>#{index + 1}</AppText>
-                </View>
-                <AppText style={[styles.itemTitle, { color: palette.text }]} numberOfLines={1}>
-                  {item.title || item.category}
-                </AppText>
-              </View>
-              <AppText style={[styles.amountText, { color: palette.danger }]}>-{formatCurrencyExact(item.amount)}</AppText>
+          <View
+            style={[
+              styles.logRow,
+              {
+                backgroundColor: palette.surface,
+                borderColor: palette.border,
+              },
+              index === 0 && styles.logRowFirst,
+              index === records.length - 1 && styles.logRowLast,
+            ]}
+          >
+            <View style={[styles.rowIcon, { backgroundColor: `${palette.danger}16` }]}>
+              <Ionicons name="arrow-up-outline" size={16} color={palette.danger} />
             </View>
 
-            <View style={styles.metaRow}>
-              <View style={[styles.pill, { backgroundColor: palette.surfaceAlt }]}>
-                <Ionicons name="pricetag-outline" size={12} color={palette.primary} />
-                <AppText variant="caption" style={[styles.pillText, { color: palette.text }]}>
-                  {item.category}
-                  {item.subcategory ? ` • ${item.subcategory}` : ''}
-                </AppText>
-              </View>
-              <View style={[styles.pill, { backgroundColor: palette.surfaceAlt }]}>
-                <Ionicons name="card-outline" size={12} color={palette.accentTeal} />
-                <AppText variant="caption" style={[styles.pillText, { color: palette.text }]}>{item.paymentMode || 'Cash'}</AppText>
-              </View>
-              <View style={[styles.pill, { backgroundColor: palette.surfaceAlt }]}>
-                <Ionicons name="calendar-outline" size={12} color={palette.textMuted} />
-                <AppText variant="caption" style={[styles.pillText, { color: palette.text }]}>{formatDate(item.date)}</AppText>
-              </View>
+            <View style={styles.rowMid}>
+              <AppText style={[styles.rowTitle, { color: palette.text }]} numberOfLines={1}>
+                {item.title || item.category}
+              </AppText>
+              <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 11 }} numberOfLines={1}>
+                {item.category}
+                {item.subcategory ? ` (${item.subcategory})` : ''} • {item.paymentMode || 'Cash'} • {formatDate(item.date)}
+              </AppText>
             </View>
 
-            <View style={styles.logBottom}>
-              <AppText variant="caption" style={styles.noteText} numberOfLines={2}>
-                {item.note || 'No notes added'}
+            <View style={styles.rowRight}>
+              <AppText style={[styles.amountText, { color: palette.danger }]}>
+                -{formatCurrencyExact(item.amount)}
               </AppText>
               <View style={styles.actions}>
-                <Pressable onPress={() => openEdit(item)} style={styles.actionBtn}>
-                  <Ionicons name="create-outline" size={18} color={colors.textMuted} />
+                <Pressable onPress={() => openEdit(item)} hitSlop={6} style={styles.actionBtn}>
+                  <Ionicons name="create-outline" size={16} color={palette.textMuted} />
                 </Pressable>
-                <Pressable onPress={() => handleDelete(item)} style={styles.actionBtn}>
-                  <Ionicons name="trash-outline" size={18} color={colors.danger} />
+                <Pressable onPress={() => handleDelete(item)} hitSlop={6} style={styles.actionBtn}>
+                  <Ionicons name="trash-outline" size={16} color={palette.danger} />
                 </Pressable>
               </View>
             </View>
-            </View>
-          </FadeSlideIn>
+          </View>
         )}
       />
 
@@ -456,55 +485,63 @@ const styles = StyleSheet.create({
   subtitle: {
     lineHeight: 19,
   },
-  totalCard: {
-    backgroundColor: colors.surface,
+  heroCard: {
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: 16,
-    marginBottom: 10,
+    borderRadius: 18,
+    padding: 15,
+    marginBottom: 14,
+  },
+  heroTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  heroIconPill: {
+    width: 28,
+    height: 28,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.7,
   },
   statTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 6,
-  },
-  statLabel: {
-    color: colors.textMuted,
-    fontWeight: '600',
+    marginBottom: 8,
   },
   topCatBadge: {
-    backgroundColor: 'rgba(255, 92, 92, 0.16)',
     borderRadius: radius.pill,
-    paddingHorizontal: 10,
+    paddingHorizontal: 9,
     paddingVertical: 3,
   },
-  topCatText: {
-    color: colors.danger,
-    fontWeight: '600',
-  },
   totalValue: {
-    color: colors.danger,
-    fontSize: 28,
+    fontSize: 27,
+    fontWeight: '800',
   },
-  statRow: {
+  heroDivider: {
+    height: 1,
+    marginVertical: 12,
+  },
+  heroBottomRow: {
     flexDirection: 'row',
-    gap: 10,
-    marginBottom: 14,
+    alignItems: 'center',
   },
-  statCard: {
+  heroStatCol: {
     flex: 1,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: 14,
   },
-  statValue: {
-    fontSize: 16,
+  heroVertSep: {
+    width: 1,
+    height: 30,
+  },
+  heroStatVal: {
+    fontSize: 14.5,
     fontWeight: '700',
-    marginTop: 6,
+    marginTop: 2,
   },
   filterScroll: {
     marginBottom: 14,
@@ -555,81 +592,54 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginBottom: 4,
   },
-  logCard: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: 14,
-    marginBottom: 10,
-  },
-  logTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  snWrap: {
+  logRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    paddingVertical: 11,
+    paddingHorizontal: 12,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderBottomWidth: 1,
+    gap: 10,
+  },
+  logRowFirst: {
+    borderTopWidth: 1,
+    borderTopLeftRadius: radius.md,
+    borderTopRightRadius: radius.md,
+  },
+  logRowLast: {
+    borderBottomLeftRadius: radius.md,
+    borderBottomRightRadius: radius.md,
+  },
+  rowIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rowMid: {
     flex: 1,
-    marginRight: 8,
+    gap: 2,
   },
-  snBadge: {
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: 6,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-  },
-  snText: {
-    color: colors.primary,
+  rowTitle: {
+    fontSize: 14,
     fontWeight: '700',
   },
-  itemTitle: {
-    fontSize: 15,
-    fontWeight: '600',
-    flex: 1,
+  rowRight: {
+    alignItems: 'flex-end',
+    gap: 3,
   },
   amountText: {
-    color: colors.danger,
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  metaRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 8,
-  },
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  pillText: {
-    color: colors.text,
-    fontSize: 12,
-  },
-  logBottom: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  noteText: {
-    flex: 1,
-    marginRight: 8,
+    fontSize: 13.5,
+    fontWeight: '800',
   },
   actions: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 10,
   },
   actionBtn: {
-    padding: 4,
+    padding: 2,
   },
   modalBackdrop: {
     flex: 1,

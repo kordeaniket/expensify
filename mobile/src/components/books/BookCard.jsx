@@ -1,21 +1,21 @@
 import React from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { AppText, Button } from '../common';
+import { AppText } from '../common';
 import { useThemeMode } from '../../context/ThemeContext';
-import { formatCurrencyExact } from '../../utils/format';
-import { colors, radius } from '../../theme';
-
-const STATUS_COLORS = {
-  Reading: colors.primary,
-  Completed: colors.success,
-  'Want to Read': colors.accentTeal,
-};
+import { formatCurrency } from '../../utils/format';
+import { radius } from '../../theme';
 
 export default function BookCard({ book, onBumpPage, onToggleFavorite, onEdit, onDelete }) {
   const { colors: palette } = useThemeMode();
   const accent = book.color || '#EC4899';
-  const statusColor = STATUS_COLORS[book.status] || palette.primary;
+  const statusColor =
+    book.status === 'Completed'
+      ? palette.success
+      : book.status === 'Want to Read'
+        ? palette.accentTeal
+        : palette.primary;
+
   const pct =
     book.totalPages > 0
       ? Math.min(100, Math.round((book.currentPage / book.totalPages) * 100))
@@ -24,166 +24,182 @@ export default function BookCard({ book, onBumpPage, onToggleFavorite, onEdit, o
         : 0;
 
   return (
-    <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border, borderLeftColor: accent }]}>
-      <View style={styles.topRow}>
-        <View style={styles.titleWrap}>
-          <View style={[styles.iconBadge, { backgroundColor: `${accent}20` }]}>
-            <Ionicons name="book-outline" size={20} color={accent} />
+    <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+      <View style={[styles.accentBar, { backgroundColor: accent }]} />
+
+      <View style={styles.body}>
+        <View style={styles.topRow}>
+          <View style={[styles.iconBadge, { backgroundColor: `${accent}1A` }]}>
+            <Ionicons name="book-outline" size={18} color={accent} />
           </View>
-          <View style={{ flex: 1 }}>
-            <AppText style={[styles.title, { color: palette.text }]} numberOfLines={1}>{book.title}</AppText>
-            {book.author ? (
-              <AppText variant="caption" numberOfLines={1}>by {book.author}</AppText>
+
+          <View style={styles.titleCol}>
+            <View style={styles.nameRow}>
+              <AppText style={[styles.title, { color: palette.text }]} numberOfLines={1}>
+                {book.title}
+              </AppText>
+              <View style={[styles.ratingPill, { backgroundColor: `${palette.primary}18` }]}>
+                <Ionicons name="star" size={11} color={palette.primary} />
+                <AppText variant="caption" style={{ color: palette.primary, fontWeight: '800', fontSize: 10.5 }}>
+                  {book.rating || 5}
+                </AppText>
+              </View>
+            </View>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 11.5 }} numberOfLines={1}>
+              {book.author ? `by ${book.author}` : book.genre || 'Book'}
+            </AppText>
+          </View>
+
+          <View style={styles.actions}>
+            <Pressable onPress={() => onToggleFavorite(book)} hitSlop={6} style={styles.iconBtn}>
+              <Ionicons
+                name={book.isFavorite ? 'heart' : 'heart-outline'}
+                size={18}
+                color={book.isFavorite ? palette.danger : palette.textMuted}
+              />
+            </Pressable>
+            <Pressable onPress={() => onEdit(book)} hitSlop={6} style={styles.iconBtn}>
+              <Ionicons name="create-outline" size={17} color={palette.textMuted} />
+            </Pressable>
+            <Pressable onPress={() => onDelete(book)} hitSlop={6} style={styles.iconBtn}>
+              <Ionicons name="trash-outline" size={17} color={palette.danger} />
+            </Pressable>
+          </View>
+        </View>
+
+        <View style={styles.metaRow}>
+          <View style={[styles.pill, { backgroundColor: `${statusColor}1A` }]}>
+            <AppText variant="caption" style={{ color: statusColor, fontWeight: '700', fontSize: 10.5 }}>
+              {book.status}
+            </AppText>
+          </View>
+          <View style={[styles.pill, { backgroundColor: palette.surfaceAlt }]}>
+            <AppText variant="caption" style={{ color: palette.text, fontSize: 10.5, fontWeight: '600' }}>
+              {book.genre || 'Finance'}
+            </AppText>
+          </View>
+          {book.price > 0 ? (
+            <View style={[styles.pill, { backgroundColor: palette.surfaceAlt }]}>
+              <AppText variant="caption" style={{ color: palette.text, fontSize: 10.5, fontWeight: '700' }}>
+                {formatCurrency(book.price)}
+              </AppText>
+            </View>
+          ) : null}
+        </View>
+
+        {book.totalPages > 0 ? (
+          <View style={styles.progressRow}>
+            <View style={{ flex: 1 }}>
+              <View style={styles.progressHeader}>
+                <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 11 }}>
+                  Page {book.currentPage} / {book.totalPages}
+                </AppText>
+                <AppText variant="caption" style={{ color: accent, fontWeight: '700', fontSize: 11 }}>
+                  {pct}%
+                </AppText>
+              </View>
+              <View style={[styles.track, { backgroundColor: palette.surfaceAlt }]}>
+                <View style={[styles.fill, { width: `${Math.max(pct, 2)}%`, backgroundColor: accent }]} />
+              </View>
+            </View>
+
+            {book.status !== 'Completed' ? (
+              <Pressable
+                onPress={() => onBumpPage(book, 10)}
+                style={[styles.bumpBtn, { backgroundColor: `${accent}1A`, borderColor: `${accent}40` }]}
+              >
+                <AppText variant="caption" style={{ color: accent, fontWeight: '800', fontSize: 11 }}>
+                  +10p
+                </AppText>
+              </Pressable>
             ) : null}
           </View>
-        </View>
-
-        <View style={styles.actions}>
-          <Pressable onPress={() => onToggleFavorite(book)} style={styles.iconBtn} hitSlop={6}>
-            <Ionicons
-              name={book.isFavorite ? 'heart' : 'heart-outline'}
-              size={20}
-              color={book.isFavorite ? palette.danger : palette.textMuted}
-            />
-          </Pressable>
-          <Pressable onPress={() => onEdit(book)} style={styles.iconBtn}>
-            <Ionicons name="create-outline" size={18} color={palette.textMuted} />
-          </Pressable>
-          <Pressable onPress={() => onDelete(book)} style={styles.iconBtn}>
-            <Ionicons name="trash-outline" size={18} color={palette.danger} />
-          </Pressable>
-        </View>
-      </View>
-
-      <View style={styles.metaRow}>
-        <View style={[styles.pill, { backgroundColor: `${statusColor}20` }]}>
-          <AppText variant="caption" style={{ color: statusColor, fontWeight: '700', fontSize: 11 }}>
-            {book.status}
-          </AppText>
-        </View>
-        <View style={[styles.pill, { backgroundColor: palette.surfaceAlt }]}>
-          <AppText variant="caption" style={{ color: palette.text, fontSize: 11 }}>{book.genre || 'Finance'}</AppText>
-        </View>
-        {book.price > 0 ? (
-          <View style={[styles.pill, { backgroundColor: palette.surfaceAlt }]}>
-            <AppText variant="caption" style={{ color: palette.text, fontSize: 11 }}>{formatCurrencyExact(book.price)}</AppText>
-          </View>
         ) : null}
-        <View style={styles.starsInline}>
-          <Ionicons name="star" size={13} color={palette.primary} />
-          <AppText variant="caption" style={[styles.ratingText, { color: palette.primary }]}>{book.rating || 5}</AppText>
-        </View>
-      </View>
 
-      {book.totalPages > 0 ? (
-        <View style={styles.progressBox}>
-          <View style={styles.progressHeader}>
-            <AppText variant="caption">
-              Page {book.currentPage} of {book.totalPages}
-            </AppText>
-            <AppText variant="caption" style={{ color: accent, fontWeight: '700' }}>
-              {pct}%
-            </AppText>
-          </View>
-          <View style={[styles.track, { backgroundColor: palette.surfaceAlt }]}>
-            <View style={[styles.fill, { width: `${Math.max(pct, 2)}%`, backgroundColor: accent }]} />
-          </View>
-        </View>
-      ) : null}
-
-      {book.notes ? (
-        <AppText variant="caption" style={styles.notes} numberOfLines={2}>
-          {book.notes}
-        </AppText>
-      ) : null}
-
-      {book.status !== 'Completed' && book.totalPages > 0 ? (
-        <View style={[styles.footerRow, { borderTopColor: palette.border }]}>
-          <AppText variant="caption">
-            {Math.max(0, book.totalPages - book.currentPage)} pages left
+        {book.notes ? (
+          <AppText variant="caption" style={[styles.notes, { color: palette.textMuted }]} numberOfLines={2}>
+            {book.notes}
           </AppText>
-          <Button
-            title="+10 Pages"
-            size="sm"
-            variant="secondary"
-            onPress={() => onBumpPage(book, 10)}
-          />
-        </View>
-      ) : null}
+        ) : null}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
+    flexDirection: 'row',
     borderWidth: 1,
-    borderColor: colors.border,
-    borderLeftWidth: 4,
-    borderRadius: radius.md,
-    padding: 14,
+    borderRadius: 16,
+    overflow: 'hidden',
     marginBottom: 10,
+  },
+  accentBar: {
+    width: 4,
+  },
+  body: {
+    flex: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
   },
   topRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
-  },
-  titleWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-    marginRight: 8,
+    gap: 10,
   },
   iconBadge: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+    width: 36,
+    height: 36,
+    borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 10,
+  },
+  titleCol: {
+    flex: 1,
+    gap: 2,
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   title: {
-    fontSize: 15,
+    fontSize: 14.5,
     fontWeight: '700',
+    flexShrink: 1,
+  },
+  ratingPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    borderRadius: radius.pill,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
   },
   actions: {
     flexDirection: 'row',
-    gap: 6,
+    gap: 4,
   },
   iconBtn: {
-    padding: 4,
+    padding: 3,
   },
   metaRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     gap: 6,
-    marginBottom: 8,
+    marginTop: 8,
   },
   pill: {
-    backgroundColor: colors.surfaceAlt,
     borderRadius: radius.pill,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
   },
-  pillText: {
-    color: colors.text,
-    fontSize: 11,
-  },
-  starsInline: {
+  progressRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    marginLeft: 2,
-  },
-  ratingText: {
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  progressBox: {
-    marginBottom: 8,
+    gap: 10,
+    marginTop: 9,
   },
   progressHeader: {
     flexDirection: 'row',
@@ -192,7 +208,6 @@ const styles = StyleSheet.create({
   },
   track: {
     height: 6,
-    backgroundColor: colors.surfaceAlt,
     borderRadius: 3,
     overflow: 'hidden',
   },
@@ -200,18 +215,16 @@ const styles = StyleSheet.create({
     height: '100%',
     borderRadius: 3,
   },
-  notes: {
-    lineHeight: 17,
-    fontStyle: 'italic',
-    marginBottom: 6,
+  bumpBtn: {
+    borderWidth: 1,
+    borderRadius: radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
   },
-  footerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingTop: 10,
-    marginTop: 4,
+  notes: {
+    marginTop: 6,
+    fontSize: 11.5,
+    lineHeight: 16,
+    fontStyle: 'italic',
   },
 });

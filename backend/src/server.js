@@ -29,17 +29,19 @@ import tradeRoutes from './routes/trade.routes.js';
 const app = express();
 app.use(helmet());
 app.use(cors());
-app.use(compression());
+app.use(compression({ threshold: 512 }));
 app.use(express.json({ limit: '4mb' }));
-app.use(morgan('dev'));
-app.use(rateLimit({ windowMs: 60 * 1000, max: 200 }));
+if (!process.env.VERCEL && process.env.NODE_ENV !== 'production') {
+  app.use(morgan('dev'));
+}
+app.use(rateLimit({ windowMs: 60 * 1000, max: 300, standardHeaders: true, legacyHeaders: false }));
+
+app.get('/api/health', (_, res) => res.json({ ok: true }));
 
 app.use(async (req, res, next) => {
   await connectDB();
   next();
 });
-
-app.get('/api/health', (_, res) => res.json({ ok: true }));
 app.use('/api/auth', authRoutes);
 app.use('/api/transactions', transactionRoutes);
 app.use('/api/cards', cardRoutes);
