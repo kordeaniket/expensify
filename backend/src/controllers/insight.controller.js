@@ -251,8 +251,41 @@ export const dashboard = asyncHandler(async (req, res) => {
   const closedTrades = tradeList.filter((t) => t.status === 'Closed');
   const openTrades = tradeList.filter((t) => t.status === 'Open');
   const tradeWins = closedTrades.filter((t) => (Number(t.netPnl) || 0) > 0).length;
+  const tradeLosses = closedTrades.filter((t) => (Number(t.netPnl) || 0) < 0).length;
+  const tradeGrossPnl = +closedTrades.reduce((s, t) => s + (Number(t.grossPnl) || 0), 0).toFixed(2);
+  const tradeBrokerage = +tradeList.reduce((s, t) => s + (Number(t.brokerage) || 0), 0).toFixed(2);
   const tradeNetPnl = +closedTrades.reduce((s, t) => s + (Number(t.netPnl) || 0), 0).toFixed(2);
   const tradeWinRate = closedTrades.length > 0 ? +((tradeWins / closedTrades.length) * 100).toFixed(1) : 0;
+  const tradeOpenCapital = +openTrades.reduce((s, t) => s + (Number(t.investedValue) || 0), 0).toFixed(2);
+
+  const symMap = {};
+  closedTrades.forEach((t) => {
+    const k = t.symbol || 'OTHER';
+    symMap[k] = +((symMap[k] || 0) + (Number(t.netPnl) || 0)).toFixed(2);
+  });
+  const symEntries = Object.entries(symMap).sort((a, b) => b[1] - a[1]);
+  const bestSymbol = symEntries.length > 0 && symEntries[0][1] > 0
+    ? { symbol: symEntries[0][0], netPnl: symEntries[0][1] }
+    : null;
+  const worstSymbol = symEntries.length > 0 && symEntries[symEntries.length - 1][1] < 0
+    ? { symbol: symEntries[symEntries.length - 1][0], netPnl: symEntries[symEntries.length - 1][1] }
+    : null;
+
+  const recentTrades = [...tradeList]
+    .sort((a, b) => String(b.entryDate || '').localeCompare(String(a.entryDate || '')) || new Date(b.createdAt) - new Date(a.createdAt))
+    .slice(0, 3)
+    .map((t) => ({
+      _id: t._id,
+      symbol: t.symbol,
+      direction: t.direction,
+      exchange: t.exchange,
+      status: t.status,
+      netPnl: t.netPnl || 0,
+      roiPercent: t.roiPercent || 0,
+      entryDate: t.entryDate,
+      exitDate: t.exitDate,
+      createdAt: t.createdAt,
+    }));
 
   res.json({
     cashflow: { income, expense, balance, savingsRate, netWorth: totalAssets },
@@ -274,8 +307,16 @@ export const dashboard = asyncHandler(async (req, res) => {
       total: tradeList.length,
       open: openTrades.length,
       closed: closedTrades.length,
+      wins: tradeWins,
+      losses: tradeLosses,
+      grossPnl: tradeGrossPnl,
+      brokerage: tradeBrokerage,
       netPnl: tradeNetPnl,
       winRate: tradeWinRate,
+      openCapital: tradeOpenCapital,
+      bestSymbol,
+      worstSymbol,
+      recentTrades,
     },
     diet: {
       totalMeals: dietMeals.length,

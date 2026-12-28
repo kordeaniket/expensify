@@ -11,6 +11,7 @@ import useFetch from '../../hooks/useFetch';
 import useScrollToTop from '../../hooks/useScrollToTop';
 import { useThemeMode } from '../../context/ThemeContext';
 import { getDashboard } from '../../services/insightService';
+import { getTrades, getTradeAnalytics } from '../../services/tradeService';
 import { onDataMutated } from '../../services/api';
 import { formatCurrency, formatCurrencyExact } from '../../utils/format';
 import { radius } from '../../theme';
@@ -131,13 +132,47 @@ function ModuleCard({
   );
 }
 
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function formatShortDate(val) {
+  if (!val) return '';
+  const s = String(val).trim();
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[3]} ${MONTHS_SHORT[Number(m[2]) - 1] || m[2]}`;
+  const d = new Date(s);
+  if (Number.isNaN(d.getTime())) return s;
+  return `${String(d.getDate()).padStart(2, '0')} ${MONTHS_SHORT[d.getMonth()] || ''}`;
+}
+
 export default function WelcomeScreen({ navigation }) {
   const scrollRef = useScrollToTop();
   const { isDark, colors: palette } = useThemeMode();
   const [period, setPeriod] = useState('all');
   const { data, loading, reload } = useFetch(() => getDashboard({ period }), [period]);
+  const { data: tradeAnalytics, reload: reloadTradeAnalytics } = useFetch(
+    () => getTradeAnalytics({ period }),
+    [period]
+  );
+  const { data: tradeListData, reload: reloadTradeList } = useFetch(
+    () => getTrades({ period }),
+    [period]
+  );
 
-  useEffect(() => onDataMutated(() => reload()), [reload]);
+  const reloadAll = () => {
+    reload();
+    reloadTradeAnalytics();
+    reloadTradeList();
+  };
+
+  useEffect(
+    () =>
+      onDataMutated(() => {
+        reload();
+        reloadTradeAnalytics();
+        reloadTradeList();
+      }),
+    [reload, reloadTradeAnalytics, reloadTradeList]
+  );
 
   const activePeriodLabel = PERIODS.find((p) => p.key === period)?.label || 'All Time';
   const RING_COLORS = [palette.accentPurple, palette.accentTeal, palette.accentOrange, palette.primary];
@@ -145,7 +180,50 @@ export default function WelcomeScreen({ navigation }) {
   const cashflow = data?.cashflow || { income: 0, expense: 0, balance: 0, savingsRate: 0, netWorth: 0 };
   const assets = data?.assets || { totalValue: 0, count: 0, breakdown: [] };
   const loans = data?.loans || { clientCount: 0, principalOutstanding: 0, interestEarned: 0 };
-  const trades = data?.trades || { total: 0, open: 0, closed: 0, netPnl: 0, winRate: 0 };
+  const dashTrades = data?.trades || {};
+  const liveStats = tradeAnalytics && typeof tradeAnalytics === 'object' ? tradeAnalytics : null;
+  const liveTradesArr = Array.isArray(tradeListData) ? tradeListData : [];
+
+  const normalizeSym = (obj) => {
+    if (!obj) return null;
+    const sym = obj.symbol || obj.key;
+    if (!sym) return null;
+    return { symbol: sym, netPnl: Number(obj.netPnl) || 0 };
+  };
+
+  const trades = liveStats
+    ? {
+        total: Number(liveStats.totalTrades) || 0,
+        open: Number(liveStats.openTrades) || 0,
+        closed: Number(liveStats.closedTrades) || 0,
+        wins: Number(liveStats.winningTrades) || 0,
+        losses: Number(liveStats.losingTrades) || 0,
+        grossPnl: Number(liveStats.grossPnl) || 0,
+        brokerage: Number(liveStats.totalBrokerage) || 0,
+        netPnl: Number(liveStats.netPnl) || 0,
+        winRate: Number(liveStats.winRate) || 0,
+        openCapital: Number(liveStats.openCapital) || 0,
+        bestSymbol: normalizeSym(liveStats.bestSymbol),
+        worstSymbol: normalizeSym(liveStats.worstSymbol),
+        recentTrades: liveTradesArr.slice(0, 3),
+      }
+    : {
+        total: Number(dashTrades.total) || 0,
+        open: Number(dashTrades.open) || 0,
+        closed: Number(dashTrades.closed) || 0,
+        wins: Number(dashTrades.wins) || 0,
+        losses: Number(dashTrades.losses) || 0,
+        grossPnl: Number(dashTrades.grossPnl) || 0,
+        brokerage: Number(dashTrades.brokerage) || 0,
+        netPnl: Number(dashTrades.netPnl) || 0,
+        winRate: Number(dashTrades.winRate) || 0,
+        openCapital: Number(dashTrades.openCapital) || 0,
+        bestSymbol: normalizeSym(dashTrades.bestSymbol),
+        worstSymbol: normalizeSym(dashTrades.worstSymbol),
+        recentTrades: Array.isArray(dashTrades.recentTrades) && dashTrades.recentTrades.length > 0
+          ? dashTrades.recentTrades
+          : liveTradesArr.slice(0, 3),
+      };
   const diet = data?.diet || { totalMeals: 0, completedMeals: 0, caloriesConsumed: 0, targetCalories: 2000, percent: 0, waterGlasses: 0, targetWaterGlasses: 8 };
   const documents = data?.documents || { total: 0, personal: 0, company: 0, pinned: 0 };
   const goals = data?.goals || { totalSaved: 0, totalTarget: 0, percent: 0, activeCount: 0, completedCount: 0 };
@@ -248,9 +326,20 @@ export default function WelcomeScreen({ navigation }) {
         ref={scrollRef}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={palette.primary} />}
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={reloadAll} tintColor={palette.primary} />}
       >
         {loading && !data ? <Loader text="Loading dashboard..." /> : null}
+
+        {/* Income vs Expense Monthly Bar Comparison */}
+        <FadeSlideIn delay={40}>
+          <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+            <View style={styles.cardHeader}>
+              <AppText variant="h2" style={{ color: palette.text }}>Income vs Expense</AppText>
+              <AppText variant="caption" style={{ color: palette.textMuted }}>Last 6 months</AppText>
+            </View>
+            <BarComparisonChart data={data?.monthlyComparison || []} width={CHART_WIDTH} height={145} />
+          </View>
+        </FadeSlideIn>
 
         {/* Section 1: Wealth, Trading & Lending */}
         <FadeSlideIn delay={70}>
@@ -373,15 +462,126 @@ export default function WelcomeScreen({ navigation }) {
           </View>
         </FadeSlideIn>
 
-        {/* Income vs Expense Monthly Bar Comparison */}
-        <FadeSlideIn delay={140}>
-          <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+        {/* Trading Performance Overview (NSE/BSE) */}
+        <FadeSlideIn delay={130}>
+          <Pressable
+            onPress={() => navigation.navigate('Trades')}
+            style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}
+          >
             <View style={styles.cardHeader}>
-              <AppText variant="h2" style={{ color: palette.text }}>Income vs Expense</AppText>
-              <AppText variant="caption" style={{ color: palette.textMuted }}>Last 6 months</AppText>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <View style={[styles.moduleIcon, { backgroundColor: `${tradeColor}1C` }]}>
+                  <Ionicons name="trending-up-outline" size={18} color={tradeColor} />
+                </View>
+                <View>
+                  <AppText variant="h2" style={{ color: palette.text, fontSize: 16 }}>Trading Performance</AppText>
+                  <AppText variant="caption" style={{ color: palette.textMuted }}>NSE / BSE • {activePeriodLabel}</AppText>
+                </View>
+              </View>
+              <View style={[styles.moduleBadge, { backgroundColor: `${palette.accentTeal}1A`, paddingHorizontal: 9, paddingVertical: 4 }]}>
+                <AppText variant="caption" style={{ color: palette.accentTeal, fontWeight: '800' }}>
+                  {trades.winRate}% Win
+                </AppText>
+              </View>
             </View>
-            <BarComparisonChart data={data?.monthlyComparison || []} width={CHART_WIDTH} height={145} />
-          </View>
+
+            <View style={[styles.tradeStatsGrid, { backgroundColor: palette.surfaceAlt, borderColor: palette.border }]}>
+              <View style={styles.tradeStatCell}>
+                <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>GROSS P&L</AppText>
+                <AppText
+                  style={{ fontSize: 12.5, fontWeight: '800', marginTop: 2, color: (trades.grossPnl || 0) >= 0 ? palette.success : palette.danger }}
+                  numberOfLines={1}
+                >
+                  {(trades.grossPnl || 0) >= 0 ? '+' : ''}{formatCurrency(trades.grossPnl || 0)}
+                </AppText>
+              </View>
+              <View style={styles.tradeStatCell}>
+                <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>CHARGES</AppText>
+                <AppText style={{ fontSize: 12.5, fontWeight: '800', marginTop: 2, color: palette.text }} numberOfLines={1}>
+                  {formatCurrency(trades.brokerage || 0)}
+                </AppText>
+              </View>
+              <View style={styles.tradeStatCell}>
+                <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>W / L</AppText>
+                <AppText style={{ fontSize: 12.5, fontWeight: '800', marginTop: 2, color: palette.text }} numberOfLines={1}>
+                  {trades.wins || 0}W / {trades.losses || 0}L
+                </AppText>
+              </View>
+              <View style={styles.tradeStatCell}>
+                <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>OPEN CAP</AppText>
+                <AppText style={{ fontSize: 12.5, fontWeight: '800', marginTop: 2, color: palette.accentPurple }} numberOfLines={1}>
+                  {formatCurrency(trades.openCapital || 0)}
+                </AppText>
+              </View>
+            </View>
+
+            {(trades.bestSymbol || trades.worstSymbol) ? (
+              <View style={styles.tradeBwRow}>
+                {trades.bestSymbol ? (
+                  <View style={[styles.tradeBwChip, { backgroundColor: `${palette.success}14`, borderColor: `${palette.success}40` }]}>
+                    <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>BEST</AppText>
+                    <AppText style={{ color: palette.success, fontWeight: '800', fontSize: 12 }} numberOfLines={1}>
+                      {trades.bestSymbol.symbol} +{formatCurrency(trades.bestSymbol.netPnl)}
+                    </AppText>
+                  </View>
+                ) : null}
+                {trades.worstSymbol ? (
+                  <View style={[styles.tradeBwChip, { backgroundColor: `${palette.danger}14`, borderColor: `${palette.danger}40` }]}>
+                    <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>WORST</AppText>
+                    <AppText style={{ color: palette.danger, fontWeight: '800', fontSize: 12 }} numberOfLines={1}>
+                      {trades.worstSymbol.symbol} {formatCurrency(trades.worstSymbol.netPnl)}
+                    </AppText>
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
+
+            {(trades.recentTrades || []).length > 0 ? (
+              <View style={{ marginTop: 10 }}>
+                <AppText variant="caption" style={{ color: palette.textMuted, fontWeight: '700', marginBottom: 6, fontSize: 10.5, letterSpacing: 0.6 }}>
+                  RECENT TRADES
+                </AppText>
+                {trades.recentTrades.map((t, idx) => {
+                  const closed = t.status === 'Closed';
+                  const pos = (Number(t.netPnl) || 0) >= 0;
+                  const tc = !closed ? palette.primary : pos ? palette.success : palette.danger;
+                  return (
+                    <View
+                      key={t._id || idx}
+                      style={[
+                        styles.recentTradeRow,
+                        idx > 0 && { borderTopWidth: 1, borderTopColor: palette.border },
+                      ]}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                          <AppText style={{ color: palette.text, fontWeight: '700', fontSize: 13 }} numberOfLines={1}>
+                            {t.symbol}
+                          </AppText>
+                          <AppText variant="caption" style={{ color: t.direction === 'BUY' ? palette.success : palette.danger, fontWeight: '800', fontSize: 10 }}>
+                            {t.direction}
+                          </AppText>
+                          <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>
+                            {t.exchange}
+                          </AppText>
+                        </View>
+                        <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10.5 }}>
+                          {formatShortDate(t.entryDate)}
+                        </AppText>
+                      </View>
+                      <AppText style={{ color: tc, fontWeight: '800', fontSize: 13 }}>
+                        {closed ? `${pos ? '+' : ''}${formatCurrency(t.netPnl || 0)}` : 'OPEN'}
+                      </AppText>
+                    </View>
+                  );
+                })}
+              </View>
+            ) : (
+              <AppText variant="caption" style={{ color: palette.textMuted, marginTop: 8 }}>
+                No trades logged for this period. Tap to open Trade Log →
+              </AppText>
+            )}
+          </Pressable>
         </FadeSlideIn>
 
         {/* Expense Category Rings */}
@@ -650,5 +850,36 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 10,
+  },
+  tradeStatsGrid: {
+    flexDirection: 'row',
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 10,
+    gap: 4,
+  },
+  tradeStatCell: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  tradeBwRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 8,
+  },
+  tradeBwChip: {
+    flex: 1,
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+  },
+  recentTradeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 8,
+    gap: 8,
   },
 });
