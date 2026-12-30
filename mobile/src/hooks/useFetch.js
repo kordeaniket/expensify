@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { onDataMutated } from '../services/api';
 
-const STALE_TIME_MS = 30 * 1000; // 30s smart TTL prevents redundant refetches on quick tab switches
-const cache = new Map(); // key -> { value, ts }
-const inFlight = new Map(); // key -> Promise (deduplicates concurrent identical requests)
+let nextHookId = 1;
+const cache = new Map(); // instanceKey -> { value, ts }
+const inFlight = new Map(); // instanceKey -> Promise
+const STALE_TIME_MS = 10 * 1000;
 
 export const clearFetchCache = () => {
   cache.clear();
@@ -15,12 +16,21 @@ onDataMutated(() => {
   cache.clear();
 });
 
-// Fast stale-while-revalidate + request deduplication + smart focus refresh
+// Per-instance isolated cache (Hermes-safe — never uses fn.toString() which collides as "[bytecode]")
 export default function useFetch(fn, deps = [], options = {}) {
   const staleTime = options.staleTime ?? STALE_TIME_MS;
-  const fnSig = useMemo(() => (typeof fn === 'function' ? fn.toString() : 'invalid'), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const depsKey = JSON.stringify(deps);
-  const key = `${fnSig}::${depsKey}`;
+  const idRef = useRef(null);
+  if (idRef.current === null) {
+    idRef.current = nextHookId++;
+  }
+
+  let depsKey = '';
+  try {
+    depsKey = JSON.stringify(deps);
+  } catch {
+    depsKey = String(deps.length);
+  }
+  const key = `${idRef.current}::${depsKey}`;
 
   const entry = cache.get(key);
   const [data, setData] = useState(entry ? entry.value : null);
@@ -40,6 +50,11 @@ export default function useFetch(fn, deps = [], options = {}) {
 
   const run = useCallback(
     async (force = false) => {
+      if (typeof fnRef.current !== 'function') {
+        if (mounted.current) setLoading(false);
+        return undefined;
+      }
+
       const hit = cache.get(key);
       const isFresh = hit && Date.now() - hit.ts < staleTime;
 
@@ -80,7 +95,10 @@ export default function useFetch(fn, deps = [], options = {}) {
         }
         return res;
       } catch (e) {
-        if (mounted.current) setError(e);
+        if (mounted.current) {
+          setError(e);
+          if (!hit) setData(null);
+        }
         return undefined;
       } finally {
         if (mounted.current) setLoading(false);
@@ -96,6 +114,8 @@ export default function useFetch(fn, deps = [], options = {}) {
     if (hit) {
       setData(hit.value);
       setLoading(false);
+    } else {
+      setData(null);
     }
     run(false);
   }, [key, run]);

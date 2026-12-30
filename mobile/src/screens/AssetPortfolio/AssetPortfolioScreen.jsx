@@ -63,9 +63,12 @@ export default function AssetPortfolioScreen({ navigation }) {
   const [name, setName] = useState('');
   const [assetClass, setAssetClass] = useState('');
   const [currentValue, setCurrentValue] = useState('');
+  const [weightGrams, setWeightGrams] = useState('');
   const [description, setDescription] = useState('');
   const [saving, setSaving] = useState(false);
   const [alertState, setAlertState] = useState({ visible: false });
+
+  const isWeightClass = /gold|silver|bullion|platinum/i.test(String(assetClass || ''));
 
   const refreshAll = () => {
     assets.reload();
@@ -78,6 +81,7 @@ export default function AssetPortfolioScreen({ navigation }) {
     setName('');
     setAssetClass(assetClassOptions[0] || '');
     setCurrentValue('');
+    setWeightGrams('');
     setDescription('');
     setModalVisible(true);
   };
@@ -87,6 +91,7 @@ export default function AssetPortfolioScreen({ navigation }) {
     setName(item.name);
     setAssetClass(item.assetClass || 'Savings Account Balance');
     setCurrentValue(String(item.currentValue));
+    setWeightGrams(item.weightGrams > 0 ? String(item.weightGrams) : '');
     setDescription(item.description || '');
     setModalVisible(true);
   };
@@ -119,10 +124,12 @@ export default function AssetPortfolioScreen({ navigation }) {
 
     setSaving(true);
     try {
+      const parsedGrams = isWeightClass ? Math.max(0, Number(weightGrams) || 0) : 0;
       const payload = {
         name: name.trim(),
         assetClass,
         currentValue: numVal,
+        weightGrams: parsedGrams,
         description: description.trim(),
       };
       if (editingId) {
@@ -260,7 +267,8 @@ export default function AssetPortfolioScreen({ navigation }) {
                     </AppText>
                   </View>
                   <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 11, fontWeight: '600' }}>
-                    {formatCurrencyExact(b.total)} ({b.percent}%)
+                    {formatCurrencyExact(b.total)}
+                    {b.totalGrams > 0 ? ` • ${b.totalGrams}g` : ''} ({b.percent}%)
                   </AppText>
                 </View>
                 <View style={[styles.barTrack, { backgroundColor: palette.surfaceAlt }]}>
@@ -371,7 +379,9 @@ export default function AssetPortfolioScreen({ navigation }) {
                   {item.name}
                 </AppText>
                 <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 11 }} numberOfLines={1}>
-                  {item.assetClass} • {sharePct}%{item.description ? ` • ${item.description}` : ''}
+                  {item.assetClass}
+                  {item.weightGrams > 0 ? ` • ${item.weightGrams} g` : ''} • {sharePct}%
+                  {item.description ? ` • ${item.description}` : ''}
                 </AppText>
               </View>
 
@@ -435,6 +445,16 @@ export default function AssetPortfolioScreen({ navigation }) {
                 placeholder="0.00"
                 keyboardType="decimal-pad"
               />
+
+              {isWeightClass ? (
+                <Input
+                  label="Weight (Grams)"
+                  value={weightGrams}
+                  onChangeText={setWeightGrams}
+                  placeholder="E.g. 10.5"
+                  keyboardType="decimal-pad"
+                />
+              ) : null}
 
               <Input
                 label="Description / Account Ref"

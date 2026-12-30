@@ -13,7 +13,14 @@ export const summary = asyncHandler(async (req, res) => {
   const userId = new mongoose.Types.ObjectId(req.userId);
   const byClass = await Asset.aggregate([
     { $match: { user: userId } },
-    { $group: { _id: '$assetClass', total: { $sum: '$currentValue' }, count: { $sum: 1 } } },
+    {
+      $group: {
+        _id: '$assetClass',
+        total: { $sum: '$currentValue' },
+        count: { $sum: 1 },
+        totalGrams: { $sum: { $ifNull: ['$weightGrams', 0] } },
+      },
+    },
     { $sort: { total: -1 } },
   ]);
 
@@ -28,6 +35,7 @@ export const summary = asyncHandler(async (req, res) => {
       assetClass: r._id,
       total: r.total,
       count: r.count,
+      totalGrams: +(r.totalGrams || 0).toFixed(3),
       percent: totalValue > 0 ? Math.round((r.total / totalValue) * 100) : 0,
     })),
   });
@@ -40,11 +48,13 @@ export const create = asyncHandler(async (req, res) => {
   if (Number.isNaN(currentValue) || currentValue < 0) {
     return res.status(400).json({ message: 'Valid current value is required' });
   }
+  const weightGrams = req.body.weightGrams !== undefined ? Math.max(0, Number(req.body.weightGrams) || 0) : 0;
   const asset = await Asset.create({
     user: req.userId,
     name,
     assetClass: req.body.assetClass?.trim() || 'Savings Account Balance',
     currentValue,
+    weightGrams,
     description: req.body.description?.trim() || '',
   });
   res.status(201).json(asset);
@@ -56,6 +66,7 @@ export const update = asyncHandler(async (req, res) => {
   if (typeof payload.assetClass === 'string') payload.assetClass = payload.assetClass.trim();
   if (typeof payload.description === 'string') payload.description = payload.description.trim();
   if (payload.currentValue !== undefined) payload.currentValue = Number(payload.currentValue);
+  if (payload.weightGrams !== undefined) payload.weightGrams = Math.max(0, Number(payload.weightGrams) || 0);
 
   const asset = await Asset.findOneAndUpdate(
     { _id: req.params.id, user: req.userId },
