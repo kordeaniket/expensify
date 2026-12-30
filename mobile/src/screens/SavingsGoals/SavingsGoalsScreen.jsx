@@ -208,11 +208,14 @@ export default function SavingsGoalsScreen({ navigation }) {
         onRight={openCreate}
       />
 
+      <View style={{ paddingHorizontal: 16 }}>
+        {listHeader}
+      </View>
+
       <FlatList
         ref={listRef}
         data={goals.data || []}
         keyExtractor={(item) => item._id}
-        ListHeaderComponent={listHeader}
         refreshing={goals.loading}
         onRefresh={refreshAll}
         contentContainerStyle={styles.listContent}

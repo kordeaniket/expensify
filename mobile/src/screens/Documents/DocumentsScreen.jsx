@@ -270,12 +270,7 @@ export default function DocumentsScreen({ navigation }) {
         onRight={() => openCreate()}
       />
 
-      <ScrollView
-        ref={scrollRef}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
+      <View style={{ paddingHorizontal: 16 }}>
         {/* Summary KPI Strip */}
         <View style={styles.kpiRow}>
           <View style={[styles.kpiCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
@@ -368,6 +363,14 @@ export default function DocumentsScreen({ navigation }) {
             })}
           </ScrollView>
         ) : null}
+      </View>
+
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
 
         {/* List Content */}
         {loading && docList.length === 0 ? (

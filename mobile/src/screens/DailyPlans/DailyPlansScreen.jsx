@@ -273,11 +273,14 @@ export default function DailyPlansScreen({ navigation }) {
         onRight={openCreate}
       />
 
+      <View style={{ paddingHorizontal: 16 }}>
+        {listHeader}
+      </View>
+
       <FlatList
         ref={listRef}
         data={plans.data || []}
         keyExtractor={(item) => item._id}
-        ListHeaderComponent={listHeader}
         refreshing={plans.loading}
         onRefresh={refreshAll}
         contentContainerStyle={styles.listContent}

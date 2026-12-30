@@ -182,11 +182,14 @@ export default function VisitedPlacesScreen({ navigation }) {
         onRight={openCreate}
       />
 
+      <View style={{ paddingHorizontal: 16 }}>
+        {listHeader}
+      </View>
+
       <FlatList
         ref={listRef}
         data={places.data || []}
         keyExtractor={(item) => item._id}
-        ListHeaderComponent={listHeader}
         refreshing={places.loading}
         onRefresh={refreshAll}
         contentContainerStyle={styles.listContent}

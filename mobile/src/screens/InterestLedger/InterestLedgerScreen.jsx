@@ -45,9 +45,10 @@ export default function InterestLedgerScreen({ navigation }) {
 
   const clients = useFetch(
     () => getLoanClients({ status: statusFilter, search }),
-    [statusFilter, search]
+    [statusFilter, search],
+    { staleTime: 0 }
   );
-  const summary = useFetch(getLoanSummary);
+  const summary = useFetch(getLoanSummary, [], { staleTime: 0 });
 
   const [formVisible, setFormVisible] = useState(false);
   const [editingClient, setEditingClient] = useState(null);
@@ -236,11 +237,14 @@ export default function InterestLedgerScreen({ navigation }) {
         onRight={openCreate}
       />
 
+      <View style={{ paddingHorizontal: 16 }}>
+        {listHeader}
+      </View>
+
       <FlatList
         ref={listRef}
         data={clients.data || []}
         keyExtractor={(item) => item._id}
-        ListHeaderComponent={listHeader}
         refreshing={clients.loading}
         onRefresh={refreshAll}
         contentContainerStyle={styles.listContent}

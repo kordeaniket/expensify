@@ -278,12 +278,7 @@ export default function TradesScreen({ navigation }) {
         onRight={openCreate}
       />
 
-      <ScrollView
-        ref={scrollRef}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
+      <View style={{ paddingHorizontal: 16 }}>
         {/* Compact single-row switch: Trade Log / Analytics  +  Real / Paper */}
         <View style={styles.topSwitchRow}>
           <View style={[styles.compactSeg, { backgroundColor: palette.surface, borderColor: palette.border, flex: 1 }]}>
@@ -404,6 +399,14 @@ export default function TradesScreen({ navigation }) {
             </View>
           </View>
         </View>
+      </View>
+
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
 
         {view === 'trades' ? (
           <>

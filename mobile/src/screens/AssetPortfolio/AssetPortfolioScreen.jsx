@@ -196,23 +196,7 @@ export default function AssetPortfolioScreen({ navigation }) {
           </View>
         </View>
 
-        <View style={styles.heroDivider} />
 
-        <View style={styles.heroFooter}>
-          <View style={{ flex: 1, marginRight: 10 }}>
-            <AppText variant="caption">Top Asset Class</AppText>
-            <AppText style={styles.topClassText} numberOfLines={1}>
-              {stats.topClass ? `${stats.topClass.name}` : 'None yet'}
-            </AppText>
-          </View>
-          <ScalePressable
-            onPress={() => navigation.navigate('AssetClasses')}
-            style={[styles.managePill, { backgroundColor: palette.surfaceAlt, borderColor: palette.border }]}
-          >
-            <Ionicons name="layers-outline" size={14} color={palette.accentTeal} />
-            <AppText variant="caption" style={[styles.manageText, { color: palette.text }]}>Asset Classes</AppText>
-          </ScalePressable>
-        </View>
       </LinearGradient>
 
       {stats.breakdown?.length > 0 ? (
@@ -293,11 +277,14 @@ export default function AssetPortfolioScreen({ navigation }) {
         onRight={openCreate}
       />
 
+      <View style={{ paddingHorizontal: 16 }}>
+        {listHeader}
+      </View>
+
       <FlatList
         ref={listRef}
         data={records}
         keyExtractor={(item) => item._id}
-        ListHeaderComponent={listHeader}
         refreshing={assets.loading}
         onRefresh={refreshAll}
         contentContainerStyle={styles.listContent}

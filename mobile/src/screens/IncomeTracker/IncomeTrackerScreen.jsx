@@ -231,11 +231,14 @@ export default function IncomeTrackerScreen({ navigation }) {
         onRight={openCreate}
       />
 
+      <View style={{ paddingHorizontal: 16 }}>
+        {listHeader}
+      </View>
+
       <FlatList
         ref={listRef}
         data={records}
         keyExtractor={(item) => item._id}
-        ListHeaderComponent={listHeader}
         refreshing={txns.loading}
         onRefresh={refreshAll}
         contentContainerStyle={styles.listContent}
