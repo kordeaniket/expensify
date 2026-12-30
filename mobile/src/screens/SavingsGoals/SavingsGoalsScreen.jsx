@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, FlatList, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import ScreenContainer from '../../components/layout/ScreenContainer';
 import {
   Header,
@@ -36,7 +37,7 @@ const STATUS_TABS = [
 
 export default function SavingsGoalsScreen({ navigation }) {
   const listRef = useScrollToTop();
-  const { colors: palette } = useThemeMode();
+  const { colors: palette, isDark } = useThemeMode();
   const [statusFilter, setStatusFilter] = useState('All');
   const goals = useFetch(() => getSavingsGoals({ status: statusFilter }), [statusFilter]);
   const summary = useFetch(getSavingsGoalSummary);
@@ -168,15 +169,30 @@ export default function SavingsGoalsScreen({ navigation }) {
 
   const listHeader = (
     <View>
-      <View style={[styles.summaryCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+      <LinearGradient
+        colors={isDark ? ['#2C2314', '#171C30'] : ['#FFFBEB', '#FFFFFF']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[
+          styles.summaryCard,
+          { borderColor: isDark ? 'rgba(242, 185, 59, 0.28)' : 'rgba(217, 155, 6, 0.2)' },
+        ]}
+      >
         <View style={styles.summaryTop}>
-          <View>
-            <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>Total Saved Across Goals</AppText>
-            <AppText variant="h1" style={[styles.totalSaved, { color: palette.primary }]}>
-              {formatCurrencyExact(stats.totalSaved)}
-            </AppText>
+          <View style={styles.heroTitleRow}>
+            <View style={[styles.heroIconPill, { backgroundColor: `${palette.primary}1E` }]}>
+              <Ionicons name="disc-outline" size={16} color={palette.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>
+                TOTAL SAVED ACROSS GOALS
+              </AppText>
+              <AppText style={[styles.totalSaved, { color: palette.text }]} numberOfLines={1}>
+                {formatCurrencyExact(stats.totalSaved)}
+              </AppText>
+            </View>
           </View>
-          <View style={styles.pctBadge}>
+          <View style={[styles.pctBadge, { backgroundColor: `${palette.primary}1A` }]}>
             <AppText style={[styles.pctText, { color: palette.primary }]}>{stats.overallPercent}%</AppText>
           </View>
         </View>
@@ -185,13 +201,32 @@ export default function SavingsGoalsScreen({ navigation }) {
           <View style={[styles.fill, { width: `${Math.max(stats.overallPercent, 2)}%`, backgroundColor: palette.primary }]} />
         </View>
 
-        <View style={styles.summaryFooter}>
-          <AppText variant="caption">Target: {formatCurrencyExact(stats.totalTarget)}</AppText>
-          <AppText variant="caption">
-            {stats.activeCount} Active • {stats.completedCount} Completed
-          </AppText>
+        <View
+          style={[
+            styles.heroDivider,
+            { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' },
+          ]}
+        />
+
+        <View style={styles.heroStatsRow}>
+          <View style={[styles.heroStatCell, { flex: 1.4 }]}>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>TARGET</AppText>
+            <AppText style={[styles.heroStatNum, { color: palette.text, fontSize: 12.5 }]} numberOfLines={1}>
+              {formatCurrencyExact(stats.totalTarget)}
+            </AppText>
+          </View>
+          <View style={[styles.heroSep, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' }]} />
+          <View style={styles.heroStatCell}>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>ACTIVE</AppText>
+            <AppText style={[styles.heroStatNum, { color: palette.accentTeal }]}>{stats.activeCount}</AppText>
+          </View>
+          <View style={[styles.heroSep, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' }]} />
+          <View style={styles.heroStatCell}>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>DONE</AppText>
+            <AppText style={[styles.heroStatNum, { color: palette.success }]}>{stats.completedCount}</AppText>
+          </View>
         </View>
-      </View>
+      </LinearGradient>
 
       <View style={{ marginBottom: 14 }}>
         <SegmentPills options={STATUS_TABS} active={statusFilter} onChange={setStatusFilter} />
@@ -269,54 +304,81 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   summaryCard: {
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: 16,
-    marginBottom: 14,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: 12,
   },
   summaryTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    gap: 8,
+    marginBottom: 9,
+  },
+  heroTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+  },
+  heroIconPill: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   statLabel: {
-    color: colors.textMuted,
-    fontWeight: '600',
-    marginBottom: 4,
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.7,
   },
   totalSaved: {
-    color: colors.primary,
-    fontSize: 26,
+    fontSize: 20,
+    fontWeight: '800',
+    marginTop: 1,
   },
   pctBadge: {
-    backgroundColor: 'rgba(242, 185, 59, 0.16)',
     borderRadius: radius.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
   },
   pctText: {
-    color: colors.primary,
-    fontWeight: '700',
-    fontSize: 15,
+    fontWeight: '800',
+    fontSize: 12,
   },
   track: {
-    height: 8,
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: 4,
+    height: 6,
+    borderRadius: 3,
     overflow: 'hidden',
-    marginBottom: 10,
   },
   fill: {
     height: '100%',
-    backgroundColor: colors.primary,
-    borderRadius: 4,
+    borderRadius: 3,
   },
-  summaryFooter: {
+  heroDivider: {
+    height: 1,
+    marginVertical: 10,
+  },
+  heroStatsRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  heroStatCell: {
+    flex: 1,
+    alignItems: 'center',
+    paddingHorizontal: 4,
+  },
+  heroSep: {
+    width: 1,
+    height: 24,
+  },
+  heroStatNum: {
+    fontSize: 15,
+    fontWeight: '800',
+    marginTop: 1,
   },
   emptyBox: {
     alignItems: 'center',

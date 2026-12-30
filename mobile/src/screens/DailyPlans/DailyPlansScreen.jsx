@@ -43,7 +43,7 @@ const sameDay = (a, b) =>
 
 export default function DailyPlansScreen({ navigation }) {
   const listRef = useScrollToTop();
-  const { colors: palette } = useThemeMode();
+  const { colors: palette, isDark } = useThemeMode();
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [statusFilter, setStatusFilter] = useState('All');
   const [search, setSearch] = useState('');
@@ -219,15 +219,30 @@ export default function DailyPlansScreen({ navigation }) {
         </View>
       </View>
 
-      <View style={[styles.progressCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+      <LinearGradient
+        colors={isDark ? ['#23173A', '#171C30'] : ['#F5F3FF', '#FFFFFF']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[
+          styles.progressCard,
+          { borderColor: isDark ? 'rgba(139, 92, 246, 0.28)' : 'rgba(124, 58, 237, 0.18)' },
+        ]}
+      >
         <View style={styles.progressTop}>
-          <View>
-            <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>Daily Progress</AppText>
-            <AppText variant="h2">
-              {stats.completed} of {stats.total} Completed
-            </AppText>
+          <View style={styles.heroTitleRow}>
+            <View style={[styles.heroIconPill, { backgroundColor: `${palette.accentPurple}1E` }]}>
+              <Ionicons name="checkbox-outline" size={16} color={palette.accentPurple} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>
+                DAILY PROGRESS
+              </AppText>
+              <AppText style={[styles.heroTotal, { color: palette.text }]} numberOfLines={1}>
+                {stats.completed} of {stats.total} Completed
+              </AppText>
+            </View>
           </View>
-          <View style={styles.pctBadge}>
+          <View style={[styles.pctBadge, { backgroundColor: `${palette.accentPurple}1C` }]}>
             <AppText style={[styles.pctText, { color: palette.accentPurple }]}>{stats.completionPercent}%</AppText>
           </View>
         </View>
@@ -236,18 +251,32 @@ export default function DailyPlansScreen({ navigation }) {
           <View style={[styles.fill, { width: `${Math.max(stats.completionPercent, 2)}%`, backgroundColor: palette.accentPurple }]} />
         </View>
 
-        <View style={styles.statRow}>
-          <AppText variant="caption">
-            Pending: <AppText variant="caption" style={{ color: palette.text, fontWeight: '700' }}>{stats.pending}</AppText>
-          </AppText>
-          <AppText variant="caption">
-            High Priority: <AppText variant="caption" style={{ color: palette.danger, fontWeight: '700' }}>{stats.highPriorityPending}</AppText>
-          </AppText>
-          <AppText variant="caption">
-            Budget: <AppText variant="caption" style={{ color: palette.primary, fontWeight: '700' }}>{formatCurrencyExact(stats.plannedBudget)}</AppText>
-          </AppText>
+        <View
+          style={[
+            styles.heroDivider,
+            { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' },
+          ]}
+        />
+
+        <View style={styles.heroStatsRow}>
+          <View style={styles.heroStatCell}>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>PENDING</AppText>
+            <AppText style={[styles.heroStatNum, { color: palette.text }]}>{stats.pending}</AppText>
+          </View>
+          <View style={[styles.heroSep, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' }]} />
+          <View style={styles.heroStatCell}>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>HIGH PRIO</AppText>
+            <AppText style={[styles.heroStatNum, { color: palette.danger }]}>{stats.highPriorityPending}</AppText>
+          </View>
+          <View style={[styles.heroSep, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' }]} />
+          <View style={[styles.heroStatCell, { flex: 1.3 }]}>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>BUDGET</AppText>
+            <AppText style={[styles.heroStatNum, { color: palette.primary, fontSize: 12.5 }]} numberOfLines={1}>
+              {formatCurrencyExact(stats.plannedBudget)}
+            </AppText>
+          </View>
         </View>
-      </View>
+      </LinearGradient>
 
       <Input
         value={search}
@@ -413,52 +442,81 @@ const styles = StyleSheet.create({
     opacity: 0,
   },
   progressCard: {
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: 16,
-    marginBottom: 14,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: 12,
   },
   progressTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    gap: 8,
+    marginBottom: 9,
+  },
+  heroTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+  },
+  heroIconPill: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   statLabel: {
-    color: colors.textMuted,
-    fontWeight: '600',
-    marginBottom: 2,
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.7,
+  },
+  heroTotal: {
+    fontSize: 17,
+    fontWeight: '800',
+    marginTop: 1,
   },
   pctBadge: {
-    backgroundColor: 'rgba(139, 92, 246, 0.2)',
     borderRadius: radius.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
   },
   pctText: {
-    color: colors.accentPurple,
-    fontWeight: '700',
-    fontSize: 15,
+    fontWeight: '800',
+    fontSize: 12,
   },
   track: {
-    height: 8,
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: 4,
+    height: 6,
+    borderRadius: 3,
     overflow: 'hidden',
-    marginBottom: 10,
   },
   fill: {
     height: '100%',
-    backgroundColor: colors.accentPurple,
-    borderRadius: 4,
+    borderRadius: 3,
   },
-  statRow: {
+  heroDivider: {
+    height: 1,
+    marginVertical: 10,
+  },
+  heroStatsRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: 6,
+    alignItems: 'center',
+  },
+  heroStatCell: {
+    flex: 1,
+    alignItems: 'center',
+    paddingHorizontal: 4,
+  },
+  heroSep: {
+    width: 1,
+    height: 24,
+  },
+  heroStatNum: {
+    fontSize: 15,
+    fontWeight: '800',
+    marginTop: 1,
   },
   bold: {
     color: colors.text,

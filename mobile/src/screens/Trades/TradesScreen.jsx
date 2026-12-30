@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import Svg, { Polyline, Line, Circle } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import ScreenContainer from '../../components/layout/ScreenContainer';
 import {
   Header,
@@ -137,7 +138,7 @@ function BreakdownSection({ title, items = [], palette }) {
 
 export default function TradesScreen({ navigation }) {
   const scrollRef = useScrollToTop();
-  const { colors: palette } = useThemeMode();
+  const { colors: palette, isDark } = useThemeMode();
 
   const [tradeMode, setTradeMode] = useState('real');
   const [view, setView] = useState('trades');
@@ -361,44 +362,82 @@ export default function TradesScreen({ navigation }) {
         </ScrollView>
 
         {/* Hero Net P&L Card */}
-        <View style={[styles.heroCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+        <LinearGradient
+          colors={
+            isPaperMode
+              ? isDark ? ['#23173A', '#171C30'] : ['#F5F3FF', '#FFFFFF']
+              : netPnl >= 0
+                ? isDark ? ['#0F2E28', '#171C30'] : ['#ECFDF5', '#FFFFFF']
+                : isDark ? ['#2F1522', '#171C30'] : ['#FFF1F2', '#FFFFFF']
+          }
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[
+            styles.heroCard,
+            {
+              borderColor: isPaperMode
+                ? isDark ? 'rgba(139, 92, 246, 0.3)' : 'rgba(124, 58, 237, 0.2)'
+                : netPnl >= 0
+                  ? isDark ? 'rgba(61, 220, 151, 0.26)' : 'rgba(5, 150, 105, 0.2)'
+                  : isDark ? 'rgba(255, 92, 92, 0.28)' : 'rgba(225, 29, 72, 0.18)',
+            },
+          ]}
+        >
           <View style={styles.heroTop}>
-            <View>
-              <AppText variant="caption" style={{ color: palette.textMuted, fontWeight: '600' }}>
-                NET REALIZED P&L
-              </AppText>
-              <AppText style={[styles.heroPnl, { color: pnlColor }]}>
-                {netPnl >= 0 ? '+' : ''}{formatINR(netPnl)}
-              </AppText>
+            <View style={styles.heroTitleRow}>
+              <View style={[styles.heroIconPill, { backgroundColor: `${isPaperMode ? palette.accentPurple : pnlColor}1E` }]}>
+                <Ionicons
+                  name={isPaperMode ? 'flask-outline' : 'trending-up-outline'}
+                  size={16}
+                  color={isPaperMode ? palette.accentPurple : pnlColor}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <AppText variant="caption" style={[styles.heroLabel, { color: palette.textMuted }]}>
+                  {isPaperMode ? 'PAPER P&L (PRACTICE)' : 'NET REALIZED P&L'}
+                </AppText>
+                <AppText style={[styles.heroPnl, { color: pnlColor }]} numberOfLines={1}>
+                  {netPnl >= 0 ? '+' : ''}{formatINR(netPnl)}
+                </AppText>
+              </View>
             </View>
             <View style={[styles.winPill, { backgroundColor: `${palette.accentTeal}1A` }]}>
-              <AppText variant="caption" style={{ color: palette.accentTeal, fontWeight: '800' }}>
+              <AppText variant="caption" style={{ color: palette.accentTeal, fontWeight: '800', fontSize: 11 }}>
                 {stats?.winRate || 0}% WIN
               </AppText>
             </View>
           </View>
 
-          <View style={[styles.heroGrid, { borderTopColor: palette.border }]}>
+          <View
+            style={[
+              styles.heroDivider,
+              { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' },
+            ]}
+          />
+
+          <View style={styles.heroGrid}>
             <View style={styles.heroCell}>
-              <AppText variant="caption" style={{ color: palette.textMuted }}>Gross P&L</AppText>
-              <AppText style={[styles.heroVal, { color: (stats?.grossPnl || 0) >= 0 ? palette.success : palette.danger }]}>
+              <AppText variant="caption" style={[styles.heroCellLabel, { color: palette.textMuted }]}>GROSS P&L</AppText>
+              <AppText style={[styles.heroVal, { color: (stats?.grossPnl || 0) >= 0 ? palette.success : palette.danger }]} numberOfLines={1}>
                 {(stats?.grossPnl || 0) >= 0 ? '+' : ''}{formatINR(stats?.grossPnl || 0)}
               </AppText>
             </View>
+            <View style={[styles.heroSep, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' }]} />
             <View style={styles.heroCell}>
-              <AppText variant="caption" style={{ color: palette.textMuted }}>Charges</AppText>
-              <AppText style={[styles.heroVal, { color: palette.text }]}>
+              <AppText variant="caption" style={[styles.heroCellLabel, { color: palette.textMuted }]}>CHARGES</AppText>
+              <AppText style={[styles.heroVal, { color: palette.text }]} numberOfLines={1}>
                 {formatINR(stats?.totalBrokerage || 0)}
               </AppText>
             </View>
+            <View style={[styles.heroSep, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' }]} />
             <View style={styles.heroCell}>
-              <AppText variant="caption" style={{ color: palette.textMuted }}>Trades</AppText>
-              <AppText style={[styles.heroVal, { color: palette.text }]}>
+              <AppText variant="caption" style={[styles.heroCellLabel, { color: palette.textMuted }]}>TRADES</AppText>
+              <AppText style={[styles.heroVal, { color: palette.text }]} numberOfLines={1}>
                 {stats?.closedTrades || 0} / {stats?.openTrades || 0} open
               </AppText>
             </View>
           </View>
-        </View>
+        </LinearGradient>
       </View>
 
       <ScrollView
@@ -621,38 +660,71 @@ const styles = StyleSheet.create({
   },
   heroCard: {
     borderWidth: 1,
-    borderRadius: 18,
-    padding: 15,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     marginBottom: 12,
   },
   heroTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
+  },
+  heroTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+  },
+  heroIconPill: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.7,
   },
   heroPnl: {
-    fontSize: 26,
+    fontSize: 20,
     fontWeight: '800',
-    marginTop: 2,
+    marginTop: 1,
   },
   winPill: {
     borderRadius: radius.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  heroDivider: {
+    height: 1,
+    marginVertical: 10,
   },
   heroGrid: {
     flexDirection: 'row',
-    borderTopWidth: 1,
-    marginTop: 12,
-    paddingTop: 10,
+    alignItems: 'center',
   },
   heroCell: {
     flex: 1,
+    alignItems: 'center',
+    paddingHorizontal: 4,
+  },
+  heroSep: {
+    width: 1,
+    height: 24,
+  },
+  heroCellLabel: {
+    fontSize: 9,
+    fontWeight: '700',
+    letterSpacing: 0.4,
   },
   heroVal: {
-    fontSize: 12.5,
-    fontWeight: '700',
-    marginTop: 2,
+    fontSize: 12,
+    fontWeight: '800',
+    marginTop: 1,
   },
   statusRow: {
     flexDirection: 'row',
