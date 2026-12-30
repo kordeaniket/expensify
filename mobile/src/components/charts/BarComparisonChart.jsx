@@ -13,7 +13,13 @@ export default React.memo(function BarComparisonChart({ data = [], width = 310, 
     );
   }
 
-  const maxVal = Math.max(...data.flatMap((d) => [d.income || 0, d.expense || 0]), 1);
+  const maxVal = Math.max(
+    ...data.reduce((acc, d) => {
+      acc.push(Number(d?.income) || 0, Number(d?.expense) || 0);
+      return acc;
+    }, []),
+    1
+  );
   const chartH = height - 26;
   const groupW = width / data.length;
   const barW = Math.min(14, (groupW - 12) / 2);

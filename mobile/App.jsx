@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from './src/context/AuthContext';
 import { ThemeProvider, useThemeMode } from './src/context/ThemeContext';
+import ErrorBoundary from './src/components/common/ErrorBoundary';
 import RootNavigator from './src/navigation/RootNavigator';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -14,10 +15,12 @@ function AppShell() {
 
   return (
     <SafeAreaProvider style={{ flex: 1, backgroundColor: palette.bg }}>
-      <AuthProvider>
-        <StatusBar style={isDark ? 'light' : 'dark'} />
-        <RootNavigator />
-      </AuthProvider>
+      <ErrorBoundary>
+        <AuthProvider>
+          <StatusBar style={isDark ? 'light' : 'dark'} />
+          <RootNavigator />
+        </AuthProvider>
+      </ErrorBoundary>
     </SafeAreaProvider>
   );
 }

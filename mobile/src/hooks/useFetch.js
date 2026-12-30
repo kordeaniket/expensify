@@ -18,7 +18,7 @@ onDataMutated(() => {
 // Fast stale-while-revalidate + request deduplication + smart focus refresh
 export default function useFetch(fn, deps = [], options = {}) {
   const staleTime = options.staleTime ?? STALE_TIME_MS;
-  const fnSig = useMemo(() => fn.toString(), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const fnSig = useMemo(() => (typeof fn === 'function' ? fn.toString() : 'invalid'), []); // eslint-disable-line react-hooks/exhaustive-deps
   const depsKey = JSON.stringify(deps);
   const key = `${fnSig}::${depsKey}`;
 
