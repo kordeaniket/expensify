@@ -29,6 +29,11 @@ const STATUS_OPTS = [
   { key: 'Closed', label: 'Closed Trade' },
 ];
 
+const TRADE_MODE_OPTS = [
+  { key: 'real', label: 'Real Trade' },
+  { key: 'paper', label: 'Paper (Practice)' },
+];
+
 const EXCHANGES = ['NSE', 'BSE', 'NFO', 'BFO', 'MCX'].map((v) => ({ label: v, value: v }));
 const SEGMENTS = ['Equity', 'Options', 'Futures', 'Commodity', 'Currency'].map((v) => ({ label: v, value: v }));
 const TRADE_TYPES = ['Intraday', 'Swing', 'Delivery', 'BTST', 'Positional', 'Scalping'].map((v) => ({ label: v, value: v }));
@@ -69,6 +74,7 @@ function todayIso() {
 export default function TradeFormModal({
   visible,
   editing,
+  defaultIsPaper = false,
   strategyMasters = [],
   brokerMasters = [],
   onAddStrategy,
@@ -85,6 +91,7 @@ export default function TradeFormModal({
   const [tradeType, setTradeType] = useState('Intraday');
   const [direction, setDirection] = useState('BUY');
   const [status, setStatus] = useState('Closed');
+  const [isPaper, setIsPaper] = useState(defaultIsPaper);
   const [quantity, setQuantity] = useState('');
   const [entryPrice, setEntryPrice] = useState('');
   const [exitPrice, setExitPrice] = useState('');
@@ -108,6 +115,7 @@ export default function TradeFormModal({
       setTradeType(editing.tradeType || 'Intraday');
       setDirection(editing.direction || 'BUY');
       setStatus(editing.status || 'Open');
+      setIsPaper(Boolean(editing.isPaper));
       setQuantity(String(editing.quantity || ''));
       setEntryPrice(String(editing.entryPrice ?? ''));
       setExitPrice(editing.exitPrice ? String(editing.exitPrice) : '');
@@ -128,6 +136,7 @@ export default function TradeFormModal({
       setTradeType('Intraday');
       setDirection('BUY');
       setStatus('Closed');
+      setIsPaper(Boolean(defaultIsPaper));
       setQuantity('');
       setEntryPrice('');
       setExitPrice('');
@@ -198,6 +207,7 @@ export default function TradeFormModal({
       tradeType,
       direction,
       status,
+      isPaper,
       quantity: Number(quantity) || 0,
       entryPrice: Number(entryPrice) || 0,
       exitPrice: status === 'Closed' ? Number(exitPrice) || 0 : 0,
@@ -226,6 +236,33 @@ export default function TradeFormModal({
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            <View style={styles.modeInlineRow}>
+              <AppText variant="caption" style={{ color: palette.textMuted, fontWeight: '600' }}>Mode</AppText>
+              <View style={[styles.modePillWrap, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+                {TRADE_MODE_OPTS.map((m) => {
+                  const active = (isPaper ? 'paper' : 'real') === m.key;
+                  const isP = m.key === 'paper';
+                  return (
+                    <Pressable
+                      key={m.key}
+                      onPress={() => setIsPaper(isP)}
+                      style={[
+                        styles.modeChip,
+                        active && { backgroundColor: isP ? palette.accentPurple : palette.success },
+                      ]}
+                    >
+                      <AppText
+                        variant="caption"
+                        style={{ color: active ? '#FFFFFF' : palette.textMuted, fontWeight: '700', fontSize: 11.5 }}
+                      >
+                        {isP ? 'Paper' : 'Real'}
+                      </AppText>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+
             <Input
               label="Stock / Contract Symbol"
               value={symbol}
@@ -400,6 +437,24 @@ const styles = StyleSheet.create({
   label: {
     fontWeight: '600',
     marginBottom: 6,
+  },
+  modeInlineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  modePillWrap: {
+    flexDirection: 'row',
+    borderWidth: 1,
+    borderRadius: 999,
+    padding: 3,
+    gap: 2,
+  },
+  modeChip: {
+    paddingHorizontal: 14,
+    paddingVertical: 5,
+    borderRadius: 999,
   },
   row2: {
     flexDirection: 'row',

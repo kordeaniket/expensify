@@ -24,8 +24,11 @@ function getPeriodStart(period) {
 }
 
 function buildFilter(userId, query) {
-  const { status, segment, tradeType, direction, strategy, broker, search, period } = query;
+  const { status, segment, tradeType, direction, strategy, broker, search, period, isPaper } = query;
   const filter = { user: userId };
+
+  if (isPaper === 'true') filter.isPaper = true;
+  else if (isPaper === 'false') filter.isPaper = { $ne: true };
 
   if (status && status !== 'All') filter.status = status;
   if (segment && segment !== 'All') filter.segment = segment;
@@ -61,9 +64,11 @@ export const list = asyncHandler(async (req, res) => {
 
 export const analytics = asyncHandler(async (req, res) => {
   const period = req.query.period || 'all';
+  const isPaper = req.query.isPaper;
   const startDate = getPeriodStart(period);
   const filter = {
     user: req.userId,
+    ...(isPaper === 'true' ? { isPaper: true } : isPaper === 'false' ? { isPaper: { $ne: true } } : {}),
     ...(startDate && { entryDate: { $gte: startDate } }),
   };
 
@@ -187,6 +192,7 @@ export const create = asyncHandler(async (req, res) => {
     tradeType: req.body.tradeType || 'Intraday',
     direction: req.body.direction === 'SELL' ? 'SELL' : 'BUY',
     status,
+    isPaper: Boolean(req.body.isPaper),
     quantity,
     entryPrice,
     exitPrice: status === 'Closed' ? exitPrice : 0,
@@ -218,6 +224,7 @@ export const update = asyncHandler(async (req, res) => {
   if (req.body.segment) trade.segment = req.body.segment;
   if (req.body.tradeType) trade.tradeType = req.body.tradeType;
   if (req.body.direction) trade.direction = req.body.direction === 'SELL' ? 'SELL' : 'BUY';
+  if (typeof req.body.isPaper === 'boolean') trade.isPaper = req.body.isPaper;
   if (req.body.quantity !== undefined) trade.quantity = Math.max(0.0001, Number(req.body.quantity) || trade.quantity);
   if (req.body.entryPrice !== undefined) trade.entryPrice = Math.max(0, Number(req.body.entryPrice) || 0);
   if (req.body.exitPrice !== undefined) trade.exitPrice = Math.max(0, Number(req.body.exitPrice) || 0);

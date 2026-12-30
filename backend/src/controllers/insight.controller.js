@@ -204,7 +204,7 @@ export const dashboard = asyncHandler(async (req, res) => {
     DietGoal.findOne({ user: userId })
       .select('targetCalories targetWaterGlasses waterLogs')
       .lean(),
-    Trade.find({ user: userId, ...tradeDateFilter })
+    Trade.find({ user: userId, isPaper: { $ne: true }, ...tradeDateFilter })
       .select('symbol direction exchange status grossPnl brokerage netPnl roiPercent investedValue entryDate exitDate createdAt')
       .lean(),
   ]);

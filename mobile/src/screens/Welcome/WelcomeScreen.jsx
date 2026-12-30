@@ -150,11 +150,11 @@ export default function WelcomeScreen({ navigation }) {
   const [period, setPeriod] = useState('all');
   const { data, loading, reload } = useFetch(() => getDashboard({ period }), [period]);
   const { data: tradeAnalytics, reload: reloadTradeAnalytics } = useFetch(
-    () => getTradeAnalytics({ period }),
+    () => getTradeAnalytics({ period, isPaper: 'false' }),
     [period]
   );
   const { data: tradeListData, reload: reloadTradeList } = useFetch(
-    () => getTrades({ period }),
+    () => getTrades({ period, isPaper: 'false' }),
     [period]
   );
 

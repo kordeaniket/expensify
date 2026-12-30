@@ -32,6 +32,7 @@ const tradeSchema = new mongoose.Schema(
       default: 'Open',
       index: true,
     },
+    isPaper: { type: Boolean, default: false, index: true },
     quantity: { type: Number, required: true, min: 0.0001 },
     entryPrice: { type: Number, required: true, min: 0 },
     exitPrice: { type: Number, default: 0, min: 0 },

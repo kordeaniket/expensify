@@ -70,6 +70,13 @@ export default function TradeCard({ item, onCloseTrade, onEdit, onDelete }) {
                   {item.exchange}
                 </AppText>
               </View>
+              {item.isPaper ? (
+                <View style={[styles.metaChip, { backgroundColor: `${palette.accentPurple}22` }]}>
+                  <AppText variant="caption" style={{ color: palette.accentPurple, fontSize: 9.5, fontWeight: '800' }}>
+                    PAPER
+                  </AppText>
+                </View>
+              ) : null}
             </View>
 
             <View style={styles.badgeRow}>

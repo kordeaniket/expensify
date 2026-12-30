@@ -40,6 +40,11 @@ const VIEW_TABS = [
   { key: 'analytics', label: 'Analytics' },
 ];
 
+const MODE_TABS = [
+  { key: 'real', label: 'Real Trades' },
+  { key: 'paper', label: 'Paper (Practice)' },
+];
+
 const PERIODS = [
   { key: 'all', label: 'All' },
   { key: 'today', label: 'Today' },
@@ -134,24 +139,28 @@ export default function TradesScreen({ navigation }) {
   const scrollRef = useScrollToTop();
   const { colors: palette } = useThemeMode();
 
+  const [tradeMode, setTradeMode] = useState('real');
   const [view, setView] = useState('trades');
   const [period, setPeriod] = useState('all');
   const [statusFilter, setStatusFilter] = useState('All');
   const [search, setSearch] = useState('');
+
+  const isPaperMode = tradeMode === 'paper';
 
   const { data: trades, loading, reload: reloadTrades } = useFetch(
     () =>
       getTrades({
         period,
         status: statusFilter,
+        isPaper: isPaperMode ? 'true' : 'false',
         search: search.trim() || undefined,
       }),
-    [period, statusFilter, search]
+    [period, statusFilter, isPaperMode, search]
   );
 
   const { data: stats, reload: reloadStats } = useFetch(
-    () => getTradeAnalytics({ period }),
-    [period]
+    () => getTradeAnalytics({ period, isPaper: isPaperMode ? 'true' : 'false' }),
+    [period, isPaperMode]
   );
 
   const { data: strategyMasters, reload: reloadStrategies } = useFetch(
@@ -275,9 +284,58 @@ export default function TradesScreen({ navigation }) {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* View Switch */}
-        <View style={{ marginBottom: 12 }}>
-          <SegmentPills options={VIEW_TABS} active={view} onChange={setView} />
+        {/* Compact single-row switch: Trade Log / Analytics  +  Real / Paper */}
+        <View style={styles.topSwitchRow}>
+          <View style={[styles.compactSeg, { backgroundColor: palette.surface, borderColor: palette.border, flex: 1 }]}>
+            {VIEW_TABS.map((t) => {
+              const active = view === t.key;
+              return (
+                <Pressable
+                  key={t.key}
+                  onPress={() => setView(t.key)}
+                  style={[styles.compactSegBtn, active && { backgroundColor: palette.primary }]}
+                >
+                  <AppText
+                    variant="caption"
+                    style={{ color: active ? '#FFFFFF' : palette.textMuted, fontWeight: active ? '700' : '600', fontSize: 12 }}
+                    numberOfLines={1}
+                  >
+                    {t.label}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <View style={[styles.compactSeg, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+            {MODE_TABS.map((m) => {
+              const active = tradeMode === m.key;
+              const isPaperBtn = m.key === 'paper';
+              const activeBg = isPaperBtn ? palette.accentPurple : palette.success;
+              return (
+                <Pressable
+                  key={m.key}
+                  onPress={() => setTradeMode(m.key)}
+                  style={[styles.compactModeBtn, active && { backgroundColor: activeBg }]}
+                >
+                  {isPaperBtn ? (
+                    <Ionicons
+                      name="flask-outline"
+                      size={12}
+                      color={active ? '#FFFFFF' : palette.textMuted}
+                      style={{ marginRight: 3 }}
+                    />
+                  ) : null}
+                  <AppText
+                    variant="caption"
+                    style={{ color: active ? '#FFFFFF' : palette.textMuted, fontWeight: active ? '700' : '600', fontSize: 11.5 }}
+                  >
+                    {isPaperBtn ? 'Paper' : 'Real'}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
 
         {/* Period Filter */}
@@ -481,6 +539,7 @@ export default function TradesScreen({ navigation }) {
       <TradeFormModal
         visible={formVisible}
         editing={editingTrade}
+        defaultIsPaper={isPaperMode}
         strategyMasters={strategyMasters || []}
         brokerMasters={brokerMasters || []}
         onAddStrategy={handleAddStrategy}
@@ -517,6 +576,35 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 16,
     paddingBottom: 32,
+  },
+  topSwitchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 10,
+  },
+  compactSeg: {
+    flexDirection: 'row',
+    borderWidth: 1,
+    borderRadius: radius.pill,
+    padding: 3,
+    gap: 2,
+  },
+  compactSegBtn: {
+    flex: 1,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  compactModeBtn: {
+    flexDirection: 'row',
+    paddingVertical: 6,
+    paddingHorizontal: 11,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   periodRow: {
     gap: 8,
