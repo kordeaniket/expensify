@@ -231,12 +231,7 @@ export default function YearlyHistoryScreen({ navigation }) {
         onRight={() => openCreate()}
       />
 
-      <ScrollView
-        ref={scrollRef}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={palette.primary} />}
-      >
+      <View style={{ paddingHorizontal: 16 }}>
         {/* Summary Hero Card */}
         <LinearGradient
           colors={isDark ? ['#1D2240', '#161A30'] : ['#EEF2FF', '#FFFFFF']}
@@ -292,6 +287,14 @@ export default function YearlyHistoryScreen({ navigation }) {
             </View>
           </View>
         </LinearGradient>
+      </View>
+
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={palette.primary} />}
+      >
 
         {/* Chart */}
         {records.length > 0 ? <YearlyChart data={records} palette={palette} /> : null}

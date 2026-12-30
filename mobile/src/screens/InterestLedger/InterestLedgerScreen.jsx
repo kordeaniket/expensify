@@ -39,7 +39,7 @@ const STATUS_TABS = [
 
 export default function InterestLedgerScreen({ navigation }) {
   const listRef = useScrollToTop();
-  const { isDark } = useThemeMode();
+  const { isDark, colors: palette } = useThemeMode();
   const [statusFilter, setStatusFilter] = useState('All');
   const [search, setSearch] = useState('');
 
@@ -168,45 +168,68 @@ export default function InterestLedgerScreen({ navigation }) {
 
   const listHeader = (
     <View>
-      <LinearGradient colors={isDark ? ['#272042', '#1A1A2E'] : ['#FFFFFF', '#EEF2FF']} style={styles.heroCard}>
+      <LinearGradient
+        colors={isDark ? ['#2C2314', '#171C30'] : ['#FFFBEB', '#FFFFFF']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[
+          styles.heroCard,
+          { borderColor: isDark ? 'rgba(242, 185, 59, 0.28)' : 'rgba(217, 155, 6, 0.22)' },
+        ]}
+      >
         <View style={styles.heroTop}>
-          <View>
-            <AppText variant="caption" style={styles.heroEyebrow}>
-              TOTAL PENDING RECOVERY
-            </AppText>
-            <AppText variant="h1" style={styles.heroValue}>
-              {formatCurrencyExact(stats.totalPending)}
-            </AppText>
+          <View style={styles.heroTitleRow}>
+            <View style={[styles.heroIconPill, { backgroundColor: `${palette.primary}1E` }]}>
+              <Ionicons name="people-outline" size={16} color={palette.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppText variant="caption" style={[styles.heroLabel, { color: palette.textMuted }]}>
+                TOTAL PENDING RECOVERY
+              </AppText>
+              <AppText style={[styles.heroValue, { color: palette.text }]} numberOfLines={1}>
+                {formatCurrencyExact(stats.totalPending)}
+              </AppText>
+            </View>
           </View>
-          <View style={styles.clientsBadge}>
-            <AppText variant="caption" style={styles.clientsText}>
+          <View style={[styles.clientsBadge, { backgroundColor: `${palette.primary}1A` }]}>
+            <AppText variant="caption" style={{ color: palette.primary, fontSize: 11, fontWeight: '800' }}>
               {stats.activeClients} Active
             </AppText>
           </View>
         </View>
 
-        <View style={styles.heroDivider} />
+        <View
+          style={[
+            styles.heroDivider,
+            { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' },
+          ]}
+        />
 
         <View style={styles.heroGrid}>
           <View style={styles.heroCell}>
-            <AppText variant="caption" style={styles.cellLabel}>Given</AppText>
-            <AppText style={styles.cellVal} numberOfLines={1}>{formatCurrencyExact(stats.totalMoneyGiven)}</AppText>
+            <AppText variant="caption" style={[styles.cellLabel, { color: palette.textMuted }]}>GIVEN</AppText>
+            <AppText style={[styles.cellVal, { color: palette.text }]} numberOfLines={1}>
+              {formatCurrencyExact(stats.totalMoneyGiven)}
+            </AppText>
           </View>
+          <View style={[styles.heroSep, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' }]} />
           <View style={styles.heroCell}>
-            <AppText variant="caption" style={styles.cellLabel}>Int. Earned</AppText>
-            <AppText style={[styles.cellVal, { color: colors.success }]} numberOfLines={1}>
+            <AppText variant="caption" style={[styles.cellLabel, { color: palette.textMuted }]}>INT. EARNED</AppText>
+            <AppText style={[styles.cellVal, { color: palette.success }]} numberOfLines={1}>
               {formatCurrencyExact(stats.totalInterestEarned)}
             </AppText>
           </View>
+          <View style={[styles.heroSep, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' }]} />
           <View style={styles.heroCell}>
-            <AppText variant="caption" style={styles.cellLabel}>Pend. Prin.</AppText>
-            <AppText style={[styles.cellVal, { color: colors.accentOrange }]} numberOfLines={1}>
+            <AppText variant="caption" style={[styles.cellLabel, { color: palette.textMuted }]}>PEND. PRIN.</AppText>
+            <AppText style={[styles.cellVal, { color: palette.accentOrange }]} numberOfLines={1}>
               {formatCurrencyExact(stats.pendingPrincipal)}
             </AppText>
           </View>
+          <View style={[styles.heroSep, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' }]} />
           <View style={styles.heroCell}>
-            <AppText variant="caption" style={styles.cellLabel}>Pend. Int.</AppText>
-            <AppText style={[styles.cellVal, { color: colors.danger }]} numberOfLines={1}>
+            <AppText variant="caption" style={[styles.cellLabel, { color: palette.textMuted }]}>PEND. INT.</AppText>
+            <AppText style={[styles.cellVal, { color: palette.danger }]} numberOfLines={1}>
               {formatCurrencyExact(stats.pendingInterest)}
             </AppText>
           </View>
@@ -313,56 +336,71 @@ const styles = StyleSheet.create({
   },
   heroCard: {
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: 12,
-    marginBottom: 10,
+    borderRadius: 18,
+    paddingHorizontal: 15,
+    paddingVertical: 16,
+    marginBottom: 12,
   },
   heroTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
   },
-  heroEyebrow: {
-    color: colors.primary,
+  heroTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+  },
+  heroIconPill: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroLabel: {
     fontSize: 10,
     fontWeight: '700',
-    letterSpacing: 0.8,
-    marginBottom: 2,
+    letterSpacing: 0.7,
   },
   heroValue: {
-    fontSize: 22,
+    fontSize: 20,
+    fontWeight: '800',
+    marginTop: 1,
   },
   clientsBadge: {
-    backgroundColor: 'rgba(242, 185, 59, 0.16)',
     borderRadius: radius.pill,
-    paddingHorizontal: 9,
-    paddingVertical: 3,
-  },
-  clientsText: {
-    color: colors.primary,
-    fontSize: 11,
-    fontWeight: '700',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
   },
   heroDivider: {
     height: 1,
-    backgroundColor: colors.border,
-    marginVertical: 9,
+    marginVertical: 10,
   },
   heroGrid: {
     flexDirection: 'row',
-    gap: 6,
+    alignItems: 'center',
   },
   heroCell: {
     flex: 1,
+    alignItems: 'center',
+    paddingHorizontal: 3,
+  },
+  heroSep: {
+    width: 1,
+    height: 24,
   },
   cellLabel: {
-    fontSize: 10,
+    fontSize: 9,
+    fontWeight: '700',
+    letterSpacing: 0.3,
   },
   cellVal: {
-    fontSize: 12,
-    fontWeight: '700',
-    marginTop: 2,
+    fontSize: 11.5,
+    fontWeight: '800',
+    marginTop: 1,
   },
   emptyBox: {
     alignItems: 'center',

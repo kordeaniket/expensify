@@ -443,9 +443,9 @@ const styles = StyleSheet.create({
   },
   progressCard: {
     borderWidth: 1,
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    borderRadius: 18,
+    paddingHorizontal: 15,
+    paddingVertical: 16,
     marginBottom: 12,
   },
   progressTop: {
