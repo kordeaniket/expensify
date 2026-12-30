@@ -257,18 +257,28 @@ export default function AssetPortfolioScreen({ navigation }) {
           </View>
           {stats.breakdown.map((b, idx) => {
             const barColor = classColorMap[b.assetClass] || PALETTE[idx % PALETTE.length];
+            const liveGrams = (assets.data || [])
+              .filter((a) => a.assetClass === b.assetClass)
+              .reduce((s, a) => s + (Number(a.weightGrams) || 0), 0);
+            const totalGrams = Number(b.totalGrams) > 0 ? Number(b.totalGrams) : +liveGrams.toFixed(3);
             return (
               <View key={b.assetClass} style={styles.barRow}>
                 <View style={styles.barHeader}>
                   <View style={styles.barTitleWrap}>
                     <View style={[styles.barDot, { backgroundColor: barColor }]} />
-                    <AppText style={[styles.barLabel, { color: palette.text }]} numberOfLines={1}>
+                    <AppText style={[styles.barLabel, { color: palette.text, flex: 0, flexShrink: 1 }]} numberOfLines={1}>
                       {b.assetClass}
                     </AppText>
+                    {totalGrams > 0 ? (
+                      <View style={[styles.gramsBadge, { backgroundColor: `${barColor}1E` }]}>
+                        <AppText variant="caption" style={{ color: barColor, fontSize: 10, fontWeight: '800' }}>
+                          {totalGrams} g
+                        </AppText>
+                      </View>
+                    ) : null}
                   </View>
                   <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 11, fontWeight: '600' }}>
-                    {formatCurrencyExact(b.total)}
-                    {b.totalGrams > 0 ? ` • ${b.totalGrams}g` : ''} ({b.percent}%)
+                    {formatCurrencyExact(b.total)} ({b.percent}%)
                   </AppText>
                 </View>
                 <View style={[styles.barTrack, { backgroundColor: palette.surfaceAlt }]}>
@@ -620,6 +630,12 @@ const styles = StyleSheet.create({
     height: 8,
     borderRadius: 4,
     marginRight: 7,
+  },
+  gramsBadge: {
+    borderRadius: radius.pill,
+    paddingHorizontal: 7,
+    paddingVertical: 1.5,
+    marginLeft: 6,
   },
   barLabel: {
     fontSize: 13,
