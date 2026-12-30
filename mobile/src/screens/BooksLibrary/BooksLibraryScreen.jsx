@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, FlatList, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import ScreenContainer from '../../components/layout/ScreenContainer';
 import { Header, AppText, Input, Button, SegmentPills, AlertDialog, Loader, FadeSlideIn } from '../../components/common';
 import BookCard from '../../components/books/BookCard';
@@ -28,7 +29,7 @@ const STATUS_TABS = [
 
 export default function BooksLibraryScreen({ navigation }) {
   const listRef = useScrollToTop();
-  const { colors: palette } = useThemeMode();
+  const { colors: palette, isDark } = useThemeMode();
   const [statusFilter, setStatusFilter] = useState('All');
   const [search, setSearch] = useState('');
 
@@ -128,22 +129,62 @@ export default function BooksLibraryScreen({ navigation }) {
 
   const listHeader = (
     <View>
-      <View style={styles.statRow}>
-        <View style={[styles.statCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
-          <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>Books in Library</AppText>
-          <AppText style={[styles.statValue, { color: '#EC4899' }]}>{stats.totalBooks}</AppText>
-          <AppText variant="caption">
-            {stats.readingCount} reading • {stats.completedCount} done
-          </AppText>
+      <LinearGradient
+        colors={isDark ? ['#2C1630', '#171C30'] : ['#FDF2F8', '#FFFFFF']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[
+          styles.heroCard,
+          { borderColor: isDark ? 'rgba(236, 72, 153, 0.28)' : 'rgba(236, 72, 153, 0.2)' },
+        ]}
+      >
+        <View style={styles.heroTop}>
+          <View style={styles.heroTitleRow}>
+            <View style={[styles.heroIconPill, { backgroundColor: 'rgba(236, 72, 153, 0.16)' }]}>
+              <Ionicons name="book-outline" size={16} color="#EC4899" />
+            </View>
+            <View>
+              <AppText variant="caption" style={[styles.heroLabel, { color: palette.textMuted }]}>
+                READING LIBRARY
+              </AppText>
+              <AppText style={[styles.heroTotal, { color: palette.text }]}>
+                {stats.totalBooks} {stats.totalBooks === 1 ? 'Book' : 'Books'}
+              </AppText>
+            </View>
+          </View>
+
+          <View style={[styles.pagesPill, { backgroundColor: `${palette.primary}1C` }]}>
+            <Ionicons name="layers-outline" size={13} color={palette.primary} />
+            <AppText variant="caption" style={{ color: palette.primary, fontWeight: '800', fontSize: 11 }}>
+              {stats.totalPagesRead.toLocaleString('en-IN')} pages
+            </AppText>
+          </View>
         </View>
-        <View style={[styles.statCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
-          <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>Pages Read</AppText>
-          <AppText style={[styles.statValue, { color: palette.primary }]}>
-            {stats.totalPagesRead.toLocaleString('en-IN')}
-          </AppText>
-          <AppText variant="caption">{stats.wantToReadCount} in wishlist</AppText>
+
+        <View
+          style={[
+            styles.heroDivider,
+            { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' },
+          ]}
+        />
+
+        <View style={styles.heroStatsRow}>
+          <View style={styles.heroStatCell}>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>READING</AppText>
+            <AppText style={[styles.heroStatNum, { color: palette.primary }]}>{stats.readingCount}</AppText>
+          </View>
+          <View style={[styles.heroSep, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' }]} />
+          <View style={styles.heroStatCell}>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>DONE</AppText>
+            <AppText style={[styles.heroStatNum, { color: palette.success }]}>{stats.completedCount}</AppText>
+          </View>
+          <View style={[styles.heroSep, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' }]} />
+          <View style={styles.heroStatCell}>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>WISHLIST</AppText>
+            <AppText style={[styles.heroStatNum, { color: palette.accentTeal }]}>{stats.wantToReadCount}</AppText>
+          </View>
         </View>
-      </View>
+      </LinearGradient>
 
       <Input
         value={search}
@@ -222,27 +263,69 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 32,
   },
-  statRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 14,
-  },
-  statCard: {
-    flex: 1,
-    backgroundColor: colors.surface,
+  heroCard: {
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: 14,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: 12,
   },
-  statLabel: {
-    color: colors.textMuted,
-    fontWeight: '600',
+  heroTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
   },
-  statValue: {
-    fontSize: 20,
+  heroTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  heroIconPill: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroLabel: {
+    fontSize: 10,
     fontWeight: '700',
-    marginVertical: 4,
+    letterSpacing: 0.7,
+  },
+  heroTotal: {
+    fontSize: 20,
+    fontWeight: '800',
+    marginTop: 1,
+  },
+  pagesPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderRadius: radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  heroDivider: {
+    height: 1,
+    marginVertical: 10,
+  },
+  heroStatsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  heroStatCell: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  heroSep: {
+    width: 1,
+    height: 24,
+  },
+  heroStatNum: {
+    fontSize: 16,
+    fontWeight: '800',
+    marginTop: 1,
   },
   emptyBox: {
     alignItems: 'center',

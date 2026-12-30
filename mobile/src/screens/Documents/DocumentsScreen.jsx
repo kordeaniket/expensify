@@ -11,6 +11,7 @@ import * as Clipboard from 'expo-clipboard';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import ScreenContainer from '../../components/layout/ScreenContainer';
 import {
   Header,
@@ -45,7 +46,7 @@ const SCOPE_TABS = [
 
 export default function DocumentsScreen({ navigation }) {
   const scrollRef = useScrollToTop();
-  const { colors: palette } = useThemeMode();
+  const { colors: palette, isDark } = useThemeMode();
 
   const [scopeTab, setScopeTab] = useState('all');
   const [selectedCompany, setSelectedCompany] = useState('All');
@@ -271,33 +272,69 @@ export default function DocumentsScreen({ navigation }) {
       />
 
       <View style={{ paddingHorizontal: 16 }}>
-        {/* Summary KPI Strip */}
-        <View style={styles.kpiRow}>
-          <View style={[styles.kpiCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
-            <AppText variant="caption" style={{ color: palette.textMuted }}>Total</AppText>
-            <AppText style={[styles.kpiValue, { color: palette.primary }]}>
-              {summary?.totalDocs || 0}
-            </AppText>
+        {/* Summary Hero Card */}
+        <LinearGradient
+          colors={isDark ? ['#1E1B3A', '#171C30'] : ['#EEF2FF', '#FFFFFF']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[
+            styles.heroCard,
+            { borderColor: isDark ? 'rgba(139, 92, 246, 0.28)' : 'rgba(99, 102, 241, 0.18)' },
+          ]}
+        >
+          <View style={styles.heroTop}>
+            <View style={styles.heroTitleRow}>
+              <View style={[styles.heroIconPill, { backgroundColor: `${palette.accentPurple}1C` }]}>
+                <Ionicons name="folder-outline" size={16} color={palette.accentPurple} />
+              </View>
+              <View>
+                <AppText variant="caption" style={[styles.heroLabel, { color: palette.textMuted }]}>
+                  DOCUMENTS VAULT
+                </AppText>
+                <AppText style={[styles.heroTotal, { color: palette.text }]}>
+                  {summary?.totalDocs || 0} {(summary?.totalDocs || 0) === 1 ? 'Document' : 'Documents'}
+                </AppText>
+              </View>
+            </View>
+
+            <View style={[styles.compPill, { backgroundColor: `${palette.success}1A` }]}>
+              <Ionicons name="business-outline" size={12} color={palette.success} />
+              <AppText variant="caption" style={{ color: palette.success, fontWeight: '800', fontSize: 11 }}>
+                {allCompanies.length} {allCompanies.length === 1 ? 'company' : 'companies'}
+              </AppText>
+            </View>
           </View>
-          <View style={[styles.kpiCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
-            <AppText variant="caption" style={{ color: palette.textMuted }}>Personal</AppText>
-            <AppText style={[styles.kpiValue, { color: palette.accentTeal }]}>
-              {summary?.personalCount || 0}
-            </AppText>
+
+          <View
+            style={[
+              styles.heroDivider,
+              { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' },
+            ]}
+          />
+
+          <View style={styles.heroStatsRow}>
+            <View style={styles.heroStatCell}>
+              <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>PERSONAL</AppText>
+              <AppText style={[styles.heroStatNum, { color: palette.accentTeal }]}>
+                {summary?.personalCount || 0}
+              </AppText>
+            </View>
+            <View style={[styles.heroSep, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' }]} />
+            <View style={styles.heroStatCell}>
+              <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>COMPANY</AppText>
+              <AppText style={[styles.heroStatNum, { color: palette.accentPurple }]}>
+                {summary?.companyCount || 0}
+              </AppText>
+            </View>
+            <View style={[styles.heroSep, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' }]} />
+            <View style={styles.heroStatCell}>
+              <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>PINNED</AppText>
+              <AppText style={[styles.heroStatNum, { color: palette.primary }]}>
+                {summary?.pinnedCount || 0}
+              </AppText>
+            </View>
           </View>
-          <View style={[styles.kpiCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
-            <AppText variant="caption" style={{ color: palette.textMuted }}>Company</AppText>
-            <AppText style={[styles.kpiValue, { color: palette.accentPurple }]}>
-              {summary?.companyCount || 0}
-            </AppText>
-          </View>
-          <View style={[styles.kpiCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
-            <AppText variant="caption" style={{ color: palette.textMuted }}>Companies</AppText>
-            <AppText style={[styles.kpiValue, { color: palette.success }]}>
-              {allCompanies.length}
-            </AppText>
-          </View>
-        </View>
+        </LinearGradient>
 
         {/* Scope Filter */}
         <View style={{ marginBottom: 12 }}>
@@ -509,23 +546,69 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 32,
   },
-  kpiRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 14,
-  },
-  kpiCard: {
-    flex: 1,
+  heroCard: {
     borderWidth: 1,
-    borderRadius: 14,
-    paddingVertical: 10,
-    paddingHorizontal: 8,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: 12,
+  },
+  heroTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+  },
+  heroTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  heroIconPill: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.7,
+  },
+  heroTotal: {
+    fontSize: 20,
+    fontWeight: '800',
+    marginTop: 1,
+  },
+  compPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderRadius: radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  heroDivider: {
+    height: 1,
+    marginVertical: 10,
+  },
+  heroStatsRow: {
+    flexDirection: 'row',
     alignItems: 'center',
   },
-  kpiValue: {
-    fontSize: 18,
+  heroStatCell: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  heroSep: {
+    width: 1,
+    height: 24,
+  },
+  heroStatNum: {
+    fontSize: 16,
     fontWeight: '800',
-    marginTop: 2,
+    marginTop: 1,
   },
   searchBox: {
     flexDirection: 'row',

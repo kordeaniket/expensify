@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, FlatList, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import ScreenContainer from '../../components/layout/ScreenContainer';
 import { Header, AppText, Input, Button, AlertDialog, Loader, FadeSlideIn } from '../../components/common';
 import PlaceCard from '../../components/places/PlaceCard';
@@ -22,7 +23,7 @@ import { colors, radius } from '../../theme';
 
 export default function VisitedPlacesScreen({ navigation }) {
   const listRef = useScrollToTop();
-  const { colors: palette } = useThemeMode();
+  const { colors: palette, isDark } = useThemeMode();
   const [filterKey, setFilterKey] = useState('All');
   const [search, setSearch] = useState('');
 
@@ -127,20 +128,62 @@ export default function VisitedPlacesScreen({ navigation }) {
 
   const listHeader = (
     <View>
-      <View style={styles.statRow}>
-        <View style={[styles.statCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
-          <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>Places Visited</AppText>
-          <AppText style={[styles.statValue, { color: palette.accentOrange }]}>{stats.totalPlaces}</AppText>
-          <AppText variant="caption">{stats.countriesCount} countries • ★ {stats.avgRating}</AppText>
+      <LinearGradient
+        colors={isDark ? ['#2F1F18', '#171C30'] : ['#FFF7ED', '#FFFFFF']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[
+          styles.heroCard,
+          { borderColor: isDark ? 'rgba(242, 107, 58, 0.28)' : 'rgba(232, 90, 42, 0.2)' },
+        ]}
+      >
+        <View style={styles.heroTop}>
+          <View style={styles.heroTitleRow}>
+            <View style={[styles.heroIconPill, { backgroundColor: `${palette.accentOrange}1E` }]}>
+              <Ionicons name="location-outline" size={16} color={palette.accentOrange} />
+            </View>
+            <View>
+              <AppText variant="caption" style={[styles.heroLabel, { color: palette.textMuted }]}>
+                VISITED PLACES
+              </AppText>
+              <AppText style={[styles.heroTotal, { color: palette.text }]}>
+                {stats.totalPlaces} {stats.totalPlaces === 1 ? 'Place' : 'Places'}
+              </AppText>
+            </View>
+          </View>
+
+          <View style={[styles.spendPill, { backgroundColor: `${palette.primary}1C` }]}>
+            <Ionicons name="wallet-outline" size={12} color={palette.primary} />
+            <AppText variant="caption" style={{ color: palette.primary, fontWeight: '800', fontSize: 11 }}>
+              {formatCurrencyExact(stats.totalSpent)}
+            </AppText>
+          </View>
         </View>
-        <View style={[styles.statCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
-          <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>Total Trip Spend</AppText>
-          <AppText style={[styles.statValue, { color: palette.primary }]}>
-            {formatCurrencyExact(stats.totalSpent)}
-          </AppText>
-          <AppText variant="caption">{stats.favoritesCount} favorites</AppText>
+
+        <View
+          style={[
+            styles.heroDivider,
+            { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' },
+          ]}
+        />
+
+        <View style={styles.heroStatsRow}>
+          <View style={styles.heroStatCell}>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>COUNTRIES</AppText>
+            <AppText style={[styles.heroStatNum, { color: palette.accentTeal }]}>{stats.countriesCount}</AppText>
+          </View>
+          <View style={[styles.heroSep, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' }]} />
+          <View style={styles.heroStatCell}>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>FAVORITES</AppText>
+            <AppText style={[styles.heroStatNum, { color: palette.danger }]}>{stats.favoritesCount}</AppText>
+          </View>
+          <View style={[styles.heroSep, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' }]} />
+          <View style={styles.heroStatCell}>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>AVG RATING</AppText>
+            <AppText style={[styles.heroStatNum, { color: palette.primary }]}>★ {stats.avgRating || 0}</AppText>
+          </View>
         </View>
-      </View>
+      </LinearGradient>
 
       <Input
         value={search}
@@ -234,27 +277,69 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 32,
   },
-  statRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 14,
-  },
-  statCard: {
-    flex: 1,
-    backgroundColor: colors.surface,
+  heroCard: {
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: 14,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: 12,
   },
-  statLabel: {
-    color: colors.textMuted,
-    fontWeight: '600',
+  heroTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
   },
-  statValue: {
-    fontSize: 20,
+  heroTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  heroIconPill: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroLabel: {
+    fontSize: 10,
     fontWeight: '700',
-    marginVertical: 4,
+    letterSpacing: 0.7,
+  },
+  heroTotal: {
+    fontSize: 20,
+    fontWeight: '800',
+    marginTop: 1,
+  },
+  spendPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderRadius: radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  heroDivider: {
+    height: 1,
+    marginVertical: 10,
+  },
+  heroStatsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  heroStatCell: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  heroSep: {
+    width: 1,
+    height: 24,
+  },
+  heroStatNum: {
+    fontSize: 16,
+    fontWeight: '800',
+    marginTop: 1,
   },
   filterScroll: {
     marginBottom: 14,
