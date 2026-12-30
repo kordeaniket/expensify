@@ -179,31 +179,74 @@ export default function AssetPortfolioScreen({ navigation }) {
 
   const listHeader = (
     <View>
-      <LinearGradient colors={isDark ? ['#122B3B', '#1A1A2E'] : ['#FFFFFF', '#ECFEFF']} style={styles.heroCard}>
+      <LinearGradient
+        colors={isDark ? ['#0E2A3A', '#171C30'] : ['#ECFEFF', '#FFFFFF']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[
+          styles.heroCard,
+          { borderColor: isDark ? 'rgba(22, 197, 216, 0.28)' : 'rgba(8, 145, 178, 0.2)' },
+        ]}
+      >
         <View style={styles.heroTop}>
-          <View>
-            <AppText variant="caption" style={styles.heroEyebrow}>
-              TOTAL PORTFOLIO VALUE
-            </AppText>
-            <AppText variant="h1" style={[styles.totalValue, { color: isDark ? '#FFFFFF' : colors.text }]}>
-              {formatCurrencyExact(stats.totalValue)}
-            </AppText>
+          <View style={styles.heroTitleRow}>
+            <View style={[styles.heroIconPill, { backgroundColor: `${palette.accentTeal}1E` }]}>
+              <Ionicons name="briefcase-outline" size={16} color={palette.accentTeal} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppText variant="caption" style={[styles.heroLabel, { color: palette.textMuted }]}>
+                TOTAL PORTFOLIO VALUE
+              </AppText>
+              <AppText style={[styles.totalValue, { color: palette.text }]} numberOfLines={1}>
+                {formatCurrencyExact(stats.totalValue)}
+              </AppText>
+            </View>
           </View>
-          <View style={styles.countBadge}>
-            <AppText variant="caption" style={styles.countText}>
+          <View style={[styles.countBadge, { backgroundColor: `${palette.accentTeal}1A` }]}>
+            <AppText variant="caption" style={{ color: palette.accentTeal, fontWeight: '800', fontSize: 11 }}>
               {stats.count} {stats.count === 1 ? 'holding' : 'holdings'}
             </AppText>
           </View>
         </View>
 
+        <View
+          style={[
+            styles.heroDivider,
+            { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' },
+          ]}
+        />
 
+        <View style={styles.heroStatsRow}>
+          <View style={styles.heroStatCell}>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>CLASSES</AppText>
+            <AppText style={[styles.heroStatNum, { color: palette.accentPurple }]}>
+              {stats.breakdown?.length || 0}
+            </AppText>
+          </View>
+          <View style={[styles.heroSep, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' }]} />
+          <View style={[styles.heroStatCell, { flex: 1.4 }]}>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>TOP CLASS</AppText>
+            <AppText style={[styles.heroStatNum, { color: palette.text, fontSize: 13 }]} numberOfLines={1}>
+              {stats.topClass?.name || stats.breakdown?.[0]?.assetClass || '—'}
+            </AppText>
+          </View>
+          <View style={[styles.heroSep, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' }]} />
+          <View style={styles.heroStatCell}>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>TOP SHARE</AppText>
+            <AppText style={[styles.heroStatNum, { color: palette.primary }]}>
+              {stats.breakdown?.[0]?.percent ?? 0}%
+            </AppText>
+          </View>
+        </View>
       </LinearGradient>
 
       {stats.breakdown?.length > 0 ? (
         <View style={[styles.breakdownCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
           <View style={styles.breakdownHeader}>
-            <AppText variant="h2" style={{ fontSize: 15 }}>Portfolio Allocation</AppText>
-            <AppText variant="caption">{stats.breakdown.length} classes</AppText>
+            <AppText style={{ fontSize: 13.5, fontWeight: '700', color: palette.text }}>Allocation</AppText>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 11 }}>
+              {stats.breakdown.length} classes
+            </AppText>
           </View>
           {stats.breakdown.map((b, idx) => {
             const barColor = classColorMap[b.assetClass] || PALETTE[idx % PALETTE.length];
@@ -212,13 +255,15 @@ export default function AssetPortfolioScreen({ navigation }) {
                 <View style={styles.barHeader}>
                   <View style={styles.barTitleWrap}>
                     <View style={[styles.barDot, { backgroundColor: barColor }]} />
-                    <AppText style={styles.barLabel} numberOfLines={1}>{b.assetClass}</AppText>
+                    <AppText style={[styles.barLabel, { color: palette.text }]} numberOfLines={1}>
+                      {b.assetClass}
+                    </AppText>
                   </View>
-                  <AppText variant="caption" style={styles.barVal}>
+                  <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 11, fontWeight: '600' }}>
                     {formatCurrencyExact(b.total)} ({b.percent}%)
                   </AppText>
                 </View>
-                <View style={styles.barTrack}>
+                <View style={[styles.barTrack, { backgroundColor: palette.surfaceAlt }]}>
                   <View
                     style={[
                       styles.barFill,
@@ -443,24 +488,59 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
     marginBottom: 4,
   },
+  heroTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+  },
+  heroIconPill: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.7,
+  },
+  heroStatsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  heroStatCell: {
+    flex: 1,
+    alignItems: 'center',
+    paddingHorizontal: 4,
+  },
+  heroSep: {
+    width: 1,
+    height: 24,
+  },
+  heroStatNum: {
+    fontSize: 15,
+    fontWeight: '800',
+    marginTop: 1,
+  },
   countBadge: {
-    backgroundColor: 'rgba(22, 197, 216, 0.16)',
     borderRadius: radius.pill,
     paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingVertical: 5,
   },
   countText: {
     color: colors.accentTeal,
     fontWeight: '700',
   },
   totalValue: {
-    color: '#FFFFFF',
-    fontSize: 28,
+    fontSize: 20,
+    fontWeight: '800',
+    marginTop: 1,
   },
   heroDivider: {
     height: 1,
-    backgroundColor: colors.border,
-    marginVertical: 14,
+    marginVertical: 10,
   },
   heroFooter: {
     flexDirection: 'row',
@@ -488,21 +568,20 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   breakdownCard: {
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: 14,
-    marginBottom: 14,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 10,
   },
   breakdownHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 8,
   },
   barRow: {
-    marginBottom: 10,
+    marginBottom: 7,
   },
   barHeader: {
     flexDirection: 'row',
