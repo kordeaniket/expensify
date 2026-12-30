@@ -131,7 +131,7 @@ function CustomTabBar({ state, navigation }) {
   const activeTabIndex = visibleRoutes.findIndex((r) => r.name === highlightedTab);
 
   useEffect(() => {
-    if (activeTabIndex >= 0 && scrollRef.current) {
+    if (activeTabIndex >= 0 && typeof scrollRef.current?.scrollTo === 'function') {
       const targetX = Math.max(0, activeTabIndex * TAB_WIDTH - TAB_WIDTH * 2);
       scrollRef.current.scrollTo({ x: targetX, animated: true });
     }

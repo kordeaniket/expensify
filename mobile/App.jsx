@@ -9,6 +9,22 @@ import RootNavigator from './src/navigation/RootNavigator';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
+if (typeof global !== 'undefined' && global.ErrorUtils?.getGlobalHandler && global.ErrorUtils?.setGlobalHandler) {
+  const defaultHandler = global.ErrorUtils.getGlobalHandler();
+  global.ErrorUtils.setGlobalHandler((error, isFatal) => {
+    console.error(
+      `[GlobalError fatal=${Boolean(isFatal)}]`,
+      error?.name,
+      error?.message,
+      '\nSTACK:\n',
+      error?.stack || '(no stack)'
+    );
+    if (typeof defaultHandler === 'function') {
+      defaultHandler(error, isFatal);
+    }
+  });
+}
+
 function AppShell() {
   const { isDark, colors: palette, themeReady } = useThemeMode();
   if (!themeReady) return null;

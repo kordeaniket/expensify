@@ -10,21 +10,31 @@ export const setApiToken = (t) => {
 };
 
 export const onNetworkError = (fn) => {
+  if (typeof fn !== 'function') return () => {};
   networkListeners.add(fn);
   return () => networkListeners.delete(fn);
 };
 
 export const onDataMutated = (fn) => {
+  if (typeof fn !== 'function') return () => {};
   mutationListeners.add(fn);
   return () => mutationListeners.delete(fn);
 };
 
 const notifyNetworkError = () => {
-  networkListeners.forEach((fn) => fn());
+  networkListeners.forEach((fn) => {
+    if (typeof fn === 'function') {
+      try { fn(); } catch (_) {}
+    }
+  });
 };
 
 const notifyDataMutated = () => {
-  mutationListeners.forEach((fn) => fn());
+  mutationListeners.forEach((fn) => {
+    if (typeof fn === 'function') {
+      try { fn(); } catch (_) {}
+    }
+  });
 };
 
 const api = axios.create({

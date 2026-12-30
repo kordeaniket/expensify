@@ -12,6 +12,7 @@ export default class ErrorBoundary extends React.Component {
   }
 
   componentDidCatch(error, info) {
+    console.error('[ErrorBoundary]', error?.message, error?.stack, info?.componentStack);
     this.setState({ componentStack: info?.componentStack || '' });
   }
 

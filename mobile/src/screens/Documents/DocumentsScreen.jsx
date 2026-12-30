@@ -83,12 +83,18 @@ export default function DocumentsScreen({ navigation }) {
   const [openingFile, setOpeningFile] = useState(false);
   const [alertState, setAlertState] = useState({ visible: false });
 
+  const safeCompanyMasters = Array.isArray(companyMasters) ? companyMasters : [];
+  const safePersonalTypes = Array.isArray(personalTypes) ? personalTypes : [];
+  const safeCompanyTypes = Array.isArray(companyTypes) ? companyTypes : [];
+  const safeSummary = summary && typeof summary === 'object' ? summary : {};
+  const safeSummaryCompanies = Array.isArray(safeSummary.companies) ? safeSummary.companies : [];
+
   const allCompanies = useMemo(() => {
     const set = new Set();
-    (companyMasters || []).forEach((c) => c?.name && set.add(c.name));
-    (summary?.companies || []).forEach((c) => c && set.add(c));
-    return Array.from(set).sort((a, b) => a.localeCompare(b));
-  }, [companyMasters, summary]);
+    safeCompanyMasters.forEach((c) => c?.name && set.add(String(c.name)));
+    safeSummaryCompanies.forEach((c) => c && set.add(String(c)));
+    return Array.from(set).sort((a, b) => String(a).localeCompare(String(b)));
+  }, [safeCompanyMasters, safeSummaryCompanies]);
 
   const reloadAll = () => {
     reloadDocs();
@@ -241,18 +247,18 @@ export default function DocumentsScreen({ navigation }) {
     reloadCompanyMasters();
   };
 
-  const docList = docs || [];
-  const personalDocs = docList.filter((d) => d.scope !== 'company');
+  const docList = Array.isArray(docs) ? docs : [];
+  const personalDocs = docList.filter((d) => d && d.scope !== 'company');
   const companyGroups = useMemo(() => {
     const map = {};
     docList
-      .filter((d) => d.scope === 'company')
+      .filter((d) => d && d.scope === 'company')
       .forEach((d) => {
         const key = d.companyName || 'Other Company';
         if (!map[key]) map[key] = [];
         map[key].push(d);
       });
-    return Object.entries(map).sort(([a], [b]) => a.localeCompare(b));
+    return Object.entries(map).sort(([a], [b]) => String(a).localeCompare(String(b)));
   }, [docList]);
 
   return (
@@ -468,8 +474,8 @@ export default function DocumentsScreen({ navigation }) {
         editing={editing}
         defaultScope={defaultModalScope}
         defaultCompany={defaultModalCompany}
-        personalTypes={personalTypes || []}
-        companyTypes={companyTypes || []}
+        personalTypes={safePersonalTypes}
+        companyTypes={safeCompanyTypes}
         companies={allCompanies}
         onAddPersonalType={handleAddPersonalType}
         onAddCompanyType={handleAddCompanyType}
