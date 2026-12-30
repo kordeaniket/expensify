@@ -31,6 +31,19 @@ const SCOPE_OPTIONS = [
   { label: 'Company', key: 'company' },
 ];
 
+const toIsoDate = (val) => {
+  if (!val) return '';
+  if (val instanceof Date && !Number.isNaN(val.getTime())) {
+    const y = val.getFullYear();
+    const m = String(val.getMonth() + 1).padStart(2, '0');
+    const d = String(val.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  const s = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  return s;
+};
+
 export default function DocumentFormModal({
   visible,
   editing,
@@ -106,9 +119,11 @@ export default function DocumentFormModal({
     }
   }, [visible, editing, defaultScope, defaultCompany]);
 
-  const activeTypes = scope === 'company' ? companyTypes : personalTypes;
-  const typeOptions = activeTypes.map((t) => ({ label: t.name, value: t.name }));
-  const companyOptions = companies.map((c) => ({ label: c, value: c }));
+  const activeTypes = scope === 'company'
+    ? (Array.isArray(companyTypes) ? companyTypes : [])
+    : (Array.isArray(personalTypes) ? personalTypes : []);
+  const typeOptions = activeTypes.filter((t) => t?.name).map((t) => ({ label: t.name, value: t.name }));
+  const companyOptions = (Array.isArray(companies) ? companies : []).filter(Boolean).map((c) => ({ label: String(c), value: String(c) }));
 
   const handlePickFile = async () => {
     setPickingFile(true);
@@ -163,8 +178,8 @@ export default function DocumentFormModal({
       docNumber: docNumber.trim(),
       holderName: holderName.trim(),
       issuedBy: issuedBy.trim(),
-      issueDate: issueDate.trim(),
-      expiryDate: expiryDate.trim(),
+      issueDate: toIsoDate(issueDate),
+      expiryDate: toIsoDate(expiryDate),
       fileUrl: fileUrl.trim(),
       notes: notes.trim(),
       color,
@@ -292,7 +307,7 @@ export default function DocumentFormModal({
                 <DatePicker
                   label="Issue Date"
                   value={issueDate}
-                  onChange={setIssueDate}
+                  onChange={(val) => setIssueDate(toIsoDate(val))}
                   placeholder="Optional"
                 />
               </View>
@@ -300,7 +315,7 @@ export default function DocumentFormModal({
                 <DatePicker
                   label="Expiry Date"
                   value={expiryDate}
-                  onChange={setExpiryDate}
+                  onChange={(val) => setExpiryDate(toIsoDate(val))}
                   placeholder="Optional"
                 />
               </View>
