@@ -13,6 +13,7 @@ import Document from '../models/Document.js';
 import DietPlan from '../models/DietPlan.js';
 import DietGoal from '../models/DietGoal.js';
 import Trade from '../models/Trade.js';
+import YearlySummary from '../models/YearlySummary.js';
 import asyncHandler from '../utils/asyncHandler.js';
 
 const stripIds = (items = [], userId) =>
@@ -36,6 +37,7 @@ export const exportBackup = asyncHandler(async (req, res) => {
     dietPlans,
     dietGoals,
     trades,
+    yearlySummaries,
   ] = await Promise.all([
     Transaction.find({ user: userId }).lean(),
     Category.find({ user: userId }).lean(),
@@ -52,6 +54,7 @@ export const exportBackup = asyncHandler(async (req, res) => {
     DietPlan.find({ user: userId }).lean(),
     DietGoal.find({ user: userId }).lean(),
     Trade.find({ user: userId }).lean(),
+    YearlySummary.find({ user: userId }).lean(),
   ]);
 
   const data = {
@@ -70,6 +73,7 @@ export const exportBackup = asyncHandler(async (req, res) => {
     dietPlans,
     dietGoals,
     trades,
+    yearlySummaries,
   };
 
   const totalRecords = Object.values(data).reduce((sum, arr) => sum + arr.length, 0);
@@ -106,6 +110,7 @@ export const restoreBackup = asyncHandler(async (req, res) => {
     [DietPlan, data.dietPlans],
     [DietGoal, data.dietGoals],
     [Trade, data.trades],
+    [YearlySummary, data.yearlySummaries],
   ];
 
   let restoredCount = 0;
@@ -140,6 +145,7 @@ export const resetTransactionalData = asyncHandler(async (req, res) => {
     DietPlan.deleteMany({ user: userId }),
     DietGoal.deleteMany({ user: userId }),
     Trade.deleteMany({ user: userId }),
+    YearlySummary.deleteMany({ user: userId }),
   ]);
 
   const deletedCount = results.reduce((sum, r) => sum + (r?.deletedCount || 0), 0);

@@ -25,6 +25,7 @@ import loanClientRoutes from './routes/loanClient.routes.js';
 import documentRoutes from './routes/document.routes.js';
 import dietRoutes from './routes/diet.routes.js';
 import tradeRoutes from './routes/trade.routes.js';
+import yearlySummaryRoutes from './routes/yearlySummary.routes.js';
 
 const app = express();
 app.use(helmet());
@@ -60,6 +61,7 @@ app.use('/api/loans', loanClientRoutes);
 app.use('/api/documents', documentRoutes);
 app.use('/api/diet', dietRoutes);
 app.use('/api/trades', tradeRoutes);
+app.use('/api/yearly-history', yearlySummaryRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

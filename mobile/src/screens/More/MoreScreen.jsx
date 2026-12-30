@@ -17,6 +17,7 @@ const MENU_SECTIONS = [
       { key: 'payment-modes', label: 'Payment Modes', icon: 'card-outline', color: colors.accentTeal, route: 'PaymentModes' },
       { key: 'asset-classes', label: 'Asset Classes', icon: 'layers-outline', color: colors.accentPurple, route: 'AssetClasses' },
       { key: 'master-data', label: 'Master Data', icon: 'options-outline', color: colors.success, route: 'MasterData' },
+      { key: 'yearly-history', label: 'Year History', icon: 'calendar-outline', color: colors.accentOrange, route: 'YearlyHistory' },
     ],
   },
 ];

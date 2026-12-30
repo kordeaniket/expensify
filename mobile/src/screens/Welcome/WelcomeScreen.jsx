@@ -393,6 +393,16 @@ export default function WelcomeScreen({ navigation }) {
               onPress={() => navigation.navigate('Goals')}
               palette={palette}
             />
+            <ModuleCard
+              fullWidth
+              icon="calendar-outline"
+              color={palette.accentPurple}
+              title="Year-Wise History"
+              value="View / Add"
+              sub="Log previous years (e.g. 2025: ₹8L / ₹5L)"
+              onPress={() => navigation.navigate('YearlyHistory')}
+              palette={palette}
+            />
           </View>
         </FadeSlideIn>
 

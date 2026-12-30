@@ -15,6 +15,7 @@ import BooksLibraryScreen from '../screens/BooksLibrary/BooksLibraryScreen';
 import DocumentsScreen from '../screens/Documents/DocumentsScreen';
 import DietScreen from '../screens/Diet/DietScreen';
 import TradesScreen from '../screens/Trades/TradesScreen';
+import YearlyHistoryScreen from '../screens/YearlyHistory/YearlyHistoryScreen';
 import MoreScreen from '../screens/More/MoreScreen';
 import CategoriesScreen from '../screens/Categories/CategoriesScreen';
 import PaymentModesScreen from '../screens/PaymentModes/PaymentModesScreen';
@@ -71,6 +72,7 @@ const PARENT_TAB = {
   Documents: 'Docs',
   DietManagement: 'Diet',
   TradeLog: 'Trades',
+  YearlyHistory: 'More',
   Categories: 'More',
   PaymentModes: 'More',
   AssetClasses: 'More',
@@ -199,6 +201,7 @@ export default function TabNavigator() {
       <Tab.Screen name="Documents" component={DocumentsScreen} />
       <Tab.Screen name="DietManagement" component={DietScreen} />
       <Tab.Screen name="TradeLog" component={TradesScreen} />
+      <Tab.Screen name="YearlyHistory" component={YearlyHistoryScreen} />
       <Tab.Screen name="Categories" component={CategoriesScreen} />
       <Tab.Screen name="PaymentModes" component={PaymentModesScreen} />
       <Tab.Screen name="AssetClasses" component={AssetClassesScreen} />
