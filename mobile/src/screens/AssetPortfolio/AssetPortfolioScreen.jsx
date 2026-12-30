@@ -305,43 +305,45 @@ export default function AssetPortfolioScreen({ navigation }) {
             stats.totalValue > 0 ? ((item.currentValue / stats.totalValue) * 100).toFixed(1) : '0.0';
 
           return (
-            <FadeSlideIn delay={Math.min(index, 8) * 40}>
-              <View style={[styles.assetCard, { backgroundColor: palette.surface, borderColor: palette.border, borderLeftColor: accent }]}>
-                <View style={styles.assetTop}>
-                  <View style={styles.snWrap}>
-                    <View style={[styles.assetIconBadge, { backgroundColor: `${accent}20` }]}>
-                      <Ionicons name="briefcase-outline" size={18} color={accent} />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <AppText style={styles.assetName} numberOfLines={1}>{item.name}</AppText>
-                      <AppText variant="caption" style={{ color: accent, fontWeight: '600' }} numberOfLines={1}>
-                        {item.assetClass}
-                      </AppText>
-                    </View>
-                  </View>
-                  <View style={{ alignItems: 'flex-end' }}>
-                    <AppText style={[styles.valueText, { color: accent }]}>
-                      {formatCurrencyExact(item.currentValue)}
-                    </AppText>
-                    <AppText variant="caption">{sharePct}% share</AppText>
-                  </View>
-                </View>
+            <View
+              style={[
+                styles.assetRow,
+                {
+                  backgroundColor: palette.surface,
+                  borderColor: palette.border,
+                  borderLeftColor: accent,
+                },
+                index === 0 && styles.assetRowFirst,
+                index === records.length - 1 && styles.assetRowLast,
+              ]}
+            >
+              <View style={[styles.assetIconBadge, { backgroundColor: `${accent}1A` }]}>
+                <Ionicons name="briefcase-outline" size={16} color={accent} />
+              </View>
 
-                <View style={styles.assetBottom}>
-                  <AppText variant="caption" style={styles.descText} numberOfLines={2}>
-                    {item.description || 'No account reference'}
-                  </AppText>
-                  <View style={styles.actions}>
-                    <Pressable onPress={() => openEdit(item)} style={styles.actionBtn}>
-                      <Ionicons name="create-outline" size={18} color={colors.textMuted} />
-                    </Pressable>
-                    <Pressable onPress={() => handleDelete(item)} style={styles.actionBtn}>
-                      <Ionicons name="trash-outline" size={18} color={colors.danger} />
-                    </Pressable>
-                  </View>
+              <View style={styles.assetMid}>
+                <AppText style={[styles.assetName, { color: palette.text }]} numberOfLines={1}>
+                  {item.name}
+                </AppText>
+                <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 11 }} numberOfLines={1}>
+                  {item.assetClass} • {sharePct}%{item.description ? ` • ${item.description}` : ''}
+                </AppText>
+              </View>
+
+              <View style={styles.assetRight}>
+                <AppText style={[styles.valueText, { color: accent }]} numberOfLines={1}>
+                  {formatCurrencyExact(item.currentValue)}
+                </AppText>
+                <View style={styles.actions}>
+                  <Pressable onPress={() => openEdit(item)} hitSlop={6} style={styles.actionBtn}>
+                    <Ionicons name="create-outline" size={16} color={palette.textMuted} />
+                  </Pressable>
+                  <Pressable onPress={() => handleDelete(item)} hitSlop={6} style={styles.actionBtn}>
+                    <Ionicons name="trash-outline" size={16} color={palette.danger} />
+                  </Pressable>
                 </View>
               </View>
-            </FadeSlideIn>
+            </View>
           );
         }}
       />
@@ -578,43 +580,47 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginBottom: 4,
   },
-  assetCard: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderLeftWidth: 4,
-    borderRadius: radius.md,
-    padding: 14,
-    marginBottom: 10,
-  },
-  assetTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  snWrap: {
+  assetRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderLeftWidth: 3.5,
+    borderRightWidth: 1,
+    borderBottomWidth: 1,
     gap: 10,
-    flex: 1,
-    marginRight: 8,
+  },
+  assetRowFirst: {
+    borderTopWidth: 1,
+    borderTopLeftRadius: radius.md,
+    borderTopRightRadius: radius.md,
+  },
+  assetRowLast: {
+    borderBottomLeftRadius: radius.md,
+    borderBottomRightRadius: radius.md,
   },
   assetIconBadge: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
+    width: 34,
+    height: 34,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  assetMid: {
+    flex: 1,
+    gap: 2,
+  },
   assetName: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
   },
+  assetRight: {
+    alignItems: 'flex-end',
+    gap: 3,
+  },
   valueText: {
-    color: colors.accentTeal,
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: 13.5,
+    fontWeight: '800',
   },
   metaRow: {
     flexDirection: 'row',

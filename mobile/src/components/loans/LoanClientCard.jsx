@@ -1,10 +1,17 @@
 import React from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { AppText, ScalePressable } from '../common';
+import { AppText } from '../common';
 import { useThemeMode } from '../../context/ThemeContext';
-import { formatCurrencyExact, formatDate } from '../../utils/format';
-import { colors, radius } from '../../theme';
+import { formatCurrency } from '../../utils/format';
+import { radius } from '../../theme';
+
+function getInitials(name = '') {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'C';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 export default function LoanClientCard({
   client,
@@ -18,111 +25,116 @@ export default function LoanClientCard({
   const { colors: palette } = useThemeMode();
   const isSettled = client.status === 'Settled';
   const accent = isSettled ? palette.success : palette.primary;
-  const rateSuffix = client.rateType === 'yearly' ? '/ yr' : '/ mo';
-  const repaidPct =
-    client.totalPrincipalGiven > 0
-      ? Math.min(100, Math.round((client.totalPrincipalReturned / client.totalPrincipalGiven) * 100))
-      : 0;
+  const rateSuffix = client.rateType === 'yearly' ? '/yr' : '/mo';
+  const initials = getInitials(client.clientName);
 
   return (
-    <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border, borderLeftColor: accent }]}>
+    <View
+      style={[
+        styles.card,
+        {
+          backgroundColor: palette.surface,
+          borderColor: palette.border,
+          borderLeftColor: accent,
+        },
+      ]}
+    >
+      {/* Header Row */}
       <View style={styles.topRow}>
-        <View style={styles.titleWrap}>
-          <View style={[styles.avatar, { backgroundColor: `${accent}20` }]}>
-            <Ionicons name="person-outline" size={16} color={accent} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <View style={styles.nameRow}>
-              <AppText style={styles.name} numberOfLines={1}>{client.clientName}</AppText>
-              <View style={styles.ratePill}>
-                <AppText variant="caption" style={styles.rateText}>
-                  {client.interestRate}% {rateSuffix}
-                </AppText>
-              </View>
-              <View style={[styles.statusPill, { backgroundColor: `${accent}20` }]}>
-                <AppText variant="caption" style={{ color: accent, fontWeight: '700', fontSize: 10 }}>
-                  {client.status}
-                </AppText>
-              </View>
-            </View>
-            <AppText variant="caption" style={styles.subMeta} numberOfLines={1}>
-              {client.mobile ? `${client.mobile} • ` : ''}Since {formatDate(client.startDate)} • ~{formatCurrencyExact(client.monthlyInterestAmount)}/mo
+        <View style={[styles.avatar, { backgroundColor: `${accent}1C` }]}>
+          <AppText style={[styles.avatarText, { color: accent }]}>{initials}</AppText>
+        </View>
+
+        <View style={styles.titleCol}>
+          <View style={styles.nameRow}>
+            <AppText style={[styles.name, { color: palette.text }]} numberOfLines={1}>
+              {client.clientName}
             </AppText>
+            <View style={[styles.ratePill, { backgroundColor: `${palette.accentTeal}18` }]}>
+              <AppText variant="caption" style={[styles.rateText, { color: palette.accentTeal }]}>
+                {client.interestRate}%{rateSuffix}
+              </AppText>
+            </View>
           </View>
+          {client.mobile ? (
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 11 }} numberOfLines={1}>
+              {client.mobile}
+              {isSettled ? ' • Settled' : ''}
+            </AppText>
+          ) : isSettled ? (
+            <AppText variant="caption" style={{ color: palette.success, fontSize: 10.5, fontWeight: '600' }}>
+              Settled
+            </AppText>
+          ) : null}
         </View>
 
         <View style={styles.actions}>
-          <Pressable onPress={() => onEdit(client)} style={styles.iconBtn}>
-            <Ionicons name="create-outline" size={16} color={colors.textMuted} />
+          <Pressable onPress={() => onEdit(client)} hitSlop={6} style={styles.iconBtn}>
+            <Ionicons name="create-outline" size={16} color={palette.textMuted} />
           </Pressable>
-          <Pressable onPress={() => onDelete(client)} style={styles.iconBtn}>
-            <Ionicons name="trash-outline" size={16} color={colors.danger} />
+          <Pressable onPress={() => onDelete(client)} hitSlop={6} style={styles.iconBtn}>
+            <Ionicons name="trash-outline" size={16} color={palette.danger} />
           </Pressable>
         </View>
       </View>
 
-      <View style={styles.metricsGrid}>
-        <View style={[styles.metricBox, { backgroundColor: palette.surfaceAlt }]}>
-          <AppText variant="caption" style={styles.metricLabel}>Given</AppText>
+      {/* Compact 3-Column Metrics Strip */}
+      <View style={[styles.metricsRow, { backgroundColor: palette.surfaceAlt, borderColor: palette.border }]}>
+        <View style={styles.metricCell}>
+          <AppText variant="caption" style={[styles.metricLabel, { color: palette.textMuted }]}>GIVEN</AppText>
           <AppText style={[styles.metricVal, { color: palette.text }]} numberOfLines={1}>
-            {formatCurrencyExact(client.totalPrincipalGiven)}
+            {formatCurrency(client.totalPrincipalGiven)}
           </AppText>
         </View>
-        <View style={[styles.metricBox, { backgroundColor: palette.surfaceAlt }]}>
-          <AppText variant="caption" style={styles.metricLabel}>Int. Earned</AppText>
+
+        <View style={[styles.metricSep, { backgroundColor: palette.border }]} />
+
+        <View style={styles.metricCell}>
+          <AppText variant="caption" style={[styles.metricLabel, { color: palette.textMuted }]}>PENDING</AppText>
+          <AppText
+            style={[styles.metricVal, { color: isSettled ? palette.success : palette.accentOrange }]}
+            numberOfLines={1}
+          >
+            {formatCurrency(client.pendingPrincipal)}
+          </AppText>
+        </View>
+
+        <View style={[styles.metricSep, { backgroundColor: palette.border }]} />
+
+        <View style={styles.metricCell}>
+          <AppText variant="caption" style={[styles.metricLabel, { color: palette.textMuted }]}>INT. EARNED</AppText>
           <AppText style={[styles.metricVal, { color: palette.success }]} numberOfLines={1}>
-            {formatCurrencyExact(client.totalInterestEarned)}
-          </AppText>
-        </View>
-        <View style={[styles.metricBox, { backgroundColor: palette.surfaceAlt }]}>
-          <AppText variant="caption" style={styles.metricLabel}>Pend. Prin.</AppText>
-          <AppText style={[styles.metricVal, { color: palette.accentOrange }]} numberOfLines={1}>
-            {formatCurrencyExact(client.pendingPrincipal)}
-          </AppText>
-        </View>
-        <View style={[styles.metricBox, { backgroundColor: palette.surfaceAlt }]}>
-          <AppText variant="caption" style={styles.metricLabel}>Pend. Int.</AppText>
-          <AppText style={[styles.metricVal, { color: palette.danger }]} numberOfLines={1}>
-            {formatCurrencyExact(client.pendingInterest)}
+            {formatCurrency(client.totalInterestEarned)}
           </AppText>
         </View>
       </View>
 
-      <View style={styles.progressRow}>
-        <View style={[styles.progressTrack, { backgroundColor: palette.surfaceAlt }]}>
-          <View style={[styles.progressFill, { width: `${Math.max(repaidPct, 2)}%`, backgroundColor: accent }]} />
-        </View>
-        <AppText variant="caption" style={styles.progressLabel}>{repaidPct}% repaid</AppText>
-      </View>
-
-      <View style={[styles.quickActions, { borderTopColor: palette.border }]}>
-        <ScalePressable
+      {/* Clean Action Pills */}
+      <View style={styles.quickRow}>
+        <Pressable
           onPress={() => onCollectInterest(client)}
-          style={[styles.quickBtn, { borderColor: `${colors.success}55`, backgroundColor: 'rgba(61, 220, 151, 0.12)' }]}
+          style={[styles.quickBtn, { backgroundColor: `${palette.success}16` }]}
         >
-          <AppText variant="caption" style={[styles.quickText, { color: colors.success }]}>Interest</AppText>
-        </ScalePressable>
-
-        <ScalePressable
+          <AppText variant="caption" style={[styles.quickText, { color: palette.success }]}>Interest</AppText>
+        </Pressable>
+        <Pressable
           onPress={() => onCollectPrincipal(client)}
-          style={[styles.quickBtn, { borderColor: `${colors.accentTeal}55`, backgroundColor: 'rgba(22, 197, 216, 0.12)' }]}
+          style={[styles.quickBtn, { backgroundColor: `${palette.accentTeal}16` }]}
         >
-          <AppText variant="caption" style={[styles.quickText, { color: colors.accentTeal }]}>Principal</AppText>
-        </ScalePressable>
-
-        <ScalePressable
+          <AppText variant="caption" style={[styles.quickText, { color: palette.accentTeal }]}>Principal</AppText>
+        </Pressable>
+        <Pressable
           onPress={() => onGiveMore(client)}
-          style={[styles.quickBtn, { borderColor: `${colors.accentOrange}55`, backgroundColor: 'rgba(242, 107, 58, 0.12)' }]}
+          style={[styles.quickBtn, { backgroundColor: `${palette.accentOrange}16` }]}
         >
-          <AppText variant="caption" style={[styles.quickText, { color: colors.accentOrange }]}>Give More</AppText>
-        </ScalePressable>
-
-        <ScalePressable
+          <AppText variant="caption" style={[styles.quickText, { color: palette.accentOrange }]}>Give More</AppText>
+        </Pressable>
+        <Pressable
           onPress={() => onOpenLedger(client)}
-          style={[styles.quickBtn, { borderColor: palette.border, backgroundColor: palette.surfaceAlt }]}
+          style={[styles.quickBtn, { backgroundColor: `${palette.primary}18` }]}
         >
           <AppText variant="caption" style={[styles.quickText, { color: palette.primary }]}>Ledger</AppText>
-        </ScalePressable>
+        </Pressable>
       </View>
     </View>
   );
@@ -130,130 +142,100 @@ export default function LoanClientCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderLeftWidth: 4,
-    borderRadius: radius.md,
-    padding: 11,
+    borderLeftWidth: 3.5,
+    borderRadius: 14,
+    paddingHorizontal: 11,
+    paddingVertical: 10,
     marginBottom: 9,
   },
   topRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
-  },
-  titleWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-    marginRight: 6,
+    gap: 9,
   },
   avatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
+    width: 34,
+    height: 34,
+    borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 8,
+  },
+  avatarText: {
+    fontSize: 12.5,
+    fontWeight: '800',
+  },
+  titleCol: {
+    flex: 1,
+    gap: 1,
   },
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    marginBottom: 2,
+    gap: 6,
   },
   name: {
-    fontSize: 14.5,
+    fontSize: 14,
     fontWeight: '700',
     flexShrink: 1,
   },
-  subMeta: {
-    fontSize: 11,
-  },
   ratePill: {
-    backgroundColor: colors.surfaceAlt,
     borderRadius: radius.pill,
-    paddingHorizontal: 6,
+    paddingHorizontal: 7,
     paddingVertical: 1.5,
   },
   rateText: {
-    color: colors.accentTeal,
     fontSize: 10,
-    fontWeight: '700',
-  },
-  statusPill: {
-    borderRadius: radius.pill,
-    paddingHorizontal: 6,
-    paddingVertical: 1.5,
+    fontWeight: '800',
   },
   actions: {
     flexDirection: 'row',
-    gap: 4,
+    gap: 5,
   },
   iconBtn: {
     padding: 3,
   },
-  metricsGrid: {
-    flexDirection: 'row',
-    gap: 6,
-    marginBottom: 8,
-  },
-  metricBox: {
-    flex: 1,
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.sm,
-    paddingVertical: 6,
-    paddingHorizontal: 6,
-  },
-  metricLabel: {
-    fontSize: 10,
-  },
-  metricVal: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    marginTop: 2,
-  },
-  progressRow: {
+  metricsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginBottom: 8,
+    borderWidth: 1,
+    borderRadius: 10,
+    marginTop: 8,
+    paddingVertical: 7,
+    paddingHorizontal: 6,
   },
-  progressTrack: {
+  metricCell: {
     flex: 1,
-    height: 4,
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: 2,
-    overflow: 'hidden',
+    alignItems: 'center',
   },
-  progressFill: {
-    height: '100%',
-    borderRadius: 2,
+  metricSep: {
+    width: 1,
+    height: 24,
   },
-  progressLabel: {
-    fontSize: 10,
-    fontWeight: '600',
+  metricLabel: {
+    fontSize: 9,
+    fontWeight: '700',
+    letterSpacing: 0.4,
   },
-  quickActions: {
+  metricVal: {
+    fontSize: 12,
+    fontWeight: '800',
+    marginTop: 1,
+  },
+  quickRow: {
     flexDirection: 'row',
     gap: 6,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingTop: 8,
+    marginTop: 8,
   },
   quickBtn: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingVertical: 7,
-    paddingHorizontal: 4,
+    borderRadius: 9,
+    paddingVertical: 6.5,
   },
   quickText: {
-    fontSize: 11,
+    fontSize: 10.5,
     fontWeight: '700',
   },
 });
