@@ -16,6 +16,7 @@ import LoanClientCard from '../../components/loans/LoanClientCard';
 import LoanClientFormModal from '../../components/loans/LoanClientFormModal';
 import LoanActionModal from '../../components/loans/LoanActionModal';
 import LoanLedgerModal from '../../components/loans/LoanLedgerModal';
+import LoanClientDetailsModal from '../../components/loans/LoanClientDetailsModal';
 import useFetch from '../../hooks/useFetch';
 import useScrollToTop from '../../hooks/useScrollToTop';
 import { useThemeMode } from '../../context/ThemeContext';
@@ -54,6 +55,7 @@ export default function InterestLedgerScreen({ navigation }) {
   const [editingClient, setEditingClient] = useState(null);
   const [actionState, setActionState] = useState({ visible: false, client: null, entryType: 'interest_received' });
   const [ledgerClient, setLedgerClient] = useState(null);
+  const [viewingClient, setViewingClient] = useState(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
   const [actionError, setActionError] = useState('');
@@ -286,6 +288,7 @@ export default function InterestLedgerScreen({ navigation }) {
           <FadeSlideIn delay={Math.min(index, 8) * 40}>
             <LoanClientCard
               client={item}
+              onView={setViewingClient}
               onCollectInterest={(c) => openAction(c, 'interest_received')}
               onCollectPrincipal={(c) => openAction(c, 'principal_received')}
               onGiveMore={(c) => openAction(c, 'principal_given')}
@@ -322,6 +325,15 @@ export default function InterestLedgerScreen({ navigation }) {
         onClose={() => setLedgerClient(null)}
         onDeleteEntry={handleDeleteLedgerEntry}
         apiError={ledgerError}
+      />
+
+      <LoanClientDetailsModal
+        visible={Boolean(viewingClient)}
+        client={viewingClient}
+        onClose={() => setViewingClient(null)}
+        onCollectInterest={(c) => openAction(c, 'interest_received')}
+        onOpenLedger={openLedger}
+        onEdit={openEdit}
       />
 
       <AlertDialog {...alertState} />

@@ -36,6 +36,30 @@ const computeMetrics = (doc) => {
     pendingPrincipal * (doc.rateType === 'yearly' ? rate / 12 / 100 : rate / 100)
   );
 
+  // This month interest status
+  const now = new Date();
+  const curMonth = now.getMonth();
+  const curYear = now.getFullYear();
+  let thisMonthInterestPaid = 0;
+  let thisMonthInterestPaidDate = null;
+  let lastInterestPaidDate = null;
+
+  for (const e of ledger) {
+    if (e.entryType !== 'interest_received') continue;
+    const d = e.date ? new Date(e.date) : null;
+    if (d && !Number.isNaN(d.getTime())) {
+      if (!lastInterestPaidDate || d > lastInterestPaidDate) {
+        lastInterestPaidDate = d;
+      }
+      if (d.getMonth() === curMonth && d.getFullYear() === curYear) {
+        thisMonthInterestPaid += Number(e.amount) || 0;
+        if (!thisMonthInterestPaidDate || d > thisMonthInterestPaidDate) {
+          thisMonthInterestPaidDate = d;
+        }
+      }
+    }
+  }
+
   return {
     totalPrincipalGiven,
     totalPrincipalReturned,
@@ -44,6 +68,10 @@ const computeMetrics = (doc) => {
     pendingInterest,
     monthlyInterestAmount,
     totalPending: pendingPrincipal + pendingInterest,
+    isThisMonthInterestPaid: thisMonthInterestPaid > 0,
+    thisMonthInterestPaid,
+    thisMonthInterestPaidDate,
+    lastInterestPaidDate,
   };
 };
 

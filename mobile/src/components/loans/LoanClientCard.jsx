@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText } from '../common';
 import { useThemeMode } from '../../context/ThemeContext';
+import { getMonthlyInterestStatus } from './LoanClientDetailsModal';
 import { formatCurrency } from '../../utils/format';
 import { radius } from '../../theme';
 
@@ -15,6 +16,7 @@ function getInitials(name = '') {
 
 export default function LoanClientCard({
   client,
+  onView,
   onCollectInterest,
   onCollectPrincipal,
   onGiveMore,
@@ -27,6 +29,8 @@ export default function LoanClientCard({
   const accent = isSettled ? palette.success : palette.primary;
   const rateSuffix = client.rateType === 'yearly' ? '/yr' : '/mo';
   const initials = getInitials(client.clientName);
+  const monthStatus = useMemo(() => getMonthlyInterestStatus(client), [client]);
+  const monthColor = monthStatus.paid ? palette.success : palette.danger;
 
   return (
     <View
@@ -56,19 +60,39 @@ export default function LoanClientCard({
               </AppText>
             </View>
           </View>
-          {client.mobile ? (
-            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 11 }} numberOfLines={1}>
-              {client.mobile}
-              {isSettled ? ' • Settled' : ''}
-            </AppText>
-          ) : isSettled ? (
-            <AppText variant="caption" style={{ color: palette.success, fontSize: 10.5, fontWeight: '600' }}>
-              Settled
-            </AppText>
-          ) : null}
+          <View style={styles.subBadgeRow}>
+            {!isSettled ? (
+              <View style={[styles.monthPill, { backgroundColor: `${monthColor}18` }]}>
+                <Ionicons
+                  name={monthStatus.paid ? 'checkmark-circle' : 'alert-circle'}
+                  size={10.5}
+                  color={monthColor}
+                />
+                <AppText variant="caption" style={{ color: monthColor, fontSize: 10, fontWeight: '800' }}>
+                  {monthStatus.paid
+                    ? `This Mo: Paid ${formatCurrency(monthStatus.amount)}`
+                    : 'This Mo: Int. Due'}
+                </AppText>
+              </View>
+            ) : (
+              <View style={[styles.monthPill, { backgroundColor: `${palette.success}18` }]}>
+                <AppText variant="caption" style={{ color: palette.success, fontSize: 10, fontWeight: '800' }}>
+                  Settled
+                </AppText>
+              </View>
+            )}
+            {client.mobile ? (
+              <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10.5 }} numberOfLines={1}>
+                {client.mobile}
+              </AppText>
+            ) : null}
+          </View>
         </View>
 
         <View style={styles.actions}>
+          <Pressable onPress={() => onView?.(client)} hitSlop={6} style={styles.iconBtn}>
+            <Ionicons name="eye-outline" size={17} color={palette.accentTeal} />
+          </Pressable>
           <Pressable onPress={() => onEdit(client)} hitSlop={6} style={styles.iconBtn}>
             <Ionicons name="create-outline" size={16} color={palette.textMuted} />
           </Pressable>
@@ -187,6 +211,21 @@ const styles = StyleSheet.create({
   rateText: {
     fontSize: 10,
     fontWeight: '800',
+  },
+  subBadgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 2,
+  },
+  monthPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    borderRadius: radius.pill,
+    paddingHorizontal: 6,
+    paddingVertical: 1.5,
   },
   actions: {
     flexDirection: 'row',
