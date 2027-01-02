@@ -1,36 +1,71 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import AppText from '../common/AppText';
 import { useThemeMode } from '../../context/ThemeContext';
-import { colors, radius } from '../../theme';
-import { formatCurrency, formatDate } from '../../utils/format';
+import { formatCurrencyExact, formatDate } from '../../utils/format';
 
-const accents = [colors.accentOrange, colors.accentTeal, colors.accentPurple];
-
-export default React.memo(function TransactionItem({ item, index = 0 }) {
+export default React.memo(function TransactionItem({ item, index = 0, showDivider = false }) {
   const { colors: palette } = useThemeMode();
-  const initial = (item.title || '?')[0].toUpperCase();
+  const isIncome = item.type === 'income';
+  const tint = isIncome ? palette.success : palette.danger;
+
   return (
-    <View style={[styles.row, { backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border }]}>
-      <View style={[styles.avatar, { backgroundColor: palette.surfaceAlt }]}>
-        <AppText style={{ color: palette.text, fontWeight: '700' }}>{initial}</AppText>
+    <View
+      style={[
+        styles.row,
+        showDivider && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.border },
+      ]}
+    >
+      <View style={[styles.iconBox, { backgroundColor: `${tint}18` }]}>
+        <Ionicons name={isIncome ? 'arrow-down-outline' : 'arrow-up-outline'} size={16} color={tint} />
       </View>
-      <View style={{ flex: 1, marginLeft: 12 }}>
-        <AppText style={{ fontWeight: '600', color: palette.text }}>{item.title}</AppText>
-        <AppText variant="caption">{formatDate(item.date)}</AppText>
-      </View>
-      <View style={[styles.amount, { borderColor: palette.border }]}>
-        <AppText variant="caption" style={{ color: item.type === 'income' ? palette.success : palette.text }}>
-          {item.type === 'income' ? '+' : '-'}{formatCurrency(item.amount)}
+
+      <View style={styles.mid}>
+        <AppText style={[styles.title, { color: palette.text }]} numberOfLines={1}>
+          {item.title || item.category || (isIncome ? 'Income' : 'Expense')}
+        </AppText>
+        <AppText variant="caption" style={[styles.meta, { color: palette.textMuted }]} numberOfLines={1}>
+          {formatDate(item.date)}
+          {item.category && item.title && item.category !== item.title ? ` • ${item.category}` : ''}
         </AppText>
       </View>
-      <View style={[styles.stripe, { backgroundColor: accents[index % 3] }]} />
+
+      <AppText style={[styles.amount, { color: tint }]} numberOfLines={1}>
+        {isIncome ? '+' : '-'}{formatCurrencyExact(item.amount)}
+      </AppText>
     </View>
   );
 });
+
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.md, padding: 12, marginBottom: 12, overflow: 'hidden' },
-  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  amount: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 8, marginRight: 12 },
-  stripe: { position: 'absolute', right: 0, top: 0, bottom: 0, width: 8 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    gap: 10,
+  },
+  iconBox: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  mid: {
+    flex: 1,
+    gap: 1,
+  },
+  title: {
+    fontSize: 13.5,
+    fontWeight: '700',
+  },
+  meta: {
+    fontSize: 11,
+  },
+  amount: {
+    fontSize: 13.5,
+    fontWeight: '800',
+  },
 });

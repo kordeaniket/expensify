@@ -627,9 +627,11 @@ export default function WelcomeScreen({ navigation }) {
           </Pressable>
         </View>
         {(data?.recentTransactions || []).length > 0 ? (
-          data.recentTransactions.map((item, idx) => (
-            <TransactionItem key={item._id} item={item} index={idx} />
-          ))
+          <View style={[styles.recentListCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+            {data.recentTransactions.map((item, idx) => (
+              <TransactionItem key={item._id} item={item} index={idx} showDivider={idx > 0} />
+            ))}
+          </View>
         ) : (
           <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
             <AppText variant="caption" style={{ color: palette.textMuted }}>
@@ -859,7 +861,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 8,
+  },
+  recentListCard: {
+    borderWidth: 1,
+    borderRadius: 14,
+    overflow: 'hidden',
+    marginBottom: 14,
   },
   tradeStatsGrid: {
     flexDirection: 'row',
