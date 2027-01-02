@@ -69,18 +69,18 @@ export default function SavingsGoalsScreen({ navigation }) {
         visible: true,
         type: 'warning',
         title: 'Title Required',
-        message: 'Please enter a title for your savings goal.',
+        message: 'Please enter a title for your goal.',
         confirmText: 'OK',
         onConfirm: () => setAlertState({ visible: false }),
       });
       return;
     }
-    if (!payload.targetAmount || payload.targetAmount <= 0) {
+    if (payload.goalType !== 'milestone' && (!payload.targetAmount || payload.targetAmount <= 0)) {
       setAlertState({
         visible: true,
         type: 'warning',
-        title: 'Target Amount Required',
-        message: 'Please enter a target amount greater than 0.',
+        title: 'Target Required',
+        message: payload.goalType === 'savings' ? 'Please enter a target amount greater than 0.' : 'Please enter a target value greater than 0.',
         confirmText: 'OK',
         onConfirm: () => setAlertState({ visible: false }),
       });
@@ -110,13 +110,14 @@ export default function SavingsGoalsScreen({ navigation }) {
     }
   };
 
-  const handleContribute = async ({ amount, note }) => {
-    if (!amount || Number.isNaN(amount)) {
+  const handleContribute = async (payload) => {
+    const isDirect = payload.setProgress !== undefined;
+    if (!isDirect && (!payload.amount || Number.isNaN(payload.amount))) {
       setAlertState({
         visible: true,
         type: 'warning',
-        title: 'Valid Amount Required',
-        message: 'Please enter an amount greater than 0.',
+        title: 'Valid Value Required',
+        message: 'Please enter a valid progress value.',
         confirmText: 'OK',
         onConfirm: () => setAlertState({ visible: false }),
       });
@@ -125,7 +126,7 @@ export default function SavingsGoalsScreen({ navigation }) {
 
     setSaving(true);
     try {
-      await contributeToGoal(contributeGoal._id, { amount, note });
+      await contributeToGoal(contributeGoal._id, payload);
       setContributeGoal(null);
       refreshAll();
     } catch (e) {
@@ -133,7 +134,7 @@ export default function SavingsGoalsScreen({ navigation }) {
         visible: true,
         type: 'danger',
         title: 'Update Failed',
-        message: e.response?.data?.message || 'Could not update goal funds.',
+        message: e.response?.data?.message || 'Could not update goal progress.',
         confirmText: 'OK',
         onConfirm: () => setAlertState({ visible: false }),
       });
@@ -146,7 +147,7 @@ export default function SavingsGoalsScreen({ navigation }) {
     setAlertState({
       visible: true,
       type: 'danger',
-      title: 'Delete Savings Goal',
+      title: 'Delete Goal',
       message: `Are you sure you want to delete "${goal.title}"?`,
       cancelText: 'Cancel',
       confirmText: 'Delete',
@@ -163,6 +164,7 @@ export default function SavingsGoalsScreen({ navigation }) {
     totalSaved: 0,
     totalTarget: 0,
     overallPercent: 0,
+    totalCount: 0,
     activeCount: 0,
     completedCount: 0,
   };
@@ -181,14 +183,14 @@ export default function SavingsGoalsScreen({ navigation }) {
         <View style={styles.summaryTop}>
           <View style={styles.heroTitleRow}>
             <View style={[styles.heroIconPill, { backgroundColor: `${palette.primary}1E` }]}>
-              <Ionicons name="disc-outline" size={16} color={palette.primary} />
+              <Ionicons name="flag-outline" size={16} color={palette.primary} />
             </View>
             <View style={{ flex: 1 }}>
               <AppText variant="caption" style={[styles.statLabel, { color: palette.textMuted }]}>
-                TOTAL SAVED ACROSS GOALS
+                OVERALL GOALS PROGRESS
               </AppText>
               <AppText style={[styles.totalSaved, { color: palette.text }]} numberOfLines={1}>
-                {formatCurrencyExact(stats.totalSaved)}
+                {stats.totalCount ?? (stats.activeCount + stats.completedCount)} Goals
               </AppText>
             </View>
           </View>
@@ -209,13 +211,6 @@ export default function SavingsGoalsScreen({ navigation }) {
         />
 
         <View style={styles.heroStatsRow}>
-          <View style={[styles.heroStatCell, { flex: 1.4 }]}>
-            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>TARGET</AppText>
-            <AppText style={[styles.heroStatNum, { color: palette.text, fontSize: 12.5 }]} numberOfLines={1}>
-              {formatCurrencyExact(stats.totalTarget)}
-            </AppText>
-          </View>
-          <View style={[styles.heroSep, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' }]} />
           <View style={styles.heroStatCell}>
             <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>ACTIVE</AppText>
             <AppText style={[styles.heroStatNum, { color: palette.accentTeal }]}>{stats.activeCount}</AppText>
@@ -224,6 +219,13 @@ export default function SavingsGoalsScreen({ navigation }) {
           <View style={styles.heroStatCell}>
             <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>DONE</AppText>
             <AppText style={[styles.heroStatNum, { color: palette.success }]}>{stats.completedCount}</AppText>
+          </View>
+          <View style={[styles.heroSep, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)' }]} />
+          <View style={[styles.heroStatCell, { flex: 1.4 }]}>
+            <AppText variant="caption" style={{ color: palette.textMuted, fontSize: 10 }}>SAVED (₹)</AppText>
+            <AppText style={[styles.heroStatNum, { color: palette.primary, fontSize: 12.5 }]} numberOfLines={1}>
+              {formatCurrencyExact(stats.totalSaved)}
+            </AppText>
           </View>
         </View>
       </LinearGradient>
@@ -237,7 +239,7 @@ export default function SavingsGoalsScreen({ navigation }) {
   return (
     <ScreenContainer>
       <Header
-        title="Savings Goals"
+        title="Goals"
         onLeft={() => navigation.goBack()}
         rightIcon="add-circle-outline"
         onRight={openCreate}
@@ -256,12 +258,12 @@ export default function SavingsGoalsScreen({ navigation }) {
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={
           goals.loading ? (
-            <Loader text="Loading savings goals..." />
+            <Loader text="Loading goals..." />
           ) : (
             <View style={styles.emptyBox}>
-              <Ionicons name="disc-outline" size={42} color={colors.textMuted} />
-              <AppText style={styles.emptyTitle}>No savings goals yet</AppText>
-              <AppText variant="caption">Set a target and start tracking your milestones</AppText>
+              <Ionicons name="flag-outline" size={42} color={palette.textMuted} />
+              <AppText style={[styles.emptyTitle, { color: palette.text }]}>No goals yet</AppText>
+              <AppText variant="caption">Track money, fitness, reading, career, or any personal goal</AppText>
             </View>
           )
         }

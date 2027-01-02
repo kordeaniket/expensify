@@ -1,26 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, View, Pressable, ScrollView, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
+import { Modal, View, Pressable, ScrollView, KeyboardAvoidingView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText, Input, Button, SegmentPills } from '../common';
 import { useThemeMode } from '../../context/ThemeContext';
 import { formatCurrencyExact, formatDate } from '../../utils/format';
-import { colors, radius } from '../../theme';
+import { radius } from '../../theme';
 
-const PRESETS = [500, 1000, 5000, 10000];
-const MODES = [
-  { key: 'deposit', label: 'Deposit' },
-  { key: 'withdraw', label: 'Withdraw' },
-];
+const SAVINGS_PRESETS = [500, 1000, 5000, 10000];
+const NUMERIC_PRESETS = [1, 5, 10, 25];
+const MILESTONE_PRESETS = [25, 50, 75, 100];
 
 export default function ContributeModal({ visible, goal, onClose, onSubmit, saving }) {
   const { colors: palette } = useThemeMode();
-  const [mode, setMode] = useState('deposit');
+  const [mode, setMode] = useState('add');
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
 
   useEffect(() => {
     if (visible) {
-      setMode('deposit');
+      setMode('add');
       setAmount('');
       setNote('');
     }
@@ -28,51 +26,111 @@ export default function ContributeModal({ visible, goal, onClose, onSubmit, savi
 
   if (!goal) return null;
 
+  const goalType = goal.goalType || 'savings';
+  const isSavings = goalType === 'savings';
+  const isMilestone = goalType === 'milestone';
+  const unit = goal.unit && goal.unit !== 'INR' ? goal.unit : '';
+
+  const modes = isSavings
+    ? [
+        { key: 'add', label: 'Deposit' },
+        { key: 'reduce', label: 'Withdraw' },
+      ]
+    : [
+        { key: 'add', label: 'Add Progress' },
+        { key: 'reduce', label: 'Reduce' },
+      ];
+
   const handleApply = () => {
     const num = Number(amount);
-    const signed = mode === 'withdraw' ? -Math.abs(num) : Math.abs(num);
+    if (isMilestone) {
+      onSubmit({ setProgress: Math.min(100, Math.max(0, num)), note: note.trim() });
+      return;
+    }
+    const signed = mode === 'reduce' ? -Math.abs(num) : Math.abs(num);
     onSubmit({ amount: signed, note: note.trim() });
   };
 
+  const progressText = isSavings
+    ? `${formatCurrencyExact(goal.savedAmount)} / ${formatCurrencyExact(goal.targetAmount)}`
+    : isMilestone
+      ? `${Math.min(100, Math.round(goal.savedAmount || 0))}% completed`
+      : `${goal.savedAmount || 0} / ${goal.targetAmount || 0} ${unit}`;
+
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior="padding"
-        style={styles.backdrop}
-      >
+      <KeyboardAvoidingView behavior="padding" style={styles.backdrop}>
         <View style={[styles.sheet, { backgroundColor: palette.bg, borderColor: palette.border }]}>
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
-              <AppText variant="h2" numberOfLines={1}>{goal.title}</AppText>
-              <AppText variant="caption">
-                Saved: {formatCurrencyExact(goal.savedAmount)} / {formatCurrencyExact(goal.targetAmount)}
+              <AppText variant="h2" style={{ color: palette.text }} numberOfLines={1}>
+                {goal.title}
+              </AppText>
+              <AppText variant="caption" style={{ color: palette.textMuted }}>
+                Progress: {progressText}
               </AppText>
             </View>
-            <Pressable onPress={onClose}>
+            <Pressable onPress={onClose} hitSlop={8}>
               <Ionicons name="close" size={24} color={palette.textMuted} />
             </Pressable>
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-            <View style={{ marginBottom: 14 }}>
-              <SegmentPills options={MODES} active={mode} onChange={setMode} />
-            </View>
+            {!isMilestone ? (
+              <View style={{ marginBottom: 14 }}>
+                <SegmentPills options={modes} active={mode} onChange={setMode} />
+              </View>
+            ) : null}
 
             <View style={styles.presetRow}>
-              {PRESETS.map((val) => (
-                <Pressable key={val} onPress={() => setAmount(String(val))} style={styles.presetChip}>
-                  <AppText variant="caption" style={styles.presetText}>
-                    {mode === 'withdraw' ? '-' : '+'}₹{val.toLocaleString('en-IN')}
-                  </AppText>
-                </Pressable>
-              ))}
+              {isMilestone
+                ? MILESTONE_PRESETS.map((val) => (
+                    <Pressable
+                      key={val}
+                      onPress={() => setAmount(String(val))}
+                      style={[styles.presetChip, { backgroundColor: palette.surfaceAlt, borderColor: palette.border }]}
+                    >
+                      <AppText variant="caption" style={{ color: palette.primary, fontWeight: '700' }}>
+                        {val}%
+                      </AppText>
+                    </Pressable>
+                  ))
+                : isSavings
+                  ? SAVINGS_PRESETS.map((val) => (
+                      <Pressable
+                        key={val}
+                        onPress={() => setAmount(String(val))}
+                        style={[styles.presetChip, { backgroundColor: palette.surfaceAlt, borderColor: palette.border }]}
+                      >
+                        <AppText variant="caption" style={{ color: palette.primary, fontWeight: '700' }}>
+                          {mode === 'reduce' ? '-' : '+'}₹{val.toLocaleString('en-IN')}
+                        </AppText>
+                      </Pressable>
+                    ))
+                  : NUMERIC_PRESETS.map((val) => (
+                      <Pressable
+                        key={val}
+                        onPress={() => setAmount(String(val))}
+                        style={[styles.presetChip, { backgroundColor: palette.surfaceAlt, borderColor: palette.border }]}
+                      >
+                        <AppText variant="caption" style={{ color: palette.primary, fontWeight: '700' }}>
+                          {mode === 'reduce' ? '-' : '+'}{val} {unit}
+                        </AppText>
+                      </Pressable>
+                    ))}
             </View>
 
             <Input
-              label="Amount (INR)"
+              label={
+                isMilestone
+                  ? 'Set Progress (%)'
+                  : isSavings
+                    ? 'Amount (INR)'
+                    : `Value (${unit || 'units'})`
+              }
               value={amount}
               onChangeText={setAmount}
-              placeholder="0.00"
+              placeholder={isMilestone ? '0 - 100' : '0'}
               keyboardType="decimal-pad"
             />
 
@@ -80,14 +138,20 @@ export default function ContributeModal({ visible, goal, onClose, onSubmit, savi
               label="Note (Optional)"
               value={note}
               onChangeText={setNote}
-              placeholder="E.g. Monthly SIP transfer"
+              placeholder={isSavings ? 'E.g. Monthly saving' : 'E.g. Completed milestone step'}
             />
 
             <View style={styles.actions}>
               <Button title="Cancel" variant="secondary" onPress={onClose} />
               <Button
-                title={mode === 'withdraw' ? 'Withdraw Funds' : 'Add Funds'}
-                variant={mode === 'withdraw' ? 'danger' : 'primary'}
+                title={
+                  isMilestone
+                    ? Number(amount) >= 100 ? 'Mark Complete' : 'Update Progress'
+                    : mode === 'reduce'
+                      ? isSavings ? 'Withdraw' : 'Reduce'
+                      : isSavings ? 'Add Funds' : 'Add Progress'
+                }
+                variant={mode === 'reduce' && !isMilestone ? 'danger' : 'primary'}
                 onPress={handleApply}
                 loading={saving}
                 style={{ flex: 1 }}
@@ -95,16 +159,30 @@ export default function ContributeModal({ visible, goal, onClose, onSubmit, savi
             </View>
 
             {goal.contributions?.length > 0 ? (
-              <View style={styles.historyBox}>
-                <AppText variant="caption" style={styles.historyTitle}>Recent Activity</AppText>
+              <View style={[styles.historyBox, { borderTopColor: palette.border }]}>
+                <AppText variant="caption" style={[styles.historyTitle, { color: palette.textMuted }]}>
+                  Recent Activity
+                </AppText>
                 {goal.contributions.slice(0, 5).map((c, i) => (
-                  <View key={c._id || i} style={styles.historyRow}>
+                  <View key={c._id || i} style={[styles.historyRow, { borderBottomColor: palette.surfaceAlt }]}>
                     <View>
-                      <AppText style={styles.historyNote}>{c.note || 'Contribution'}</AppText>
-                      <AppText variant="caption">{formatDate(c.date)}</AppText>
+                      <AppText style={[styles.historyNote, { color: palette.text }]}>
+                        {c.note || 'Progress update'}
+                      </AppText>
+                      <AppText variant="caption" style={{ color: palette.textMuted }}>
+                        {formatDate(c.date)}
+                      </AppText>
                     </View>
-                    <AppText style={[styles.historyAmt, { color: c.amount >= 0 ? colors.success : colors.danger }]}>
-                      {c.amount >= 0 ? '+' : '-'}{formatCurrencyExact(Math.abs(c.amount))}
+                    <AppText
+                      style={[
+                        styles.historyAmt,
+                        { color: c.amount >= 0 ? palette.success : palette.danger },
+                      ]}
+                    >
+                      {c.amount >= 0 ? '+' : '-'}
+                      {isSavings
+                        ? formatCurrencyExact(Math.abs(c.amount))
+                        : `${Math.abs(c.amount)}${isMilestone ? '%' : ` ${unit}`}`}
                     </AppText>
                   </View>
                 ))}
@@ -124,11 +202,9 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: colors.bg,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderTopWidth: 1,
-    borderColor: colors.border,
     padding: 20,
     maxHeight: '88%',
   },
@@ -145,16 +221,10 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   presetChip: {
-    backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: radius.pill,
     paddingHorizontal: 12,
     paddingVertical: 7,
-  },
-  presetText: {
-    color: colors.primary,
-    fontWeight: '700',
   },
   actions: {
     flexDirection: 'row',
@@ -164,11 +234,9 @@ const styles = StyleSheet.create({
   },
   historyBox: {
     borderTopWidth: 1,
-    borderTopColor: colors.border,
     paddingTop: 14,
   },
   historyTitle: {
-    color: colors.textMuted,
     fontWeight: '700',
     marginBottom: 10,
   },
@@ -178,7 +246,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: colors.surfaceAlt,
   },
   historyNote: {
     fontSize: 13,

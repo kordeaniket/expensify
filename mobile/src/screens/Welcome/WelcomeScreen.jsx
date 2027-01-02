@@ -385,9 +385,9 @@ export default function WelcomeScreen({ navigation }) {
               fullWidth
               icon="disc-outline"
               color={palette.primary}
-              title="Savings Goals"
+              title="Goals"
               value={`${goals.percent}%`}
-              sub={`${formatCurrency(goals.totalSaved)} saved`}
+              sub={goals.totalSaved > 0 ? `${formatCurrency(goals.totalSaved)} saved` : `${goals.completedCount || 0} completed`}
               badge={`${goals.activeCount} active`}
               progress={goals.percent}
               onPress={() => navigation.navigate('Goals')}
