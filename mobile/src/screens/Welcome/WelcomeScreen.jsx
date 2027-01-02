@@ -90,7 +90,12 @@ function ModuleCard({
   }
 
   return (
-    <ScalePressable onPress={onPress} scaleTo={0.96} style={styles.moduleWrap}>
+    <ScalePressable
+      onPress={onPress}
+      scaleTo={0.96}
+      style={styles.moduleWrap}
+      contentStyle={styles.moduleWrapInner}
+    >
       <View style={[styles.moduleCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
         <View style={styles.moduleTop}>
           <View style={[styles.moduleIcon, { backgroundColor: `${color}1C` }]}>
@@ -193,37 +198,37 @@ export default function WelcomeScreen({ navigation }) {
 
   const trades = liveStats
     ? {
-        total: Number(liveStats.totalTrades) || 0,
-        open: Number(liveStats.openTrades) || 0,
-        closed: Number(liveStats.closedTrades) || 0,
-        wins: Number(liveStats.winningTrades) || 0,
-        losses: Number(liveStats.losingTrades) || 0,
-        grossPnl: Number(liveStats.grossPnl) || 0,
-        brokerage: Number(liveStats.totalBrokerage) || 0,
-        netPnl: Number(liveStats.netPnl) || 0,
-        winRate: Number(liveStats.winRate) || 0,
-        openCapital: Number(liveStats.openCapital) || 0,
-        bestSymbol: normalizeSym(liveStats.bestSymbol),
-        worstSymbol: normalizeSym(liveStats.worstSymbol),
-        recentTrades: liveTradesArr.slice(0, 3),
-      }
+      total: Number(liveStats.totalTrades) || 0,
+      open: Number(liveStats.openTrades) || 0,
+      closed: Number(liveStats.closedTrades) || 0,
+      wins: Number(liveStats.winningTrades) || 0,
+      losses: Number(liveStats.losingTrades) || 0,
+      grossPnl: Number(liveStats.grossPnl) || 0,
+      brokerage: Number(liveStats.totalBrokerage) || 0,
+      netPnl: Number(liveStats.netPnl) || 0,
+      winRate: Number(liveStats.winRate) || 0,
+      openCapital: Number(liveStats.openCapital) || 0,
+      bestSymbol: normalizeSym(liveStats.bestSymbol),
+      worstSymbol: normalizeSym(liveStats.worstSymbol),
+      recentTrades: liveTradesArr.slice(0, 3),
+    }
     : {
-        total: Number(dashTrades.total) || 0,
-        open: Number(dashTrades.open) || 0,
-        closed: Number(dashTrades.closed) || 0,
-        wins: Number(dashTrades.wins) || 0,
-        losses: Number(dashTrades.losses) || 0,
-        grossPnl: Number(dashTrades.grossPnl) || 0,
-        brokerage: Number(dashTrades.brokerage) || 0,
-        netPnl: Number(dashTrades.netPnl) || 0,
-        winRate: Number(dashTrades.winRate) || 0,
-        openCapital: Number(dashTrades.openCapital) || 0,
-        bestSymbol: normalizeSym(dashTrades.bestSymbol),
-        worstSymbol: normalizeSym(dashTrades.worstSymbol),
-        recentTrades: Array.isArray(dashTrades.recentTrades) && dashTrades.recentTrades.length > 0
-          ? dashTrades.recentTrades
-          : liveTradesArr.slice(0, 3),
-      };
+      total: Number(dashTrades.total) || 0,
+      open: Number(dashTrades.open) || 0,
+      closed: Number(dashTrades.closed) || 0,
+      wins: Number(dashTrades.wins) || 0,
+      losses: Number(dashTrades.losses) || 0,
+      grossPnl: Number(dashTrades.grossPnl) || 0,
+      brokerage: Number(dashTrades.brokerage) || 0,
+      netPnl: Number(dashTrades.netPnl) || 0,
+      winRate: Number(dashTrades.winRate) || 0,
+      openCapital: Number(dashTrades.openCapital) || 0,
+      bestSymbol: normalizeSym(dashTrades.bestSymbol),
+      worstSymbol: normalizeSym(dashTrades.worstSymbol),
+      recentTrades: Array.isArray(dashTrades.recentTrades) && dashTrades.recentTrades.length > 0
+        ? dashTrades.recentTrades
+        : liveTradesArr.slice(0, 3),
+    };
   const diet = data?.diet || { totalMeals: 0, completedMeals: 0, caloriesConsumed: 0, targetCalories: 2000, percent: 0, waterGlasses: 0, targetWaterGlasses: 8 };
   const documents = data?.documents || { total: 0, personal: 0, company: 0, pinned: 0 };
   const goals = data?.goals || { totalSaved: 0, totalTarget: 0, percent: 0, activeCount: 0, completedCount: 0 };
@@ -340,7 +345,30 @@ export default function WelcomeScreen({ navigation }) {
             <BarComparisonChart data={data?.monthlyComparison || []} width={CHART_WIDTH} height={145} />
           </View>
         </FadeSlideIn>
-
+        {/* Expense Category Rings */}
+        <Pressable
+          style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}
+          onPress={() => navigation.navigate('ExpenseTracker')}
+        >
+          <View style={styles.cardHeader}>
+            <AppText variant="h2" style={{ color: palette.text }}>Top Expense Categories</AppText>
+            <AppText variant="caption" style={{ color: palette.primary, fontWeight: '700' }}>View All →</AppText>
+          </View>
+          {(data?.expenseCategories || []).length > 0 ? (
+            <View style={styles.ringsRow}>
+              {data.expenseCategories.map((c, i) => (
+                <View key={c.category} style={styles.ringItem}>
+                  <RingStat percent={c.percent} color={RING_COLORS[i % RING_COLORS.length]} size={64} stroke={7} />
+                  <AppText variant="caption" style={[styles.ringLabel, { color: palette.text }]} numberOfLines={1}>
+                    {c.category}
+                  </AppText>
+                </View>
+              ))}
+            </View>
+          ) : (
+            <AppText variant="caption" style={{ color: palette.textMuted }}>No expenses logged yet</AppText>
+          )}
+        </Pressable>
         {/* Section 1: Wealth, Trading & Lending */}
         <FadeSlideIn delay={70}>
           <View style={styles.sectionHeader}>
@@ -349,60 +377,31 @@ export default function WelcomeScreen({ navigation }) {
             </AppText>
           </View>
           <View style={styles.moduleStack}>
-            <ModuleCard
-              fullWidth
-              icon="trending-up-outline"
-              color={tradeColor}
-              title="Trade Log (NSE/BSE)"
-              value={`${trades.netPnl >= 0 ? '+' : ''}${formatCurrency(trades.netPnl)}`}
-              sub={`${trades.closed} closed • ${trades.open} open`}
-              badge={`${trades.winRate}% Win`}
-              onPress={() => navigation.navigate('Trades')}
-              palette={palette}
-            />
-            <ModuleCard
-              fullWidth
-              icon="people-outline"
-              color={palette.accentOrange}
-              title="Interest Ledger"
-              value={formatCurrency(loans.principalOutstanding)}
-              sub={`Earned: ${formatCurrency(loans.interestEarned)}`}
-              badge={`${loans.clientCount} clients`}
-              onPress={() => navigation.navigate('Interest')}
-              palette={palette}
-            />
-            <ModuleCard
-              fullWidth
-              icon="briefcase-outline"
-              color={palette.accentTeal}
-              title="Asset Portfolio"
-              value={formatCurrency(assets.totalValue)}
-              sub={`${assets.count} holdings`}
-              onPress={() => navigation.navigate('Assets')}
-              palette={palette}
-            />
-            <ModuleCard
-              fullWidth
-              icon="disc-outline"
-              color={palette.primary}
-              title="Goals"
-              value={`${goals.percent}%`}
-              sub={goals.totalSaved > 0 ? `${formatCurrency(goals.totalSaved)} saved` : `${goals.completedCount || 0} completed`}
-              badge={`${goals.activeCount} active`}
-              progress={goals.percent}
-              onPress={() => navigation.navigate('Goals')}
-              palette={palette}
-            />
-            <ModuleCard
-              fullWidth
-              icon="calendar-outline"
-              color={palette.accentPurple}
-              title="Year-Wise History"
-              value="View / Add"
-              sub="Log previous years (e.g. 2025: ₹8L / ₹5L)"
-              onPress={() => navigation.navigate('YearlyHistory')}
-              palette={palette}
-            />
+            <View style={styles.pairRow}>
+              <ModuleCard
+                icon="people-outline"
+                color={palette.accentOrange}
+                title="Interest Ledger"
+                value={formatCurrency(loans.principalOutstanding)}
+                sub={`Earned: ${formatCurrency(loans.interestEarned)}`}
+                badge={`${loans.clientCount} clients`}
+                onPress={() => navigation.navigate('Interest')}
+                palette={palette}
+              />
+
+              <ModuleCard
+                icon="disc-outline"
+                color={palette.primary}
+                title="Goals"
+                value={`${goals.percent}%`}
+                sub={goals.totalSaved > 0 ? `${formatCurrency(goals.totalSaved)} saved` : `${goals.completedCount || 0} completed`}
+                badge={`${goals.activeCount} active`}
+                progress={goals.percent}
+                onPress={() => navigation.navigate('Goals')}
+                palette={palette}
+              />
+            </View>
+
           </View>
         </FadeSlideIn>
 
@@ -594,30 +593,7 @@ export default function WelcomeScreen({ navigation }) {
           </Pressable>
         </FadeSlideIn>
 
-        {/* Expense Category Rings */}
-        <Pressable
-          style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}
-          onPress={() => navigation.navigate('ExpenseTracker')}
-        >
-          <View style={styles.cardHeader}>
-            <AppText variant="h2" style={{ color: palette.text }}>Top Expense Categories</AppText>
-            <AppText variant="caption" style={{ color: palette.primary, fontWeight: '700' }}>View All →</AppText>
-          </View>
-          {(data?.expenseCategories || []).length > 0 ? (
-            <View style={styles.ringsRow}>
-              {data.expenseCategories.map((c, i) => (
-                <View key={c.category} style={styles.ringItem}>
-                  <RingStat percent={c.percent} color={RING_COLORS[i % RING_COLORS.length]} size={64} stroke={7} />
-                  <AppText variant="caption" style={[styles.ringLabel, { color: palette.text }]} numberOfLines={1}>
-                    {c.category}
-                  </AppText>
-                </View>
-              ))}
-            </View>
-          ) : (
-            <AppText variant="caption" style={{ color: palette.textMuted }}>No expenses logged yet</AppText>
-          )}
-        </Pressable>
+
 
         {/* Recent Transactions */}
         <View style={styles.recentHeader}>
@@ -786,10 +762,26 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '800',
   },
+  pairRow: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    gap: 10,
+  },
+  pairRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
   moduleWrap: {
-    width: '48.4%',
+    flex: 1,
+  },
+  moduleWrapInner: {
+    flex: 1,
   },
   moduleCard: {
+    flex: 1,
+    minHeight: 132,
+    flex: 1,
+    minHeight: 132,
     borderWidth: 1,
     borderRadius: 16,
     padding: 13,

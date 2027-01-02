@@ -7,6 +7,7 @@ export default function ScalePressable({
   disabled = false,
   scaleTo = 0.96,
   style,
+  contentStyle,
 }) {
   const scale = useRef(new Animated.Value(1)).current;
 
@@ -27,7 +28,7 @@ export default function ScalePressable({
       onPressOut={() => animateTo(1)}
       style={style}
     >
-      <Animated.View style={{ transform: [{ scale }] }}>{children}</Animated.View>
+      <Animated.View style={[{ transform: [{ scale }] }, contentStyle]}>{children}</Animated.View>
     </Pressable>
   );
 }
